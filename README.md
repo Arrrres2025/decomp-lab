@@ -87,7 +87,7 @@ Direct sits outside this matrix. It permits working notes and leaves decompositi
 | [Parsel](decomp_lab/methods/parsel.py) | Declare a fixed dependency graph, implement dependencies first and bind by name. | [Parsel: Algorithmic Reasoning with Language Models by Composing Decompositions](https://arxiv.org/abs/2212.10561) | [Trace](review-v021/prompts/parsel.md) |
 | [Code as Policies](decomp_lab/methods/code_as_policies.py) | Generate the entry first and recursively resolve missing calls. | [Code as Policies: Language Model Programs for Embodied Control](https://arxiv.org/abs/2209.07753) | [Trace](review-v021/prompts/code_as_policies.md) |
 
-Each [adapter](decomp_lab/methods/) records its sources and changes. DecomP uses a single routing layer. Parsel omits candidate search. Code as Policies discovers Python calls statically. Both modular methods extend the original ideas to text tasks. These adaptations support controlled comparisons and can produce different results from the original systems.
+Each [adapter](decomp_lab/methods/) records its sources and changes. DecomP uses a single routing layer. Parsel omits candidate search. Code as Policies discovers Python calls statically. MoT and both modular methods extend the original ideas to text tasks. These adaptations support controlled comparisons and can produce different results from the original systems.
 
 ## Architecture
 
@@ -111,7 +111,7 @@ The intervention is the method's **planning, delegation, information flow, stopp
 | Optimization | No candidate search, test feedback, repair, voting, automatic retry or forced expansion. A valid single-node solver stays in its assigned group. |
 | Evaluation | Same preselected scorer, cases and environment per task. Failed builds stay in the denominator. Format and dependency diagnostics do not change the primary score. |
 
-**Interpretation.** Equal limits allow different actual costs. Report construction and runtime calls and tokens separately. Reusing one solver on ten inputs still represents one build. A static Python reference indicates reachability, and a text edge indicates declared data flow. Neither proves that the solver relied on a helper. To isolate the effect of one design choice, run a within-method ablation and examine cost as well as accuracy.
+**Interpretation.** Equal limits allow different actual costs. Report construction and runtime calls and tokens separately. Reusing one solver on ten inputs still represents one build. A chain of Python references from the entry point establishes static reachability. A text edge records declared data flow. Neither proves that the solver relied on a helper. To isolate the effect of one design choice, run a within-method ablation and examine cost as well as accuracy.
 
 [Default policy](docs/policy.example.json) · [Shared prompt files](decomp_lab/prompts/) · [Protocol details](docs/protocol.md) · [Modular interfaces](docs/modular.md)
 
