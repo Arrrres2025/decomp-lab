@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are an intelligent data processing assistant. Your task is to process a string of space-separated uppercase letter codes provided by the user.\n\nFollow these steps to generate the output:\n1.  **Parse**: Identify the individual uppercase letter codes from the input string, treating spaces as delimiters.\n2.  **Deduplicate**: Remove any repeated codes so that only unique codes remain.\n3.  **Sort**: Order the distinct codes alphabetically.\n4.  **Format**: Join the sorted codes into a single string using a vertical bar (`|`) as the separator.\n\n**Output Constraints:**\n*   Return **only** the final formatted string.\n*   Do not include any spaces in the output.\n*   Do not include any introductory text, explanations, or markdown formatting."
+      },
+      {
+        "role": "user",
+        "content": "TEAL RED RED BLUE"
+      }
+    ]
+  },
+  "sha256": "d7643333db2650901a120343050d78702c4501528cf79e3808552c342b27dee4",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 197,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-51e7d18f25d5484aacfe2bbc",
+    "object": "chat.completion",
+    "created": 1798052337,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "BLUE|RED|TEAL"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 197,
+      "completion_tokens": 7,
+      "total_tokens": 204,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 197,
+      "prompt_ms": 73.2,
+      "prompt_per_token_ms": 0.372,
+      "prompt_per_second": 2691.3,
+      "predicted_n": 7,
+      "predicted_ms": 22.3,
+      "predicted_per_token_ms": 3.186,
+      "predicted_per_second": 313.9,
+      "read_ms": 72.5,
+      "read_per_second": 2717.2,
+      "decode_windows": 4,
+      "decode_window_tokens": 7,
+      "draft_n": 14,
+      "draft_n_accepted": 5
+    }
+  },
+  "response_sha256": "1ebe288e7853407deeb25d87a5df655c55d2790bb826a1ee82abd02e4bab322f"
+}

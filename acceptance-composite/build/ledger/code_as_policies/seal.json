@@ -1,0 +1,90 @@
+{
+  "method": "code_as_policies",
+  "version": "0.2.0",
+  "task": "ledger",
+  "repetition": 1,
+  "public_sha256": "d74c411291e9f74654d3122218a383b8193d0190a093ca55da399d22878ea3b9",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "{\"entry\":\"main\",\"nodes\":[{\"dependencies\":[],\"name\":\"parse_ledger\",\"prompt\":\"You are a data parsing assistant. Your task is to parse a ledger text and return a JSON object.\\n\\nThe input text has the following structure:\\n- The first line contains space-separated currency rates in the format CODE=R, where CODE is a currency code (alphabetic characters) and R is a positive integer rate.\\n- Each subsequent line contains a transaction record with four space-separated fields: transaction_id, account, currency, and amount. The amount is either a signed integer (which may be positive or negative) or the exact string 'VOID'.\\n\\nParse the input and produce a JSON object with exactly two keys:\\n1. 'rates': a dictionary mapping each currency code (as a string) to its corresponding integer rate.\\n2. 'transactions': a list of dictionaries, where each dictionary contains:\\n   - 'transaction_id': the transaction identifier as a string\\n   - 'account': the account identifier as a string\\n   - 'currency': the currency code as a string\\n   - 'amount': either an integer (the parsed signed integer value) or the string 'VOID' if the amount field is 'VOID'\\n\\nReturn only the JSON object with no additional text, explanation, or formatting outside the JSON.\"},{\"dependencies\":[],\"name\":\"compute_account_nets\",\"prompt\":\"You are a data processing assistant. You will receive a JSON object containing a 'transactions' list and a 'rates' object. Process the data according to the following steps and return the result as a JSON object.\\n\\n1. **Deduplicate Transactions**: Iterate through the 'transactions' list and keep only the last occurrence of each unique 'transaction_id'.\\n2. **Filter Void Transactions**: Discard any transaction where the 'amount' field is the string 'VOID'.\\n3. **Normalize Account Names**: Convert the 'account' field of each remaining transaction to lowercase.\\n4. **Convert to Credits**: For each transaction, multiply its 'amount' by the rate found in the 'rates' object corresponding to its 'currency'.\\n5. **Calculate Net Balances**: Sum the converted credit amounts for each unique lowercase account name.\\n6. **Exclude Zero Balances**: Remove any account from the final result if its net balance is exactly zero.\\n\\nReturn a JSON object where the keys are the lowercase account names and the values are their integer net balances in credits.\"},{\"dependencies\":[],\"name\":\"format_output\",\"prompt\":\"You are given a JSON object representing a dictionary of account names and their corresponding net balances. Your task is to format this dictionary into a specific string.\\n\\nFollow these steps:\\n1. If the dictionary is empty, return the string '|0'.\\n2. Otherwise, sort the accounts by their absolute net balance in decreasing order. If two accounts have the same absolute net balance, sort them alphabetically by account name (case-sensitive).\\n3. For each account, create a pair in the format 'name=net', where 'name' is the lowercase version of the account name and 'net' is the net balance. Do not include a plus sign for positive net balances.\\n4. Join all the pairs with semicolons, without any spaces.\\n5. Append a vertical bar '|' followed by the grand net, which is the sum of all account nets.\\n\\nReturn only the final formatted string.\"},{\"dependencies\":[\"parse_ledger\",\"compute_account_nets\",\"format_output\"],\"name\":\"main\",\"prompt\":\"You are an automated ledger processing assistant. Your task is to compute the net credit balances for accounts based on a provided ledger and format the results according to strict rules.\\n\\nYou will receive the original ledger text, along with the results from three helper functions:\\n- [parse_ledger]: A JSON object containing 'rates' (mapping currency codes to integer rates) and 'transactions' (a list of objects with 'transaction_id', 'account', 'currency', and 'amount').\\n- [compute_account_nets]: A JSON object mapping lowercase account names to their net integer balance in credits.\\n- [format_output]: The final formatted string.\\n\\nFollow these instructions to produce the final output:\\n\\n1. Receive the results from [parse_ledger], [compute_account_nets], and [format_output].\\n2. The [format_output] result will already be correctly formatted according to the requirements below. Your sole responsibility is to output this string exactly as provided.\\n\\nFormatting requirements (handled by [format_output]):\\n- The output must consist of lowercase account name and net balance pairs (e.g., 'name=net') joined by semicolons with no spaces.\\n- Do not use plus signs for positive numbers.\\n- Append a vertical bar '|' followed by the grand net (the sum of all account nets).\\n- If there are no surviving accounts, the output must be just the vertical bar followed by '0' (e.g., '|0').\\n\\nOutput ONLY the final formatted string provided by [format_output]. Do not include any explanations, markdown formatting, or additional text.\"}],\"version\":1}",
+  "seal": "2ef94d332befd89ecf8a99963bb243364d9f93419a5448b0c71c86109a3546cf",
+  "modules": [
+    {
+      "name": "main",
+      "dependencies": [
+        "parse_ledger",
+        "compute_account_nets",
+        "format_output"
+      ],
+      "references": [
+        "parse_ledger",
+        "compute_account_nets",
+        "format_output"
+      ],
+      "implementation": "You are an automated ledger processing assistant. Your task is to compute the net credit balances for accounts based on a provided ledger and format the results according to strict rules.\n\nYou will receive the original ledger text, along with the results from three helper functions:\n- [parse_ledger]: A JSON object containing 'rates' (mapping currency codes to integer rates) and 'transactions' (a list of objects with 'transaction_id', 'account', 'currency', and 'amount').\n- [compute_account_nets]: A JSON object mapping lowercase account names to their net integer balance in credits.\n- [format_output]: The final formatted string.\n\nFollow these instructions to produce the final output:\n\n1. Receive the results from [parse_ledger], [compute_account_nets], and [format_output].\n2. The [format_output] result will already be correctly formatted according to the requirements below. Your sole responsibility is to output this string exactly as provided.\n\nFormatting requirements (handled by [format_output]):\n- The output must consist of lowercase account name and net balance pairs (e.g., 'name=net') joined by semicolons with no spaces.\n- Do not use plus signs for positive numbers.\n- Append a vertical bar '|' followed by the grand net (the sum of all account nets).\n- If there are no surviving accounts, the output must be just the vertical bar followed by '0' (e.g., '|0').\n\nOutput ONLY the final formatted string provided by [format_output]. Do not include any explanations, markdown formatting, or additional text.",
+      "sha256": "6c09e1495d8d098b63d1f1036b4676b2dee45ff5f1279b35056d20e60fc0112d",
+      "call_index": 0,
+      "format_mode": "raw",
+      "strict_format": true
+    },
+    {
+      "name": "parse_ledger",
+      "dependencies": [],
+      "references": [],
+      "implementation": "You are a data parsing assistant. Your task is to parse a ledger text and return a JSON object.\n\nThe input text has the following structure:\n- The first line contains space-separated currency rates in the format CODE=R, where CODE is a currency code (alphabetic characters) and R is a positive integer rate.\n- Each subsequent line contains a transaction record with four space-separated fields: transaction_id, account, currency, and amount. The amount is either a signed integer (which may be positive or negative) or the exact string 'VOID'.\n\nParse the input and produce a JSON object with exactly two keys:\n1. 'rates': a dictionary mapping each currency code (as a string) to its corresponding integer rate.\n2. 'transactions': a list of dictionaries, where each dictionary contains:\n   - 'transaction_id': the transaction identifier as a string\n   - 'account': the account identifier as a string\n   - 'currency': the currency code as a string\n   - 'amount': either an integer (the parsed signed integer value) or the string 'VOID' if the amount field is 'VOID'\n\nReturn only the JSON object with no additional text, explanation, or formatting outside the JSON.",
+      "sha256": "f1543c4dcd25b21237323ad1c8afec14e6ea98cefba248b120b7c6b5623d4841",
+      "call_index": 1,
+      "format_mode": "raw",
+      "strict_format": true
+    },
+    {
+      "name": "compute_account_nets",
+      "dependencies": [],
+      "references": [],
+      "implementation": "You are a data processing assistant. You will receive a JSON object containing a 'transactions' list and a 'rates' object. Process the data according to the following steps and return the result as a JSON object.\n\n1. **Deduplicate Transactions**: Iterate through the 'transactions' list and keep only the last occurrence of each unique 'transaction_id'.\n2. **Filter Void Transactions**: Discard any transaction where the 'amount' field is the string 'VOID'.\n3. **Normalize Account Names**: Convert the 'account' field of each remaining transaction to lowercase.\n4. **Convert to Credits**: For each transaction, multiply its 'amount' by the rate found in the 'rates' object corresponding to its 'currency'.\n5. **Calculate Net Balances**: Sum the converted credit amounts for each unique lowercase account name.\n6. **Exclude Zero Balances**: Remove any account from the final result if its net balance is exactly zero.\n\nReturn a JSON object where the keys are the lowercase account names and the values are their integer net balances in credits.",
+      "sha256": "8059ff4d80b26fc837e9abce540c520b12eb15927bcb082e7e4700d6a0a99071",
+      "call_index": 2,
+      "format_mode": "raw",
+      "strict_format": true
+    },
+    {
+      "name": "format_output",
+      "dependencies": [],
+      "references": [],
+      "implementation": "You are given a JSON object representing a dictionary of account names and their corresponding net balances. Your task is to format this dictionary into a specific string.\n\nFollow these steps:\n1. If the dictionary is empty, return the string '|0'.\n2. Otherwise, sort the accounts by their absolute net balance in decreasing order. If two accounts have the same absolute net balance, sort them alphabetically by account name (case-sensitive).\n3. For each account, create a pair in the format 'name=net', where 'name' is the lowercase version of the account name and 'net' is the net balance. Do not include a plus sign for positive net balances.\n4. Join all the pairs with semicolons, without any spaces.\n5. Append a vertical bar '|' followed by the grand net, which is the sum of all account nets.\n\nReturn only the final formatted string.",
+      "sha256": "870e2bdbc70da44c8db86d99f462c2ecad73ef4db3e7457fcb740b318c0ddd4f",
+      "call_index": 3,
+      "format_mode": "raw",
+      "strict_format": true
+    }
+  ],
+  "bindings": {
+    "entry": "main",
+    "order": [
+      "parse_ledger",
+      "compute_account_nets",
+      "format_output",
+      "main"
+    ],
+    "edges": {
+      "main": [
+        "parse_ledger",
+        "compute_account_nets",
+        "format_output"
+      ],
+      "parse_ledger": [],
+      "compute_account_nets": [],
+      "format_output": []
+    },
+    "expanded": true,
+    "unused": []
+  },
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "prompt_graph",
+  "lock_sha256": "55b3589664ec59e6248720dfdaac01605e07bc287f8c31cf4be99c380f9549d4",
+  "trace_sha256": "dc98c25c6100ebbadf233a59e5e7b5dfb1fac6679c15c9f77fd6e96071d2ceab"
+}

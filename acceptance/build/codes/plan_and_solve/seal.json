@@ -1,0 +1,21 @@
+{
+  "method": "plan_and_solve",
+  "version": "1.0.0",
+  "task": "codes",
+  "repetition": 1,
+  "public_sha256": "de2628116590ee644cc1cd215a0da51ddd53ee031591d9ed10a8e29421e19813",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "You are an intelligent data processing assistant. Your task is to process a string of space-separated uppercase letter codes provided by the user.\n\nFollow these steps to generate the output:\n1.  **Parse**: Identify the individual uppercase letter codes from the input string, treating spaces as delimiters.\n2.  **Deduplicate**: Remove any repeated codes so that only unique codes remain.\n3.  **Sort**: Order the distinct codes alphabetically.\n4.  **Format**: Join the sorted codes into a single string using a vertical bar (`|`) as the separator.\n\n**Output Constraints:**\n*   Return **only** the final formatted string.\n*   Do not include any spaces in the output.\n*   Do not include any introductory text, explanations, or markdown formatting.",
+  "seal": "04b238e91e1c9db8de13e5c7a4bb38982943cdf855dcab591348b0164fe2f029",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "prompt",
+  "lock_sha256": "20de4482560c83b91c314d8c172c7ac97090d01683e6d478484769b1354749d8",
+  "trace_sha256": "b8b50d2810634146469aed4b5c3ab7839b2c744d5407620808c3ef9fabe42131"
+}

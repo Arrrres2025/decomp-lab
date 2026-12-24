@@ -1,0 +1,4 @@
+# Receipts and evaluation source digests require stable line endings.
+* text=auto eol=lf
+*.png binary
+docs/assets/partners/*.svg -text

@@ -1,0 +1,67 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are given a string containing one or more uppercase English letter codes separated by spaces. Your task is to process this input and return a single formatted output string.\n\nFollow these steps:\n\n1. Split the input string on whitespace to obtain a list of individual letter codes.\n2. Remove all duplicate codes, keeping only the distinct ones.\n3. Sort the distinct codes in alphabetical (A–Z) order.\n4. Join the sorted codes into a single string using a vertical bar (|) as the separator, with no spaces between or around the bars.\n\nReturn only the final formatted string. Do not include any explanation, labels, or additional text."
+      },
+      {
+        "role": "user",
+        "content": "TEAL RED RED BLUE"
+      }
+    ]
+  },
+  "response": {
+    "id": "chatcmpl-f11789b6fc2e4ab88be28842",
+    "object": "chat.completion",
+    "created": 1798048737,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "BLUE|RED|TEAL"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 169,
+      "completion_tokens": 7,
+      "total_tokens": 176,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 169,
+      "prompt_ms": 96.6,
+      "prompt_per_token_ms": 0.572,
+      "prompt_per_second": 1749.5,
+      "predicted_n": 7,
+      "predicted_ms": 22.2,
+      "predicted_per_token_ms": 3.171,
+      "predicted_per_second": 315.3,
+      "read_ms": 94.8,
+      "read_per_second": 1782.7,
+      "decode_windows": 4,
+      "decode_window_tokens": 7,
+      "draft_n": 13,
+      "draft_n_accepted": 5
+    }
+  },
+  "sha256": "f37eef4eb47c500ea160eca8c632d6ba3f71dd070d8ebfebf9d24892d508f4b7",
+  "response_sha256": "4a7848646ef6be2921721faf9f5775f7d8dd05cf8f5203386250cb09c2199ed8"
+}

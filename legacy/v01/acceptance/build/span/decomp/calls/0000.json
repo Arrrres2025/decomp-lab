@@ -1,0 +1,109 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "Route",
+          "description": "",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "handler": {
+                "description": "Choose one action.",
+                "enum": [
+                  "solve",
+                  "integrate"
+                ],
+                "type": "string"
+              },
+              "question": {
+                "description": "One assignment, or an empty string for integrate.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "handler",
+              "question"
+            ],
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou coordinate the development of a solution to the given task.\n\n[Input]\nYou receive the original task and an ordered history of completed\nquestions and answers.\n\n[Objective]\nFollowing the task-specific requirements below, select the next action\nbased on the task and the answers received so far.\n\n- solve delegates one intermediate question about developing the solution.\n- integrate produces the complete deliverable using the original task and history.\n\nStart by delegating a question. Once the history is sufficient, choose\nintegrate.\n\n[Task-Specific Requirements]\nThe final solution will be a Python function with the exact function\nheader provided in the input. The supplied module preamble will be\navailable to the function.\n\n[Output Requirements]\nUse the provided routing tool once. For each delegation, give one\nquestion in the question field. For integrate, leave that field empty.\nDo not answer the question yourself."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Return the range of a nonempty list of integers. The range is the maximum minus the minimum. Do not change the list.\",\n  \"function_header\": \"def span(values):\",\n  \"expected_output\": \"Return the range as an integer.\",\n  \"module_preamble\": \"\",\n  \"history\": []\n}"
+      }
+    ]
+  },
+  "response": {
+    "id": "chatcmpl-ea7f0f541a014cde833aa503",
+    "object": "chat.completion",
+    "created": 1798048410,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_62c30d37400c433da9c20e58",
+              "type": "function",
+              "function": {
+                "name": "Route",
+                "arguments": "{\"handler\": \"solve\", \"question\": \"What is the most efficient and Pythonic way to calculate the range (maximum minus minimum) of a nonempty list of integers without modifying the original list?\"}"
+              }
+            }
+          ]
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 490,
+      "completion_tokens": 60,
+      "total_tokens": 550,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 490,
+      "prompt_ms": 86.2,
+      "prompt_per_token_ms": 0.176,
+      "prompt_per_second": 5684.5,
+      "predicted_n": 60,
+      "predicted_ms": 199.4,
+      "predicted_per_token_ms": 3.323,
+      "predicted_per_second": 300.9,
+      "read_ms": 84.9,
+      "read_per_second": 5771.5,
+      "decode_windows": 17,
+      "decode_window_tokens": 60,
+      "draft_n": 68,
+      "draft_n_accepted": 45
+    }
+  },
+  "sha256": "034bb0465be0799543e1dead516024ab8b3f0c95c825002512b37e3ce1210fa4",
+  "response_sha256": "faccdd987e448641dcee27718459e1b66d3c94dc2c700bbc5e791971f280572b"
+}

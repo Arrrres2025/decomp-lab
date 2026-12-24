@@ -1,0 +1,21 @@
+{
+  "method": "least_to_most",
+  "version": "1.0.0",
+  "task": "routes",
+  "repetition": 1,
+  "public_sha256": "6ee655866192e49b186b86efb2a113d3b64653a5273222ff2118004b0eda2df1",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "def invoices(roads, shipments):\n    import re\n    import heapq\n    import math\n    from fractions import Fraction\n    from collections import defaultdict\n\n    # Build undirected adjacency list from roads\n    graph = defaultdict(list)\n    for start, end, minutes in roads:\n        graph[start].append((end, minutes))\n        graph[end].append((start, minutes))\n\n    # Cache for shortest path results\n    sp_cache = {}\n\n    def shortest_time(origin, destination):\n        if origin == destination:\n            return 0\n        key = (origin, destination)\n        if key in sp_cache:\n            return sp_cache[key]\n        if origin not in graph or destination not in graph:\n            sp_cache[key] = None\n            return None\n        dist = {origin: 0}\n        visited = set()\n        heap = [(0, origin)]\n        result = None\n        while heap:\n            d, node = heapq.heappop(heap)\n            if node in visited:\n                continue\n            visited.add(node)\n            if node == destination:\n                result = d\n                break\n            for neighbor, weight in graph[node]:\n                if neighbor in visited:\n                    continue\n                new_dist = d + weight\n                if new_dist < dist.get(neighbor, float('inf')):\n                    dist[neighbor] = new_dist\n                    heapq.heappush(heap, (new_dist, neighbor))\n        sp_cache[key] = result\n        return result\n\n    # Parse and validate shipments, aggregate per customer\n    customer_data = defaultdict(lambda: {\"total_charge\": 0, \"unreachable_count\": 0, \"reachable_count\": 0})\n    weight_pattern = re.compile(r'^(\\d+)\\s*(kg|g)$')\n\n    for raw in shipments:\n        fields = raw.split('|')\n        if len(fields) != 4:\n            continue\n        customer = fields[0].strip()\n        origin = fields[1].strip()\n        destination = fields[2].strip()\n        weight_field = fields[3].strip()\n\n        if not customer or not origin or not destination:\n            continue\n\n        m = weight_pattern.match(weight_field)\n        if not m:\n            continue\n        value = int(m.group(1))\n        if value <= 0:\n            continue\n        unit = m.group(2)\n        if unit == 'g':\n            weight_kg = Fraction(value, 1000)\n        else:\n            weight_kg = Fraction(value)\n\n        cust = customer.lower()\n        st = shortest_time(origin, destination)\n\n        if st is None:\n            customer_data[cust][\"unreachable_count\"] += 1\n        else:\n            product = Fraction(st) * weight_kg\n            charge = math.ceil(product) + 3\n            customer_data[cust][\"total_charge\"] += charge\n            customer_data[cust][\"reachable_count\"] += 1\n\n    # Build final output with discount applied\n    result = []\n    for cust in sorted(customer_data.keys()):\n        data = customer_data[cust]\n        total = data[\"total_charge\"]\n        unreachable = data[\"unreachable_count\"]\n        reachable = data[\"reachable_count\"]\n\n        if reachable >= 3:\n            final_charge = (total * 90) // 100\n        else:\n            final_charge = total\n\n        result.append((cust, final_charge, unreachable))\n\n    return result",
+  "seal": "d651e030f2b18ba8551efdf3e4b275ea4b705c483ed8e4b9b1d93486275e91f2",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "python",
+  "lock_sha256": "55b3589664ec59e6248720dfdaac01605e07bc287f8c31cf4be99c380f9549d4",
+  "trace_sha256": "822ee81b7683d036d3ccd29d5134c4d886ee03284d4cfaa269bd28cc2731b1e7"
+}

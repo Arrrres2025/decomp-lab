@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "decomp-lab"
+version = "0.2.1"
+description = "Auditable, controlled comparison of LLM task decomposition at solver construction time"
+requires-python = ">=3.11"
+readme = "README.md"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Arrrres2025/decomp-lab"
+Issues = "https://github.com/Arrrres2025/decomp-lab/issues"
+
+[project.scripts]
+decomp-lab = "decomp_lab.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["decomp_lab", "decomp_lab.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+decomp_lab = ["prompts/*.txt", "web/*.html", "web/*.css", "web/*.js", "benchmarks/*.json", "benchmarks/*.txt", "benchmarks/*.md"]
+"decomp_lab._v01" = ["prompts/*.txt", "web/*.html", "web/*.css", "web/*.js"]
+"decomp_lab._v020" = ["prompts/*.txt", "benchmarks/*.json", "benchmarks/*.txt"]

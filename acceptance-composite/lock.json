@@ -1,0 +1,431 @@
+{
+  "format": 2,
+  "identity": {
+    "provider": "basalt",
+    "model": "qwen4",
+    "api": "chat.completions",
+    "weights_verified": false,
+    "reported": {
+      "context_length": 32768,
+      "meta_n_ctx": 32768,
+      "kv": "int8",
+      "default_reasoning_effort": "high",
+      "reasoning_efforts": [
+        "none",
+        "low",
+        "high",
+        "max"
+      ]
+    }
+  },
+  "protocol": {
+    "max_tokens": 4096,
+    "max_delegations": 15,
+    "max_build_calls": 32,
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "repetitions": 1,
+    "max_depth": 8,
+    "max_run_calls": 16,
+    "context_window": 32768,
+    "safety_margin": 8,
+    "tool_margin": 9,
+    "format_policy": "compatible",
+    "token_counter": "template",
+    "n": 1,
+    "stream": false,
+    "few_shot": 0,
+    "extra_strategy": "",
+    "working_notes": "optional",
+    "test_feedback": false,
+    "search": false,
+    "retries": 0,
+    "post_score_regeneration": false,
+    "submission": "single-artifact-v3"
+  },
+  "tasks": [
+    {
+      "id": "ledger",
+      "title": "多币种收支核对",
+      "kind": "text",
+      "public": {
+        "task_description": "The first line lists space-separated currency rates CODE=R where R is a positive integer number of credits per unit. Remaining lines have fields transaction_id account currency amount. An amount is a signed integer or VOID. Only the last occurrence of a transaction_id matters. Discard it entirely if marked VOID. Merge account names ignoring ASCII case. Net each surviving account's transactions in credits, ignoring accounts whose net is zero. Order the remaining accounts by decreasing absolute net, breaking ties alphabetically. Compute the grand net.",
+        "inputs": {
+          "ledger": "A rate line followed by zero or more valid records, one per line."
+        },
+        "expected_output": "Return only lowercase name=net pairs joined by semicolons with no spaces, then a vertical bar and the grand net. Use no plus signs. With no surviving accounts return the bar followed by zero."
+      },
+      "evaluator": "auto"
+    },
+    {
+      "id": "routes",
+      "title": "运输清单与最短路径",
+      "kind": "python",
+      "public": {
+        "task_description": "Calculate the per-customer invoice for a delivery network. Roads are triples (start, end, minutes) with string names and positive integer weights. They are undirected and may be parallel. A shipment is a pipe-separated string of four fields: customer, origin, destination, and weight. Ignore a shipment if its field count is wrong or its weight is not a positive ASCII integer followed by g or kg. Strip outer whitespace on fields, merge customer names case-insensitively in lowercase, but preserve case in road names. A valid shipment costs the shortest travel time multiplied by the weight in kilograms rounded up, plus 3. The same origin and destination always have distance zero. Count unreachable shipments separately for each customer with no charge. Discount the total charge by 10 percent, rounded down to integer credits after discount, for customers with three or more reachable deliveries. Do not mutate the inputs.",
+        "function_header": "def invoices(roads, shipments):",
+        "expected_output": "Return a list of tuples (lowercase_customer, final_charge, unreachable_count) in alphabetical customer order. Include all customers with valid shipments.",
+        "module_preamble": ""
+      },
+      "evaluator": "auto"
+    }
+  ],
+  "methods": [
+    {
+      "id": "direct",
+      "name": "Direct",
+      "version": "1.0.0",
+      "family": "直接求解基线",
+      "summary": "用一次调用从公开任务规格生成完整交付物。",
+      "mechanism": {
+        "规划": "允许使用公共草稿区，不指定规划步骤。",
+        "委派": "没有单独的子问题调用。",
+        "信息传递": "求解者只接收公开任务规格。",
+        "停止": "一次求解后结束。",
+        "组合": "直接提交本次生成的完整解。"
+      },
+      "graph": [
+        "任务",
+        "整体求解并交付"
+      ],
+      "sources": [],
+      "changes": "本实验的公共对照组。与其余方法共享草稿区和交付格式，模型可自行选择是否拆解。",
+      "stages": {},
+      "extras": {},
+      "timing": "baseline",
+      "assembly": "holistic",
+      "visibility": "仅原始任务规格"
+    },
+    {
+      "id": "plan_and_solve",
+      "name": "Plan-and-Solve",
+      "version": "1.0.0",
+      "family": "静态拆解 × 整体生成",
+      "summary": "在同一回复中先写计划，再按计划逐步求解。",
+      "mechanism": {
+        "规划": "理解任务后先在草稿区写出求解计划。",
+        "委派": "同一次调用执行计划，不单独委派。",
+        "信息传递": "模型生成交付内容时能看到同一回复前文中的计划。",
+        "停止": "计划与执行在一次调用内完成。",
+        "组合": "按计划整体生成，只提交公共分隔标记后的内容。"
+      },
+      "graph": [
+        "任务",
+        "制定计划",
+        "同次调用执行并交付"
+      ],
+      "sources": [
+        "https://arxiv.org/abs/2305.04091",
+        "https://github.com/AGI-Edgerunners/Plan-and-Solve-Prompting/blob/9d5a176f5b4de1011d426009ab6398dc76046e88/prompt.py#L101-L102"
+      ],
+      "changes": "将基础版 prompt_201 的规划和执行指令适配到构建任务。省去 PS+ 的专用计算提醒。明确要求写计划，使用公共交付格式，不单独校验计划标题。",
+      "stages": {},
+      "extras": {
+        "plan": "[Method]\nFirst understand the task and devise a plan for developing the requested solution.\nThen carry out that plan step by step to produce the complete solution.\n\nWrite the plan in your working notes before the submission."
+      },
+      "timing": "static",
+      "assembly": "holistic",
+      "visibility": "原始规格，同次回复中先规划再执行"
+    },
+    {
+      "id": "mot",
+      "name": "MoT",
+      "version": "1.0.0",
+      "family": "静态拆解 × 整体生成",
+      "summary": "先生成多层推理图，再按整张图一次生成完整解。",
+      "mechanism": {
+        "规划": "用树形文本描述高层任务、中层步骤和细节操作，并解释各节点的用途、选择和实现方式。",
+        "委派": "一次完成整张图的设计，图中节点不产生独立求解调用。",
+        "信息传递": "交付者获得同一公开任务规格、完整设计图和对应任务的用图说明。",
+        "停止": "简单节点可停止展开。整个构建流程在第二次调用后结束。",
+        "组合": "文本按相关指令分组，代码按需组织模块化函数。简单操作可内联。"
+      },
+      "graph": [
+        "任务",
+        "构建分层设计树",
+        "依据设计整体交付"
+      ],
+      "sources": [
+        "https://arxiv.org/abs/2503.12483",
+        "https://github.com/Wwstarry/Modularization_of_Thought/tree/49cff1ae2faf740215026deb9a0da9e0bacaf96e"
+      ],
+      "changes": "保留基础版两阶段流程。代码沿用公共库权限和提取规则，省去额外示例追踪、专用清洗和候选筛选。文本任务是本研究的扩展，交付可复用的系统提示词，后续答题时不再提供设计图。",
+      "stages": {
+        "design": {
+          "label": "分层设计",
+          "instruction": "[Role]\nYou design modular solutions to a given task.\n\n[Objective]\nFollowing the task-specific requirements below, produce a Multi-Level\nReasoning (MLR) graph to guide the design of the complete solution.",
+          "output": "[Method]\nOrganize the design as a hierarchy. High-level nodes describe the main\ntasks. Intermediate-level nodes refine them into substeps. Detailed-level\nnodes describe individual operations.\n\nFor each node, describe its purpose, the design choice and how to carry\nit out. A simple node can have a brief description and no children if it\ncan be handled directly without complex control flow or boundary handling.\n\n[Output Requirements]\nReturn the design as an indented text tree. Use the following node labels\nand expand the branches as needed.\n\nH1 [High-Level]: {overall task}\n  H1.1 [High-Level]: {main task}\n    I1.1 [Intermediate-Level]: {substep}\n      D1.1 [Detailed-Level]: {individual operation}",
+          "tool": null,
+          "detail": {
+            "text": "Describe detailed operations as instructions a language model can\nfollow when it receives a new input.",
+            "python": "Detailed operations may be expressed in pseudocode."
+          }
+        }
+      },
+      "extras": {
+        "text": "Use the supplied Multi-Level Reasoning (MLR) graph to write a single\nreusable system prompt. Group related instructions into sections where\nappropriate. Simple operations may be described inline. The model using\nthe prompt will receive a new input without the graph.",
+        "python": "Use the supplied Multi-Level Reasoning (MLR) graph to guide the complete\nimplementation. Organize reusable or non-trivial parts into modular\nfunctions where appropriate. Simple operations may be implemented inline."
+      },
+      "timing": "static",
+      "assembly": "holistic",
+      "visibility": "原始规格，交付时读取完整设计树"
+    },
+    {
+      "id": "least_to_most",
+      "name": "Least-to-Most",
+      "version": "1.0.0",
+      "family": "静态拆解 × 整体生成",
+      "summary": "先按依赖关系列出所有问题，再从简单到复杂逐个求解。",
+      "mechanism": {
+        "规划": "从原始目标回推所需的前置问题，一次确定完整清单和顺序。",
+        "委派": "按清单每次求解一个问题，保留原顺序和重复项。",
+        "信息传递": "每步接收公开任务规格、当前问题和此前全部问答。后续问题暂不提供。",
+        "停止": "清单耗尽后进入交付，不依据中间答案改写清单。",
+        "组合": "交付者依据原任务和完整有序问答整体生成最终解。"
+      },
+      "graph": [
+        "任务",
+        "列出有序子问题",
+        "依次求解并追加问答",
+        "整合全部问答交付"
+      ],
+      "sources": [
+        "https://arxiv.org/abs/2205.10625",
+        "https://github.com/maitrix-org/llm-reasoners/tree/f94e5ac2cb9788c3d7d7dbf2173884ed4088e4b2/examples/Least-to-most/strategyQA"
+      ],
+      "changes": "将逐题拆解移到求解器构建阶段，采用零示范和结构化问题清单，最后单独调用公共求解者整合。代码链接为第三方参考，未引入额外采样、搜索或投票。",
+      "stages": {
+        "list_questions": {
+          "label": "列出有序子问题",
+          "instruction": "[Role]\nYou plan how to develop a reusable solution to a task.\n\n[Input]\nYou will receive a task description, a description of its inputs,\nand the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below, start from the\noriginal goal and consider:\n\nWhat do we need to know or determine first in order to develop\na solution to this task?\n\nFor each intermediate question, consider whether answering it\nrequires solving a simpler question first.\n\nArrange the resulting questions in an order that allows the\nanswers to simpler questions to be used when solving more\ncomplex ones.\n\nThe answers to these questions should collectively help solve\nthe original task.",
+          "output": "[Output Requirements]\nReturn only the ordered intermediate questions using the provided\nstructured output format. Leave the complete solution for the final step.",
+          "tool": {
+            "type": "function",
+            "function": {
+              "name": "Subquestions",
+              "description": "",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "questions": {
+                    "description": "Intermediate questions in solving order.",
+                    "items": {
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "questions"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "detail": null
+        }
+      },
+      "extras": {},
+      "timing": "static",
+      "assembly": "holistic",
+      "visibility": "原始规格、当前问题与全部已答前缀，不提供未来问题"
+    },
+    {
+      "id": "decomp",
+      "name": "DecomP",
+      "version": "1.0.0",
+      "family": "动态拆解 × 整体生成",
+      "summary": "根据已有回答逐次委派，由规划者判断何时结束并整合。",
+      "mechanism": {
+        "规划": "每轮读取原任务和已完成问答，决定下一步动作。",
+        "委派": "一次 solve 只委派一个问题。回答后回到规划者，允许再次提出同一问题。",
+        "信息传递": "规划者和求解者均可见完整有序问答。求解者另获得当前问题。",
+        "停止": "至少完成一次委派。规划者认为信息充分时选择 integrate，停止提出新问题。",
+        "组合": "交付者依据原任务和完整有序问答整体生成最终解。"
+      },
+      "graph": [
+        "任务",
+        "选择委派或整合",
+        "求解并追加问答",
+        "整合全部问答交付"
+      ],
+      "sources": [
+        "https://arxiv.org/abs/2210.02406",
+        "https://github.com/allenai/DecomP/tree/8b157f6fe9ff5676ae51bd054f1df7b015adf278"
+      ],
+      "changes": "单层整合版保留依回答决策和自主停止。将原法的多种命名处理器收敛为公共子问题求解和最终整合，用完整问答传递信息。结束后单独生成交付物，未启用递归委派或专用工具。",
+      "stages": {
+        "route": {
+          "label": "选择委派或整合",
+          "instruction": "[Role]\nYou coordinate the development of a solution to the given task.\n\n[Input]\nYou receive the original task and an ordered history of completed\nquestions and answers.\n\n[Objective]\nFollowing the task-specific requirements below, select the next action\nbased on the task and the answers received so far.\n\n- solve delegates one intermediate question about developing the solution.\n- integrate produces the complete deliverable using the original task and history.\n\nStart by delegating a question. Once the history is sufficient, choose\nintegrate.",
+          "output": "[Output Requirements]\nUse the provided routing tool once. For each delegation, give one\nquestion in the question field. For integrate, leave that field empty.\nDo not answer the question yourself.",
+          "tool": {
+            "type": "function",
+            "function": {
+              "name": "Route",
+              "description": "",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "handler": {
+                    "description": "Choose one action.",
+                    "enum": [
+                      "solve",
+                      "integrate"
+                    ],
+                    "type": "string"
+                  },
+                  "question": {
+                    "description": "One assignment, or an empty string for integrate.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "handler",
+                  "question"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "detail": null
+        }
+      },
+      "extras": {},
+      "timing": "dynamic",
+      "assembly": "holistic",
+      "visibility": "原始规格和已完成的全部问答，求解时另见当前问题"
+    },
+    {
+      "id": "parsel",
+      "name": "Parsel · Fixed DAG",
+      "version": "0.2.0",
+      "family": "静态拆解 × 局部组合",
+      "summary": "先固定所有函数的描述、签名和依赖，按依赖顺序各实现一次，按名称绑定。",
+      "mechanism": {
+        "规划": "模型从公开任务一次生成有向无环依赖图。计划冻结后不修改节点集合。",
+        "委派": "每个函数单独生成一次，依赖先于调用者。共享节点只实现一次。",
+        "信息传递": "局部生成者看到子规格、直接依赖的描述与接口及公共类型信息。入口看到原任务。均不提供其他实现或问答历史。",
+        "停止": "所有已声明节点各实现一次即结束。禁用自动补全、重新拆解、候选搜索和测试反馈。",
+        "组合": "按接口将来源可追溯的实现绑定为程序或文本调用图。入口保留自己的实现，不再整体改写。"
+      },
+      "graph": [
+        "任务",
+        "固定全部接口与依赖",
+        "按依赖序实现各节点",
+        "按名绑定并封存"
+      ],
+      "sources": [
+        "https://arxiv.org/abs/2212.10561",
+        "https://github.com/ezelikman/parsel/tree/bc1687cab9e8a79249f0d3e3cb4f5826dba39a95"
+      ],
+      "changes": "固定 DAG 单候选变体。以模型生成的 JSON 接口图代替外给 Parsel 文件，不支持互递归图。保留按声明分工与依赖绑定，移除断言搜索、自测、自动扩展和失败回退。文本调用图是跨域扩展。",
+      "stages": {
+        "plan_modules": {
+          "label": "固定接口与依赖图",
+          "instruction": "[Role]\nDesign the fixed graph of named functions for the public task.\nDecompose the entry function into reusable helper functions. Specify\neach helper's input, result, and behavior so it can be implemented from\nits description and its direct dependencies' interfaces alone.\n\nComplete all declarations now. Reuse an existing function by name when\nneeded in several places. The graph must be acyclic and every helper\nmust be reachable from the entry. Do not write any implementations.",
+          "output": "[Output Requirements]\nIn the submission section write one JSON object with exactly two fields:\n- requires is the array of names the entry directly calls.\n- modules is an object keyed by unique helper names (plain Python\nidentifiers that do not shadow built-ins). Each value is a declaration with description (string)\nand requires (array of direct dependency names, empty for a leaf),\nplus header for Python tasks.\nDo not declare the entry itself. Use an empty modules object and an\nempty requires array only when the problem is indivisible.",
+          "tool": null,
+          "detail": {
+            "python": "The entry is the supplied Python function. Each helper declaration\nalso has a header field containing a complete Python def header ending\nin a colon. Its function name must agree with the declaration key.",
+            "text": "The entry is named main. Each function is a prompt producing a\ntext result from the original input and the named results of its direct\ndependencies. Each helper description must specify its own return format.\nUse only description and requires in each declaration."
+          }
+        },
+        "solve_module": {
+          "label": "按固定接口实现",
+          "instruction": "[Method]\nImplement only this module. The supplied interfaces describe the functions\navailable to this module. Use them for their declared behavior.\nDo not define those functions again or introduce new external calls.",
+          "output": "Keep the interfaces and dependencies fixed.",
+          "tool": null,
+          "detail": {
+            "text": "Refer to dependency results by the input names given in interfaces.",
+            "python": "Call dependencies directly by their declared names."
+          }
+        }
+      },
+      "extras": {},
+      "timing": "static",
+      "assembly": "modular",
+      "visibility": "自身规格与直接依赖接口，入口另见原任务"
+    },
+    {
+      "id": "code_as_policies",
+      "name": "Code as Policies · Hierarchical",
+      "version": "0.2.0",
+      "family": "动态拆解 × 局部组合",
+      "summary": "入口先实现，解析未定义调用后递归补齐函数，按名称绑定原始实现。",
+      "mechanism": {
+        "规划": "逐节点先写当前实现。根据该实现需要的未定义函数决定后续子任务，无预先固定的全图。",
+        "委派": "按发现顺序深度优先展开新调用，已知名称复用现有节点。",
+        "信息传递": "入口接收原始规格。Python 子节点接收名称、调用表达式及可选的相邻注释，文本节点接收命名调用规格。无完整父实现或跨分支历史。",
+        "停止": "没有未解析调用即停止。允许直接完成当前任务，单节点轨迹单独标记。",
+        "组合": "保留每个父节点和子节点的原始实现，按名称把子函数绑定到调用点，或绑定文本提示词与命名结果。"
+      },
+      "graph": [
+        "任务",
+        "先生成当前实现",
+        "识别未定义调用并递归补全",
+        "按名绑定并封存"
+      ],
+      "sources": [
+        "https://arxiv.org/abs/2209.07753",
+        "https://github.com/google-research/google-research/tree/8c116f61a61b4339cbbae92be89ff83d9897d4b5/code_as_policies"
+      ],
+      "changes": "保留分层代码生成的未定义调用发现、递归补齐与名称绑定。去掉示范、机器人环境、重试和修复。通过静态语法与作用域分析取代构建期运行。文本使用显式未绑定调用的声明式图，属于跨域变体。",
+      "stages": {
+        "solve_module": {
+          "label": "实现当前节点并发现新调用",
+          "instruction": "[Method]\nWrite the current implementation first. For separable operations use\ncalls to descriptive, as-yet undefined helper functions. A separate\ngenerator will implement those functions recursively from their call\ninterfaces. Complete an indivisible operation directly. Do not provide\nhelper bodies in this reply.",
+          "output": "End decomposition when the implementation needs no unresolved helper calls.",
+          "tool": null,
+          "detail": {
+            "python": "Use direct, named calls. Make the argument expressions and\nassignment targets informative. A short comment immediately before\na helper call can describe its contract. Built-ins and imported functions\nare already available. When given call sites instead of a def header,\ndefine the named helper with parameters compatible with those calls.",
+            "text": "Express a helper call as a named dependency. Each helper will\nreceive the original text input. Your prompt will receive the helper's\nresult under its name. Specify the helper's behavior and output format.\nChoose the calls for this module only. A leaf has no calls."
+          }
+        }
+      },
+      "extras": {
+        "text_calls": "[Submission Encoding]\nIn the solution section return one JSON object with exactly two fields:\n- prompt (string), the complete system prompt for this module.\n- calls (object), mapping each directly called helper name to a string\ndescribing its task, input and expected result. Use plain Python\nidentifiers as keys. For a leaf, calls is an empty object. The name\nmain is reserved for the entry. Do not include helper implementations.\n\nThe requirements below apply only inside the prompt field. The\nsubmission itself must contain the JSON object with both fields."
+      },
+      "timing": "dynamic",
+      "assembly": "modular",
+      "visibility": "入口见原任务，子节点按调用点或命名调用规格展开"
+    }
+  ],
+  "prompts": {
+    "answer": "6483ea68bb50f7aa4cf2ddd745a76688bb87ffce2dcd44acb90d1e3f93b351aa",
+    "answer_output": "925db2e33d617a41ee4fbea9f8ebe879ac21ad19fdc66f91e9ca83fab4126bc2",
+    "deliver": "9e545a65754f53647290f91e8deb26b995df7aa014bc418f73d8c13fdd6d7123",
+    "history": "8d493fbdc83fa9768736f976c1ae5052e5d9028339719a316ddecfd02d775fe2",
+    "python.delivery": "35a8e16a6224fa4e9e8b55215d8a49290de85f07fe78c47999eb0d7c842f18e6",
+    "python.intermediate": "60aea39d21554224261bf80b46af764a3589204d77c41ed9c40c10b5b7f37e95",
+    "python.task": "6cb2e3add158f7dad077182043996ef9ea3f00123235addfd8c004ea67e95921",
+    "submission": "2ef47b0eae5b499ae93e07eb74553c1959f15b422d4620398f636b2af9e5b0e8",
+    "text.delivery": "1c669f81c6fc94975a83a0f8d896d0437491ecc66c9712d4e3fe234d3b0427d8",
+    "text.intermediate": "abcaba2f176377bb9b833b52665e36a9ca6cfacbc71605706988f3239ab4fee3",
+    "text.task": "4e971aabb38b2c76b523bd6c2ca10a3baf5a564931203b6f14f7de2153a8f7a7"
+  },
+  "implementation": {
+    "core.py": "604f6072a227515cbfc519e0fd9a0c23c8a98d559db9c214686d80f024272106",
+    "protocol.py": "77346085941aeb14df4c50ae8d8a860997a52ea731474bc4e4f94cd1d5107e77",
+    "engine.py": "42a31e9aa10bd8ae2d51a06f8cd9917599f4f4c40628795b578227d2d0550fc0",
+    "provider.py": "ddb1d4395640dccca88974be3bfb77c1c6d3a2569130b4a53d46c94a9d55b161",
+    "batch.py": "d66b6cffe687cc7c920f3e8753eadbfed57e1da9bf609ba6377e84693485d6d1",
+    "store.py": "c1dc3d2cf29e7f4a878b907620559870f10d9b78731fd03a298af1c32e8f2a2a",
+    "methods/__init__.py": "13eff7a2a0daf1c1e9766ac9c665772bdacfa0481603b31a52b19d8ffe03cd48",
+    "methods/code_as_policies.py": "bbddeb579be5c4227a646198ed241107f029ea8c8b01bdc17add5a69ccef940d",
+    "methods/decomp.py": "a86a0ce1460191ca9c2bec072e854551546510d28043e9b5ed6de34b03f86969",
+    "methods/direct.py": "aeb8faa7b3b07871f2e16ea67de7eb7887bf0ba8da32fed231e179dc8bca238e",
+    "methods/least_to_most.py": "2e5c1161d8edd052a4ef905024ef3081973062f9419da713bfcfed4daf459431",
+    "methods/mot.py": "38a8655f5dd2b903884bcbec5e16411feb26cad21d8f20a24258134fc93ac048",
+    "methods/parsel.py": "2adc8034b83c10376623dbc2ca54193fb314b2a902f15e76b0d38880646fd42e",
+    "methods/plan_and_solve.py": "cfb189a64a55d90ac7e37603703b23e7b08c31116ae418572ce1bcbf78813dd3",
+    "modular.py": "4345b9eaa5b0ccdee1bdd280517ddc19cbcae0669072c05d4aede31092e8961c",
+    "modular_python.py": "dbf38de789f8c32dd1d33f44ad7d29272faad8c1d003f354cee6961a51ef2747"
+  },
+  "scoring_plan_sha256": "14f8f35d66d1badff3e4c160c41f2c9ac4fb8b76c98c952228fad9b46fc00207"
+}

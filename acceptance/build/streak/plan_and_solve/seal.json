@@ -1,0 +1,21 @@
+{
+  "method": "plan_and_solve",
+  "version": "1.0.0",
+  "task": "streak",
+  "repetition": 1,
+  "public_sha256": "f909c5f820b9ea17ba9f15408d38019cf8014f63bf179bffa4c389fe782424ed",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "def longest_streak(readings, threshold):\n    max_streak = 0\n    current_streak = 0\n    for reading in readings:\n        if reading is not None and reading >= threshold:\n            current_streak += 1\n            if current_streak > max_streak:\n                max_streak = current_streak\n        else:\n            current_streak = 0\n    return max_streak",
+  "seal": "5c5de1626eba86cc1e26dbce5d48c150a9953b3593e038b4f9b9aa56db292c0f",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "python",
+  "lock_sha256": "20de4482560c83b91c314d8c172c7ac97090d01683e6d478484769b1354749d8",
+  "trace_sha256": "52a4d7a4349ef83620ebc1a259ebe315ec03caa4bf6e5bc857e4b3c918e9f002"
+}

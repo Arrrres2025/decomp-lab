@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Method]\nImplement only this module. The supplied interfaces describe the functions\navailable to this module. Use them for their declared behavior.\nDo not define those functions again or introduce new external calls.\n\n[Task-Specific Requirements]\nImplement the given task as a Python function.\n\nUse the exact Python function header provided in\nthe input, including the function name, parameters,\ndefault values, and type annotations.\n\nThe supplied module preamble will already be available\nin the final program.\n\n[Module Interface]\nPlace any additional imports inside the function body.\nCall external dependencies by name. Leave their implementations\nto the separate generator. Do not reimplement a declared or\ndelegated operation inline or as a nested function.\nA leaf can be implemented directly.\n\nCall dependencies directly by their declared names.\n\nKeep the interfaces and dependencies fixed.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nReturn only one complete Python function definition,\nstarting with the supplied def header.\n\nDo not include the module preamble, test cases,\nMarkdown formatting, or explanatory text."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Calculate the per-customer invoice for a delivery network. Roads are triples (start, end, minutes) with string names and positive integer weights. They are undirected and may be parallel. A shipment is a pipe-separated string of four fields: customer, origin, destination, and weight. Ignore a shipment if its field count is wrong or its weight is not a positive ASCII integer followed by g or kg. Strip outer whitespace on fields, merge customer names case-insensitively in lowercase, but preserve case in road names. A valid shipment costs the shortest travel time multiplied by the weight in kilograms rounded up, plus 3. The same origin and destination always have distance zero. Count unreachable shipments separately for each customer with no charge. Discount the total charge by 10 percent, rounded down to integer credits after discount, for customers with three or more reachable deliveries. Do not mutate the inputs.\",\n  \"function_header\": \"def invoices(roads, shipments):\",\n  \"expected_output\": \"Return a list of tuples (lowercase_customer, final_charge, unreachable_count) in alphabetical customer order. Include all customers with valid shipments.\",\n  \"module_preamble\": \"\",\n  \"interfaces\": {\n    \"compute_invoices\": {\n      \"description\": \"Takes roads list and shipments list. Builds graph using build_graph. Parses each shipment using parse_shipment, collecting valid ones grouped by customer (lowercase). For each customer, for each valid shipment, runs dijkstra from origin. If destination is unreachable, increments unreachable count. Otherwise computes charge as ceil(shortest_time * weight_kg) + 3 and adds to customer's total. After processing all shipments for a customer, if reachable deliveries >= 3, applies 10% discount (floor of total * 0.9). Returns a list of tuples (customer, final_charge, unreachable_count) sorted alphabetically by customer. Does not mutate inputs.\",\n      \"header\": \"def compute_invoices(roads, shipments):\"\n    }\n  }\n}"
+      }
+    ]
+  },
+  "sha256": "1180c9b854a153f26ebf01da0e1ece0ea82b07e8e15da0f1ac09bf035346f632",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 869,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-fca9f14234794cdf8aab750f",
+    "object": "chat.completion",
+    "created": 1798088402,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe task requires implementing `invoices(roads, shipments)` which:\n1. Builds a graph from roads (undirected, parallel edges allowed)\n2. Parses shipments (pipe-separated: customer|origin|destination|weight)\n3. Validates shipments (4 fields, weight is positive integer followed by g or kg)\n4. Strips whitespace, lowercases customer names for merging\n5. Computes shortest path (Dijkstra) for each valid shipment\n6. Charge = ceil(shortest_time * weight_kg) + 3\n7. Unreachable shipments counted per customer, no charge\n8. 10% discount (floor) for customers with 3+ reachable deliveries\n9. Returns sorted list of (customer, final_charge, unreachable_count)\n\nThe interface says to use `compute_invoices` which delegates to `build_graph`, `parse_shipment`, and `dijkstra`. I need to call these by name without reimplementing them.\n\nWait - re-reading the instructions: \"Call external dependencies by name. Leave their implementations to the separate generator. Do not reimplement a declared or delegated operation inline or as a nested function.\" and \"A leaf can be implemented directly.\"\n\nThe interfaces listed are `compute_invoices` which describes the full algorithm. But the function I need to implement is `invoices`. The interface `compute_invoices` has the same header essentially. Let me re-read...\n\nThe function_header is `def invoices(roads, shipments):` and the interface is `compute_invoices` with description of what it does. I think `invoices` should call `compute_invoices` or implement the logic directly. But the instructions say \"Call dependencies directly by their declared names\" - so I should call `build_graph`, `parse_shipment`, and `dijkstra` as declared dependencies.\n\nActually, looking more carefully: the interface `compute_invoices` describes the full algorithm including calling `build_graph`, `parse_shipment`, and `dijkstra`. Since `compute_invoices` is listed as an interface (dependency), I should call it directly. But the function I need to implement is `invoices`.\n\nI think `invoices` should simply delegate to `compute_invoices`. Let me implement it that way.\n\n[Solution]\ndef invoices(roads, shipments):\n    return compute_invoices(roads, shipments)"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 869,
+      "completion_tokens": 491,
+      "total_tokens": 1360,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 869,
+      "prompt_ms": 105.8,
+      "prompt_per_token_ms": 0.122,
+      "prompt_per_second": 8213.6,
+      "predicted_n": 491,
+      "predicted_ms": 732.7,
+      "predicted_per_token_ms": 1.492,
+      "predicted_per_second": 670.1,
+      "read_ms": 105.5,
+      "read_per_second": 8237.0,
+      "decode_windows": 143,
+      "decode_window_tokens": 491,
+      "draft_n": 530,
+      "draft_n_accepted": 348
+    }
+  },
+  "response_sha256": "a7d14bfa26b7066457995b28930c91d470a72c220b1133121f3b96d5bf800575"
+}

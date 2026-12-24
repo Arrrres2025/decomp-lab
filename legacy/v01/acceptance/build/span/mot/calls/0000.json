@@ -1,0 +1,67 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou design modular solutions to a given task.\n\n[Objective]\nFollowing the task-specific requirements below, produce a Multi-Level\nReasoning (MLR) graph to guide the design of the complete solution.\n\n[Task-Specific Requirements]\nThe final solution will be a Python function with the exact function\nheader provided in the input. The supplied module preamble will be\navailable to the function.\n\nDetailed operations may be expressed in pseudocode.\n\n[Method]\nOrganize the design as a hierarchy. High-level nodes describe the main\ntasks. Intermediate-level nodes refine them into substeps. Detailed-level\nnodes describe individual operations.\n\nFor each node, describe its purpose, the design choice and how to carry\nit out. A simple node can have a brief description and no children if it\ncan be handled directly without complex control flow or boundary handling.\n\n[Output Requirements]\nReturn the design as an indented text tree. Use the following node labels\nand expand the branches as needed.\n\nH1 [High-Level]: {overall task}\n  H1.1 [High-Level]: {main task}\n    I1.1 [Intermediate-Level]: {substep}\n      D1.1 [Detailed-Level]: {individual operation}"
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Return the range of a nonempty list of integers. The range is the maximum minus the minimum. Do not change the list.\",\n  \"function_header\": \"def span(values):\",\n  \"expected_output\": \"Return the range as an integer.\",\n  \"module_preamble\": \"\"\n}"
+      }
+    ]
+  },
+  "response": {
+    "id": "chatcmpl-eb9185f8259c42948a9895d6",
+    "object": "chat.completion",
+    "created": 1798048407,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "H1 [High-Level]: Compute the range (max - min) of a nonempty list of integers without modifying the list.\n  H1.1 [High-Level]: Calculate the range using built-in functions\n    I1.1 [Intermediate-Level]: Find the maximum value in the list\n      D1.1 [Detailed-Level]: Use the built-in `max()` function on the `values` parameter to get the largest integer.\n    I1.2 [Intermediate-Level]: Find the minimum value in the list\n      D1.2 [Detailed-Level]: Use the built-in `min()` function on the `values` parameter to get the smallest integer.\n    I1.3 [Intermediate-Level]: Compute the difference\n      D1.3 [Detailed-Level]: Subtract the minimum value from the maximum value.\n    I1.4 [Intermediate-Level]: Return the result\n      D1.4 [Detailed-Level]: Return the calculated difference as an integer."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 360,
+      "completion_tokens": 201,
+      "total_tokens": 561,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 360,
+      "prompt_ms": 85.3,
+      "prompt_per_token_ms": 0.237,
+      "prompt_per_second": 4220.4,
+      "predicted_n": 201,
+      "predicted_ms": 213.3,
+      "predicted_per_token_ms": 1.061,
+      "predicted_per_second": 942.3,
+      "read_ms": 85.0,
+      "read_per_second": 4235.3,
+      "decode_windows": 39,
+      "decode_window_tokens": 201,
+      "draft_n": 192,
+      "draft_n_accepted": 163
+    }
+  },
+  "sha256": "714da9685a5c05aea99ae035caac9423edc495981cbc827d72995b430dd99ba1",
+  "response_sha256": "bb61c2f5b89ba3f536990b041aa254f3563e689406432ed360b3b7e1b91871af"
+}

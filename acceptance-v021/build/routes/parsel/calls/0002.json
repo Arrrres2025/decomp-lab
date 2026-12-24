@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Method]\nImplement only this module. The supplied interfaces describe the functions\navailable to this module. Use them for their declared behavior.\nDo not define those functions again or introduce new external calls.\n\n[Task-Specific Requirements]\nImplement the given task as a Python function.\n\nUse the exact Python function header provided in\nthe input, including the function name, parameters,\ndefault values, and type annotations.\n\nThe supplied module preamble will already be available\nin the final program.\n\n[Module Interface]\nPlace any additional imports inside the function body.\nCall external dependencies by name. Leave their implementations\nto the separate generator. Do not reimplement a declared or\ndelegated operation inline or as a nested function.\nA leaf can be implemented directly.\n\nCall dependencies directly by their declared names.\n\nKeep the interfaces and dependencies fixed.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nReturn only one complete Python function definition,\nstarting with the supplied def header.\n\nDo not include the module preamble, test cases,\nMarkdown formatting, or explanatory text."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"module_name\": \"parse_weight\",\n  \"task_description\": \"Takes a weight string (already stripped of whitespace). Validates it is a positive ASCII integer followed by 'g' or 'kg' (case-insensitive). Returns the weight in kilograms as a positive integer, or None if invalid. 'g' means divide by 1000 (but since weights are integers in grams, convert: e.g. '500g' -> 0.5 kg? Actually re-reading: weight in kilograms rounded up. So '500g' = 0.5 kg, '2kg' = 2 kg. Return the kg value as a float or int. Actually the task says 'weight in kilograms rounded up' for the cost formula. Let me return the kg value as a number (int or float). For 'Ng' return N/1000.0, for 'Nkg' return N. Return None if invalid.\",\n  \"module_preamble\": \"\",\n  \"function_header\": \"def parse_weight(weight_str):\"\n}"
+      }
+    ]
+  },
+  "sha256": "f3c8e0140e0490afa59fafe184c7708a131953b9696109dd726cac43e10dc9b9",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 670,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-759105311f1f437082c216ef",
+    "object": "chat.completion",
+    "created": 1798088397,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe function needs to:\n1. Validate that the input string matches the pattern: one or more ASCII digits followed by 'g' or 'kg' (case-insensitive).\n2. If valid, parse the numeric value and convert to kilograms:\n   - If suffix is 'g', divide by 1000.\n   - If suffix is 'kg', return as-is.\n3. Return None if the string doesn't match the valid pattern.\n\nI'll use a regex to validate and parse the string.\n\n[Solution]\ndef parse_weight(weight_str):\n    import re\n    match = re.fullmatch(r'(\\d+)(kg|g)', weight_str, re.IGNORECASE)\n    if not match:\n        return None\n    value = int(match.group(1))\n    unit = match.group(2).lower()\n    if unit == 'g':\n        return value / 1000.0\n    else:\n        return value"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 670,
+      "completion_tokens": 213,
+      "total_tokens": 883,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 670,
+      "prompt_ms": 98.0,
+      "prompt_per_token_ms": 0.146,
+      "prompt_per_second": 6836.7,
+      "predicted_n": 213,
+      "predicted_ms": 301.7,
+      "predicted_per_token_ms": 1.416,
+      "predicted_per_second": 706.0,
+      "read_ms": 96.7,
+      "read_per_second": 6928.6,
+      "decode_windows": 58,
+      "decode_window_tokens": 213,
+      "draft_n": 254,
+      "draft_n_accepted": 155
+    }
+  },
+  "response_sha256": "de2ee3d4b0b123ef594eeb090c33d9d0cd7475d24b1ce9a7ad26fca4927b467e"
+}

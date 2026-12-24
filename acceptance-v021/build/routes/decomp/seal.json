@@ -1,0 +1,21 @@
+{
+  "method": "decomp",
+  "version": "1.0.0",
+  "task": "routes",
+  "repetition": 1,
+  "public_sha256": "6ee655866192e49b186b86efb2a113d3b64653a5273222ff2118004b0eda2df1",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "def invoices(roads, shipments):\n    import re\n    import math\n    import heapq\n    from collections import defaultdict\n\n    # Build undirected adjacency list (no mutation of roads)\n    graph = defaultdict(list)\n    for start, end, minutes in roads:\n        graph[start].append((end, minutes))\n        graph[end].append((start, minutes))\n\n    def dijkstra(origin, destination):\n        if origin == destination:\n            return 0\n        dist = {origin: 0}\n        visited = set()\n        heap = [(0, origin)]\n        while heap:\n            d, u = heapq.heappop(heap)\n            if u in visited:\n                continue\n            visited.add(u)\n            if u == destination:\n                return d\n            for v, w in graph.get(u, []):\n                nd = d + w\n                if v not in dist or nd < dist[v]:\n                    dist[v] = nd\n                    heapq.heappush(heap, (nd, v))\n        return None\n\n    customer_data = {}\n\n    for raw in shipments:\n        fields = raw.split('|')\n        if len(fields) != 4:\n            continue\n\n        customer = fields[0].strip().lower()\n        origin = fields[1].strip()\n        dest = fields[2].strip()\n        weight_raw = fields[3].strip()\n\n        m = re.match(r'^(\\d+)(kg|g)?$', weight_raw)\n        if not m:\n            continue\n        value = int(m.group(1))\n        if value <= 0:\n            continue\n        suffix = m.group(2)\n        weight_kg = value / 1000.0 if suffix == 'g' else float(value)\n\n        if customer not in customer_data:\n            customer_data[customer] = {\n                'total_charge': 0,\n                'reachable_count': 0,\n                'unreachable_count': 0\n            }\n\n        sp = dijkstra(origin, dest)\n\n        if sp is None:\n            customer_data[customer]['unreachable_count'] += 1\n        else:\n            cost = math.ceil(sp * weight_kg) + 3\n            customer_data[customer]['total_charge'] += cost\n            customer_data[customer]['reachable_count'] += 1\n\n    result = []\n    for customer in sorted(customer_data.keys()):\n        data = customer_data[customer]\n        total = data['total_charge']\n        reachable = data['reachable_count']\n        unreachable = data['unreachable_count']\n\n        if reachable >= 3:\n            final_charge = (total * 9) // 10\n        else:\n            final_charge = total\n\n        result.append((customer, final_charge, unreachable))\n\n    return result",
+  "seal": "b0d2cdaa6eceb459c28772d7ece031d84659d3ab82ed659c85286ba0b8d43009",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "python",
+  "lock_sha256": "48e9a0eaebaebf7caf6ca89a50da8cdda1333d3ee70b712a24171706bc7e246b",
+  "trace_sha256": "d80c372f915e4c2fd520c2db2219a8f531a34eca9cfde39355a919f1c12d1590"
+}

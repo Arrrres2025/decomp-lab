@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Method]\nWrite the current implementation first. For separable operations use\ncalls to descriptive, as-yet undefined helper functions. A separate\ngenerator will implement those functions recursively from their call\ninterfaces. Complete an indivisible operation directly. Do not provide\nhelper bodies in this reply.\n\n[Task-Specific Requirements]\nImplement the given task as a Python function.\n\nUse the exact Python function header provided in\nthe input, including the function name, parameters,\ndefault values, and type annotations.\n\nThe supplied module preamble will already be available\nin the final program.\n\nPlace any additional imports and private helper\nfunctions inside the function body.\n\n[Module Interface]\nA dependency is an external function. Call it by name and leave its\nimplementation to the separate generator. Only utilities private to\nthis module belong inside its body. A leaf can be implemented directly.\n\nUse direct, named calls. Make the argument expressions and\nassignment targets informative. A short comment immediately before\na helper call can describe its contract. Built-ins and imported functions\nare already available. When given call sites instead of a def header,\ndefine the named helper with parameters compatible with those calls.\n\nEnd decomposition when the implementation needs no unresolved helper calls.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nReturn only one complete Python function definition,\nstarting with the supplied def header.\n\nDo not include the module preamble, test cases,\nMarkdown formatting, or explanatory text."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Calculate the per-customer invoice for a delivery network. Roads are triples (start, end, minutes) with string names and positive integer weights. They are undirected and may be parallel. A shipment is a pipe-separated string of four fields: customer, origin, destination, and weight. Ignore a shipment if its field count is wrong or its weight is not a positive ASCII integer followed by g or kg. Strip outer whitespace on fields, merge customer names case-insensitively in lowercase, but preserve case in road names. A valid shipment costs the shortest travel time multiplied by the weight in kilograms rounded up, plus 3. The same origin and destination always have distance zero. Count unreachable shipments separately for each customer with no charge. Discount the total charge by 10 percent, rounded down to integer credits after discount, for customers with three or more reachable deliveries. Do not mutate the inputs.\",\n  \"function_header\": \"def invoices(roads, shipments):\",\n  \"expected_output\": \"Return a list of tuples (lowercase_customer, final_charge, unreachable_count) in alphabetical customer order. Include all customers with valid shipments.\",\n  \"module_preamble\": \"\"\n}"
+      }
+    ]
+  },
+  "sha256": "b0f1db769634bd2976e8e6438c569e266ca399ac05ad25ac9e2efc673d062450",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 770,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-f3fcb277a4b24fc899162c29",
+    "object": "chat.completion",
+    "created": 1798052465,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\n1. Parse roads into an adjacency list (undirected, keep minimum weight for parallel edges).\n2. Parse shipments: validate field count, weight format (positive integer + optional space + g/kg), strip whitespace, lowercase customer.\n3. For each valid shipment, compute shortest path (Dijkstra) from origin to destination.\n4. Accumulate per-customer: total cost (shortest_time * ceil(weight_kg) + 3), unreachable count, delivery count.\n5. Apply 10% discount (floor) for customers with ≥3 reachable deliveries.\n6. Return sorted list of (customer, charge, unreachable_count).\n\n[Solution]\ndef invoices(roads, shipments):\n    import heapq\n    import math\n    import re\n\n    # Build adjacency list from roads (undirected, keep min weight for parallel edges)\n    graph = {}\n    for road in roads:\n        start, end, minutes = road[0], road[1], road[2]\n        if start not in graph:\n            graph[start] = {}\n        if end not in graph:\n            graph[end] = {}\n        # Keep minimum weight for parallel edges\n        if end in graph[start]:\n            graph[start][end] = min(graph[start][end], minutes)\n        else:\n            graph[start][end] = minutes\n        if start in graph[end]:\n            graph[end][start] = min(graph[end][start], minutes)\n        else:\n            graph[end][start] = minutes\n\n    def dijkstra(source, target):\n        \"\"\"Compute shortest travel time from source to target. Returns None if unreachable.\"\"\"\n        if source == target:\n            return 0\n        if source not in graph or target not in graph:\n            return None\n        dist = {source: 0}\n        heap = [(0, source)]\n        while heap:\n            d, u = heapq.heappop(heap)\n            if u == target:\n                return d\n            if d > dist.get(u, float('inf')):\n                continue\n            for v, w in graph.get(u, {}).items():\n                nd = d + w\n                if nd < dist.get(v, float('inf')):\n                    dist[v] = nd\n                    heapq.heappush(heap, (nd, v))\n        return None\n\n    # Parse and process shipments\n    customer_data = {}  # lowercase_customer -> {'total_cost': int, 'unreachable': int, 'reachable_count': int}\n    weight_pattern = re.compile(r'^(\\d+)\\s*(?:g|kg)$')\n\n    for shipment in shipments:\n        fields = shipment.split('|')\n        if len(fields) != 4:\n            continue\n\n        customer = fields[0].strip()\n        origin = fields[1].strip()\n        destination = fields[2].strip()\n        weight_str = fields[3].strip()\n\n        # Validate weight: positive ASCII integer followed by g or kg\n        match = weight_pattern.match(weight_str)\n        if not match:\n            continue\n        weight_val = int(match.group(1))\n        if weight_val <= 0:\n            continue\n\n        # Determine weight in kg\n        if weight_str.endswith('kg'):\n            weight_kg = weight_val\n        else:\n            weight_kg = weight_val / 1000.0\n\n        customer_lower = customer.lower()\n        if customer_lower not in customer_data:\n            customer_data[customer_lower] = {'total_cost': 0, 'unreachable': 0, 'reachable_count': 0}\n\n        shortest_time = dijkstra(origin, destination)\n        if shortest_time is None:\n            customer_data[customer_lower]['unreachable'] += 1\n        else:\n            cost = shortest_time * math.ceil(weight_kg) + 3\n            customer_data[customer_lower]['total_cost'] += cost\n            customer_data[customer_lower]['reachable_count'] += 1\n\n    # Build result\n    result = []\n    for customer_lower in sorted(customer_data.keys()):\n        data = customer_data[customer_lower]\n        total_cost = data['total_cost']\n        unreachable_count = data['unreachable']\n        reachable_count = data['reachable_count']\n\n        # Apply 10% discount for customers with 3+ reachable deliveries\n        if reachable_count >= 3:\n            final_charge = total_cost // 10 * 9  # floor(total * 0.9)\n            # More precise: floor(total_cost * 90 / 100)\n            final_charge = (total_cost * 90) // 100\n        else:\n            final_charge = total_cost\n\n        result.append((customer_lower, final_charge, unreachable_count))\n\n    return result"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 770,
+      "completion_tokens": 1037,
+      "total_tokens": 1807,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 770,
+      "prompt_ms": 118.0,
+      "prompt_per_token_ms": 0.153,
+      "prompt_per_second": 6525.4,
+      "predicted_n": 1037,
+      "predicted_ms": 1135.5,
+      "predicted_per_token_ms": 1.095,
+      "predicted_per_second": 913.3,
+      "read_ms": 115.4,
+      "read_per_second": 6672.4,
+      "decode_windows": 209,
+      "decode_window_tokens": 1037,
+      "draft_n": 1063,
+      "draft_n_accepted": 828
+    }
+  },
+  "response_sha256": "bb5cbe26dc65fc396fec1edf264fb2f9ad2ac1b92b9e5adfdaa8d319144eda2e"
+}

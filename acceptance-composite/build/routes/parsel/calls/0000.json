@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nDesign the fixed graph of named functions for the public task.\nDecompose the entry function into reusable helper functions. Specify\neach helper's input, result, and behavior so it can be implemented from\nits description and its direct dependencies' interfaces alone.\n\nComplete all declarations now. Reuse an existing function by name when\nneeded in several places. The graph must be acyclic and every helper\nmust be reachable from the entry. Do not write any implementations.\n\n[Task-Specific Requirements]\nThe final solution will be a Python function with the exact function\nheader provided in the input. The supplied module preamble will be\navailable to the function.\n\nThe entry is the supplied Python function. Each helper declaration\nalso has a header field containing a complete Python def header ending\nin a colon. Its function name must agree with the declaration key.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nIn the submission section write one JSON object with exactly two fields:\n- requires is the array of names the entry directly calls.\n- modules is an object keyed by unique helper names (plain Python\nidentifiers that do not shadow built-ins). Each value is a declaration with description (string)\nand requires (array of direct dependency names, empty for a leaf),\nplus header for Python tasks.\nDo not declare the entry itself. Use an empty modules object and an\nempty requires array only when the problem is indivisible."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Calculate the per-customer invoice for a delivery network. Roads are triples (start, end, minutes) with string names and positive integer weights. They are undirected and may be parallel. A shipment is a pipe-separated string of four fields: customer, origin, destination, and weight. Ignore a shipment if its field count is wrong or its weight is not a positive ASCII integer followed by g or kg. Strip outer whitespace on fields, merge customer names case-insensitively in lowercase, but preserve case in road names. A valid shipment costs the shortest travel time multiplied by the weight in kilograms rounded up, plus 3. The same origin and destination always have distance zero. Count unreachable shipments separately for each customer with no charge. Discount the total charge by 10 percent, rounded down to integer credits after discount, for customers with three or more reachable deliveries. Do not mutate the inputs.\",\n  \"function_header\": \"def invoices(roads, shipments):\",\n  \"expected_output\": \"Return a list of tuples (lowercase_customer, final_charge, unreachable_count) in alphabetical customer order. Include all customers with valid shipments.\",\n  \"module_preamble\": \"\"\n}"
+      }
+    ]
+  },
+  "sha256": "9d5b58f1dc7b90736c8a7b0ecdc30acc16419a9325ea18a5ccc815c4a0771a45",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 666,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-4753334ea7df452099fd3971",
+    "object": "chat.completion",
+    "created": 1798052465,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe task requires:\n1. Parsing roads into an undirected graph (handling parallel edges by keeping minimum weight).\n2. Parsing shipments with strict validation (field count, weight format with g/kg suffix).\n3. Computing shortest paths (Dijkstra) for each valid shipment.\n4. Computing per-customer charges: ceil(shortest_time * weight_kg) + 3 per reachable delivery.\n5. Applying 10% discount (floor) for customers with 3+ reachable deliveries.\n6. Returning sorted list of (customer, charge, unreachable_count) tuples.\n\nI decompose into:\n- `build_graph`: leaf, builds adjacency dict from roads\n- `parse_weight`: leaf, validates and extracts kg weight from weight string\n- `parse_shipment`: depends on parse_weight, validates and parses a shipment line\n- `dijkstra`: leaf, computes shortest path from source to all nodes\n- `compute_invoices`: depends on build_graph, parse_shipment, dijkstra; orchestrates everything\n\n[Solution]\n{\"requires\":[\"compute_invoices\"],\"modules\":{\"build_graph\":{\"description\":\"Takes a list of road triples (start, end, minutes) and returns an adjacency dictionary mapping each node name to a dict of neighbor->weight. Roads are undirected; parallel edges are handled by keeping the minimum weight. Does not mutate the input list.\",\"requires\":[],\"header\":\"def build_graph(roads):\"},\"parse_weight\":{\"description\":\"Takes a weight string (already stripped of whitespace). Validates it is a positive ASCII integer followed by 'g' or 'kg' (case-insensitive). Returns the weight in kilograms as a positive integer, or None if invalid. 'g' means divide by 1000 (but since weights are integers in grams, convert: e.g. '500g' -> 0.5 kg? Actually re-reading: weight in kilograms rounded up. So '500g' = 0.5 kg, '2kg' = 2 kg. Return the kg value as a float or int. Actually the task says 'weight in kilograms rounded up' for the cost formula. Let me return the kg value as a number (int or float). For 'Ng' return N/1000.0, for 'Nkg' return N. Return None if invalid.\",\"requires\":[],\"header\":\"def parse_weight(weight_str):\"},\"parse_shipment\":{\"description\":\"Takes a shipment string. Splits by pipe character. If field count is not 4, returns None. Strips whitespace from each field. Parses weight using parse_weight; if invalid, returns None. Returns a tuple (customer_lowercase, origin, destination, weight_kg) or None if invalid. Does not mutate the input.\",\"requires\":[\"parse_weight\"],\"header\":\"def parse_shipment(shipment_str):\"},\"dijkstra\":{\"description\":\"Takes an adjacency dictionary (node -> {neighbor: weight}), a source node name, and returns a dictionary mapping reachable node names to their shortest distance from source. Uses a priority queue. Does not mutate the adjacency dict.\",\"requires\":[],\"header\":\"def dijkstra(adj, source):\"},\"compute_invoices\":{\"description\":\"Takes roads list and shipments list. Builds graph using build_graph. Parses each shipment using parse_shipment, collecting valid ones grouped by customer (lowercase). For each customer, for each valid shipment, runs dijkstra from origin. If destination is unreachable, increments unreachable count. Otherwise computes charge as ceil(shortest_time * weight_kg) + 3 and adds to customer's total. After processing all shipments for a customer, if reachable deliveries >= 3, applies 10% discount (floor of total * 0.9). Returns a list of tuples (customer, final_charge, unreachable_count) sorted alphabetically by customer. Does not mutate inputs.\",\"requires\":[\"build_graph\",\"parse_shipment\",\"dijkstra\"],\"header\":\"def compute_invoices(roads, shipments):\"}}}"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 666,
+      "completion_tokens": 826,
+      "total_tokens": 1492,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 666,
+      "prompt_ms": 96.6,
+      "prompt_per_token_ms": 0.145,
+      "prompt_per_second": 6894.4,
+      "predicted_n": 826,
+      "predicted_ms": 1458.4,
+      "predicted_per_token_ms": 1.766,
+      "predicted_per_second": 566.4,
+      "read_ms": 95.0,
+      "read_per_second": 7010.5,
+      "decode_windows": 289,
+      "decode_window_tokens": 826,
+      "draft_n": 948,
+      "draft_n_accepted": 539
+    }
+  },
+  "response_sha256": "9ec5ec95d4e77bbb2933c081f8a930868c9adfd300c48100bcde32176b887814"
+}

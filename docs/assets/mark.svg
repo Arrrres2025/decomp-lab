@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decomp Lab" viewBox="0 0 36 36" fill="none">
+  <rect width="36" height="36" rx="10" fill="#4f46d0"/>
+  <path d="M9 18h5c4 0 3-8 7-8h6M14 18c4 0 3 8 7 8h6" stroke="#fff" stroke-width="2.1"/>
+  <g fill="#fff"><circle cx="9" cy="18" r="3"/><circle cx="26" cy="10" r="3"/><circle cx="26" cy="26" r="3"/></g>
+</svg>

@@ -1,0 +1,60 @@
+{
+  "method": "parsel",
+  "version": "0.2.0",
+  "task": "streak",
+  "repetition": 1,
+  "public_sha256": "f909c5f820b9ea17ba9f15408d38019cf8014f63bf179bffa4c389fe782424ed",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "def qualifies(reading, threshold):\n    if reading is None:\n        return False\n    return reading >= threshold\n\ndef longest_streak(readings, threshold):\n    max_streak = 0\n    current_streak = 0\n    \n    for reading in readings:\n        if qualifies(reading, threshold):\n            current_streak += 1\n            if current_streak > max_streak:\n                max_streak = current_streak\n        else:\n            current_streak = 0\n    \n    return max_streak",
+  "seal": "1d06ffe2fcbda617d868b51238f2c7d723c75b28120fbfbfc7bec397afb6f556",
+  "modules": [
+    {
+      "name": "qualifies",
+      "dependencies": [],
+      "references": [],
+      "implementation": "def qualifies(reading, threshold):\n    if reading is None:\n        return False\n    return reading >= threshold",
+      "sha256": "9906fb2cb2dce680063248dc8160b64ec46a4ecbf444d2a37f3bd675170b7b89",
+      "call_index": 1,
+      "format_mode": "raw",
+      "strict_format": true
+    },
+    {
+      "name": "longest_streak",
+      "dependencies": [
+        "qualifies"
+      ],
+      "references": [
+        "qualifies"
+      ],
+      "implementation": "def longest_streak(readings, threshold):\n    max_streak = 0\n    current_streak = 0\n    \n    for reading in readings:\n        if qualifies(reading, threshold):\n            current_streak += 1\n            if current_streak > max_streak:\n                max_streak = current_streak\n        else:\n            current_streak = 0\n    \n    return max_streak",
+      "sha256": "b9cdfffbd5ddf9f1e23020892b7814af9b173d68d1323a9cf2e25a41820b9295",
+      "call_index": 2,
+      "format_mode": "raw",
+      "strict_format": true
+    }
+  ],
+  "bindings": {
+    "entry": "longest_streak",
+    "order": [
+      "qualifies",
+      "longest_streak"
+    ],
+    "edges": {
+      "longest_streak": [
+        "qualifies"
+      ],
+      "qualifies": []
+    },
+    "expanded": true,
+    "unused": []
+  },
+  "has_notes": true,
+  "strict_format": false,
+  "format_mode": "single_fence",
+  "artifact_kind": "python",
+  "lock_sha256": "20de4482560c83b91c314d8c172c7ac97090d01683e6d478484769b1354749d8",
+  "trace_sha256": "0bbd75348e51badffbe31582e3cfbd1af58af5f7b397fe863b0cef61a2020eb5"
+}

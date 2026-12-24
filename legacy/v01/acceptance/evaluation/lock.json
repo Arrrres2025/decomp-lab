@@ -1,0 +1,27 @@
+{
+  "cases_sha256": "6a8b483d7b425a8fc46c833831519c0f54926151469777aee87e873a9cf8c12f",
+  "image": "sha256:8fb099199b9f2d70342674bd9dbccd3ed03a258f26bbd1d556822c6dfc60c317",
+  "identity": {
+    "provider": "basalt",
+    "model": "qwen4",
+    "api": "chat.completions",
+    "weights_verified": false,
+    "reported": {
+      "context_length": 32768,
+      "meta_n_ctx": 32768,
+      "kv": "int8",
+      "default_reasoning_effort": "high",
+      "reasoning_efforts": [
+        "none",
+        "low",
+        "high",
+        "max"
+      ]
+    }
+  },
+  "build_sha256": "bc6c7d644a10633b313a5251133e13b8eef689441c0d70da046d4a7fbdfaa6ca",
+  "evaluator": "d48d9802b947446e07fd0e9167eb287aae1cb647c937f3a6def0f84a5b604378",
+  "sandbox": "3b27796439e9048947812bdcc68ac8357e4b597191c06a22cdfd85b7e65416e9",
+  "text_rule": "trimmed_exact_v1",
+  "python_rule": "json_exact_v1"
+}

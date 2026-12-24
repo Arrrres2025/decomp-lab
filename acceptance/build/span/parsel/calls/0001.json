@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Method]\nImplement only this module. The supplied interfaces describe the functions\navailable to this module. Use them for their declared behavior.\nDo not define those functions again or introduce new external calls.\n\n[Task-Specific Requirements]\nImplement the given task as a Python function.\n\nUse the exact Python function header provided in\nthe input, including the function name, parameters,\ndefault values, and type annotations.\n\nThe supplied module preamble will already be available\nin the final program.\n\nPlace any additional imports and private helper\nfunctions inside the function body.\n\n[Module Interface]\nA dependency is an external function. Call it by name and leave its\nimplementation to the separate generator. Only utilities private to\nthis module belong inside its body. A leaf can be implemented directly.\n\nCall dependencies directly by their declared names.\n\nKeep the interfaces and dependencies fixed.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nReturn only one complete Python function definition,\nstarting with the supplied def header.\n\nDo not include the module preamble, test cases,\nMarkdown formatting, or explanatory text."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Return the range of a nonempty list of integers. The range is the maximum minus the minimum. Do not change the list.\",\n  \"function_header\": \"def span(values):\",\n  \"expected_output\": \"Return the range as an integer.\",\n  \"module_preamble\": \"\"\n}"
+      }
+    ]
+  },
+  "sha256": "1047ed032689d8c7051545ee078f6127ee5ea7fc71725461ccd52c408be6b853",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 515,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-bf774fb4ecd948e6ad7125a6",
+    "object": "chat.completion",
+    "created": 1798052318,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe task requires computing the range (max - min) of a nonempty list of integers without modifying the list. I'll use the built-in `max()` and `min()` functions which don't modify the input list.\n\n[Solution]\ndef span(values):\n    return max(values) - min(values)"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 515,
+      "completion_tokens": 70,
+      "total_tokens": 585,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 515,
+      "prompt_ms": 99.3,
+      "prompt_per_token_ms": 0.193,
+      "prompt_per_second": 5186.3,
+      "predicted_n": 70,
+      "predicted_ms": 86.7,
+      "predicted_per_token_ms": 1.239,
+      "predicted_per_second": 807.4,
+      "read_ms": 99.0,
+      "read_per_second": 5202.0,
+      "decode_windows": 17,
+      "decode_window_tokens": 70,
+      "draft_n": 64,
+      "draft_n_accepted": 55
+    }
+  },
+  "response_sha256": "edd83eb58e47669ddbad008696ae41fa07ae287e99974d3eee9e384e2d9303c3"
+}

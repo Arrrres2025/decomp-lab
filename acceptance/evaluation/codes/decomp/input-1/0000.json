@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a code-processing function. Given a space-separated string of uppercase English letter codes, perform the following steps in order: first, split the input on spaces to obtain individual codes; second, remove all duplicate codes so that only distinct codes remain; third, sort the distinct codes in alphabetical order; fourth, join the sorted codes into a single string using the vertical bar character \"|\" as the delimiter, with no spaces around the delimiter. Output only this final pipe-delimited string. Do not include any explanation, reasoning, preamble, commentary, or additional text of any kind. If the input is empty, output an empty string. If only one distinct code exists, output that code alone with no delimiter."
+      },
+      {
+        "role": "user",
+        "content": "ZZ A AA ZZ A"
+      }
+    ]
+  },
+  "sha256": "6a9c83af808279b4a0ffd7dde0771f5164391ba5214830c186bdba243b36098b",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 174,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-f9f0bcb981764d7d87c617cd",
+    "object": "chat.completion",
+    "created": 1798052342,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "AA|A|ZZ"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 174,
+      "completion_tokens": 6,
+      "total_tokens": 180,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 174,
+      "prompt_ms": 68.0,
+      "prompt_per_token_ms": 0.391,
+      "prompt_per_second": 2558.8,
+      "predicted_n": 6,
+      "predicted_ms": 16.8,
+      "predicted_per_token_ms": 2.8,
+      "predicted_per_second": 357.1,
+      "read_ms": 67.8,
+      "read_per_second": 2566.4,
+      "decode_windows": 3,
+      "decode_window_tokens": 6,
+      "draft_n": 8,
+      "draft_n_accepted": 5
+    }
+  },
+  "response_sha256": "4ebacc8b4c5a169a66203a6ff609f45257b204687426cab6958b98cfb6a066f6"
+}

@@ -1,0 +1,67 @@
+{
+  "cases_sha256": "6a8b483d7b425a8fc46c833831519c0f54926151469777aee87e873a9cf8c12f",
+  "rules": {
+    "codes": {
+      "rule": "trimmed_exact_v1",
+      "version": "trimmed_exact_v1",
+      "custom": {},
+      "files": {
+        "scorers.py": "a384ec278ac6ea9a4aa9e6c98573d1ec69fb0d5d119bb4fdd5c7ef3047d23f68",
+        "sandbox.py": "da77c4bc443a2b65095bc773e08c775887f621a0a62ca47d8d034ac56b6239cc",
+        "benchmarks/__init__.py": "21049367a3871b13b6f51fb1b55bfb4af8624cab5e068684185382e2aeb2a464",
+        "benchmarks/bbeh_official.py": "6b34debf6287492e7827d3b7c9aa2c71be30038d8ddcfbe9927e8de945b9c25f",
+        "benchmarks/bbh_scoring.py": "64d257ca8a71e66acba668f743c6cd64f874d366d99a061ff37efff2873d1df5",
+        "benchmarks/bcb_guest.py": "d58b9c0fed64eb7d56d7cb1540259576054fb10b6690147a57365d48b56e963c",
+        "benchmarks/bigcodebench.py": "9a3d13f6c47a45dc47613c1668c0f19b28dbbd9db667110dc25aaf4eca9f63ed",
+        "benchmarks/typed.py": "10858881a092a929a766e2362ed51c33975de5a81cd2b210a03069a4497c3561",
+        "benchmarks/typed_guest.py": "8fa771798ebbac42a43e206aa7df4dbf31f3a1196a8d87c0fa18b57c05168be4",
+        "benchmarks/bbeh.json": "43d82c2063b2c7c503e1a325a2fc979f7f7f645ab11714f848d3cd02b5308fc4",
+        "benchmarks/bbh.json": "168bae9214e4d4801bfeab04b77ea3ea78cb33b818944bf72dba4b4fdb5ed338",
+        "benchmarks/stable_pins.json": "9e64bfcdee881787ec8c659138b6ee75ab823de0e919f08ea0acc7f158dffe76"
+      }
+    },
+    "span": {
+      "rule": "typed_v2",
+      "version": "typed_v2",
+      "custom": {},
+      "files": {
+        "scorers.py": "a384ec278ac6ea9a4aa9e6c98573d1ec69fb0d5d119bb4fdd5c7ef3047d23f68",
+        "sandbox.py": "da77c4bc443a2b65095bc773e08c775887f621a0a62ca47d8d034ac56b6239cc",
+        "benchmarks/__init__.py": "21049367a3871b13b6f51fb1b55bfb4af8624cab5e068684185382e2aeb2a464",
+        "benchmarks/bbeh_official.py": "6b34debf6287492e7827d3b7c9aa2c71be30038d8ddcfbe9927e8de945b9c25f",
+        "benchmarks/bbh_scoring.py": "64d257ca8a71e66acba668f743c6cd64f874d366d99a061ff37efff2873d1df5",
+        "benchmarks/bcb_guest.py": "d58b9c0fed64eb7d56d7cb1540259576054fb10b6690147a57365d48b56e963c",
+        "benchmarks/bigcodebench.py": "9a3d13f6c47a45dc47613c1668c0f19b28dbbd9db667110dc25aaf4eca9f63ed",
+        "benchmarks/typed.py": "10858881a092a929a766e2362ed51c33975de5a81cd2b210a03069a4497c3561",
+        "benchmarks/typed_guest.py": "8fa771798ebbac42a43e206aa7df4dbf31f3a1196a8d87c0fa18b57c05168be4",
+        "benchmarks/bbeh.json": "43d82c2063b2c7c503e1a325a2fc979f7f7f645ab11714f848d3cd02b5308fc4",
+        "benchmarks/bbh.json": "168bae9214e4d4801bfeab04b77ea3ea78cb33b818944bf72dba4b4fdb5ed338",
+        "benchmarks/stable_pins.json": "9e64bfcdee881787ec8c659138b6ee75ab823de0e919f08ea0acc7f158dffe76"
+      }
+    },
+    "streak": {
+      "rule": "typed_v2",
+      "version": "typed_v2",
+      "custom": {},
+      "files": {
+        "scorers.py": "a384ec278ac6ea9a4aa9e6c98573d1ec69fb0d5d119bb4fdd5c7ef3047d23f68",
+        "sandbox.py": "da77c4bc443a2b65095bc773e08c775887f621a0a62ca47d8d034ac56b6239cc",
+        "benchmarks/__init__.py": "21049367a3871b13b6f51fb1b55bfb4af8624cab5e068684185382e2aeb2a464",
+        "benchmarks/bbeh_official.py": "6b34debf6287492e7827d3b7c9aa2c71be30038d8ddcfbe9927e8de945b9c25f",
+        "benchmarks/bbh_scoring.py": "64d257ca8a71e66acba668f743c6cd64f874d366d99a061ff37efff2873d1df5",
+        "benchmarks/bcb_guest.py": "d58b9c0fed64eb7d56d7cb1540259576054fb10b6690147a57365d48b56e963c",
+        "benchmarks/bigcodebench.py": "9a3d13f6c47a45dc47613c1668c0f19b28dbbd9db667110dc25aaf4eca9f63ed",
+        "benchmarks/typed.py": "10858881a092a929a766e2362ed51c33975de5a81cd2b210a03069a4497c3561",
+        "benchmarks/typed_guest.py": "8fa771798ebbac42a43e206aa7df4dbf31f3a1196a8d87c0fa18b57c05168be4",
+        "benchmarks/bbeh.json": "43d82c2063b2c7c503e1a325a2fc979f7f7f645ab11714f848d3cd02b5308fc4",
+        "benchmarks/bbh.json": "168bae9214e4d4801bfeab04b77ea3ea78cb33b818944bf72dba4b4fdb5ed338",
+        "benchmarks/stable_pins.json": "9e64bfcdee881787ec8c659138b6ee75ab823de0e919f08ea0acc7f158dffe76"
+      }
+    }
+  },
+  "implementation": {
+    "evaluation.py": "efab4287cd342a63ffef01506d8770069407b5bdaa425c3653bf466de1e9dfcf",
+    "sandbox.py": "da77c4bc443a2b65095bc773e08c775887f621a0a62ca47d8d034ac56b6239cc",
+    "scorers.py": "a384ec278ac6ea9a4aa9e6c98573d1ec69fb0d5d119bb4fdd5c7ef3047d23f68"
+  }
+}

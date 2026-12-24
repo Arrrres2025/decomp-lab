@@ -1,0 +1,21 @@
+{
+  "method": "plan_and_solve",
+  "version": "1.0.0",
+  "task": "span",
+  "repetition": 1,
+  "public_sha256": "f63fa404d8a353839056116d908113f95c5713ebf557cb5724f0027344f2474e",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "def span(values):\n    return max(values) - min(values)",
+  "seal": "2912a6146ee112f239686ae6edf9d7a59030b417b5af94fd616fcad1916d0bb1",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "python",
+  "lock_sha256": "20de4482560c83b91c314d8c172c7ac97090d01683e6d478484769b1354749d8",
+  "trace_sha256": "0a64d7b896efa56e87384f4f62fd656b57b59134d7b32258261e29c6ebd4a040"
+}

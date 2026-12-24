@@ -1,0 +1,1696 @@
+# Parsel · Fixed DAG · 全部请求
+
+qwen4 · 真实请求回执
+
+先固定所有函数的描述、签名和依赖，按依赖顺序各实现一次，按名称绑定。
+
+固定 DAG 单候选变体。以模型生成的 JSON 接口图代替外给 Parsel 文件，不支持互递归图。保留按声明分工与依赖绑定，移除断言搜索、自测、自动扩展和失败回退。文本调用图是跨域扩展。
+
+## 多币种收支核对 · 重复 1
+
+trimmed_exact_v1 · 0 / 2 通过 · not_built
+
+### 构建 1 · 固定接口与依赖图 · main
+
+请求 SHA-256　7ca5fcd223c8d4e53dc46da577687425e6daf2cc1a9468d65157c7b7799648cf
+
+方法职责（专属）　·　规划任务适配（公共）　·　接口约束（专属）　·　工作草稿与提交分界（公共）　·　规划交付格式（专属）
+
+**可见信息与调用预算**
+
+```json
+{
+  "node": "main",
+  "scope": {
+    "full_task": true,
+    "origin": "public",
+    "interfaces": [],
+    "history": 0
+  },
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 640,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true
+}
+```
+
+**system**
+
+```text
+[Role]
+Design the fixed graph of named functions for the public task.
+Decompose the entry function into reusable helper functions. Specify
+each helper's input, result, and behavior so it can be implemented from
+its description and its direct dependencies' interfaces alone.
+
+Complete all declarations now. Reuse an existing function by name when
+needed in several places. The graph must be acyclic and every helper
+must be reachable from the entry. Do not write any implementations.
+
+[Module Interface]
+At run time a module with no dependencies receives the original input as
+plain text. A module with dependencies receives the original text under
+[original_input] followed by each direct dependency's result under its
+name in square brackets. The final answer is the entry module's output.
+
+The entry is named main. Each function is a prompt producing a
+text result from the original input and the named results of its direct
+dependencies. Each helper description must specify its own return format.
+Use only description and requires in each declaration.
+
+[Response Format]
+Use these two headings in order, starting each on a new line.
+[Working Notes]
+Write any working notes here. This section may be empty unless the method
+requires a plan. If a plan is required, write it here before carrying it out.
+[Solution]
+Write the complete deliverable here, then stop. Do not add an end marker.
+The output requirements below apply only to the content of this last section.
+
+[Output Requirements]
+In the submission section write one JSON object with exactly two fields:
+- requires is the array of names the entry directly calls.
+- modules is an object keyed by unique helper names (plain Python
+identifiers that do not shadow built-ins). Each value is a declaration with description (string)
+and requires (array of direct dependency names, empty for a leaf),
+plus header for Python tasks.
+Do not declare the entry itself. Use an empty modules object and an
+empty requires array only when the problem is indivisible.
+```
+
+**user**
+
+```text
+{
+  "task_description": "The first line lists space-separated currency rates CODE=R where R is a positive integer number of credits per unit. Remaining lines have fields transaction_id account currency amount. An amount is a signed integer or VOID. Only the last occurrence of a transaction_id matters. Discard it entirely if marked VOID. Merge account names ignoring ASCII case. Net each surviving account's transactions in credits, ignoring accounts whose net is zero. Order the remaining accounts by decreasing absolute net, breaking ties alphabetically. Compute the grand net.",
+  "inputs": {
+    "ledger": "A rate line followed by zero or more valid records, one per line."
+  },
+  "expected_output": "Return only lowercase name=net pairs joined by semicolons with no spaces, then a vertical bar and the grand net. Use no plus signs. With no surviving accounts return the bar followed by zero."
+}
+```
+
+**其余完整参数及工具**
+
+```json
+{
+  "model": "qwen4",
+  "reasoning_effort": "none",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "n": 1,
+  "stream": false,
+  "max_tokens": 4096
+}
+```
+
+**原始响应**
+
+````json
+{
+  "id": "chatcmpl-c2fde186d7984f3783542641",
+  "object": "chat.completion",
+  "created": 1798052424,
+  "model": "qwen4",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "[Working Notes]\nThe task requires parsing a ledger, deduplicating transactions by ID (last wins), filtering VOIDs, merging accounts case-insensitively, computing nets, sorting, and formatting. I decompose into four sequential helpers: parse_rates, parse_transactions, compute_nets, and format_output. Each depends only on the previous one's output, forming a linear acyclic chain.\n\n[Solution]\n```json\n{\n  \"requires\": [\"parse_rates\"],\n  \"modules\": {\n    \"parse_rates\": {\n      \"description\": \"Extract currency exchange rates from the first line of the input. The first line contains space-separated tokens in the format CODE=R where CODE is a currency code string and R is a positive integer representing credits per unit. Return a JSON object mapping each currency code (as-is, preserving case) to its integer rate. If the first line is empty or contains no valid tokens, return an empty JSON object.\",\n      \"requires\": []\n    },\n    \"parse_transactions\": {\n      \"description\": \"Parse all transaction lines (lines after the first) from the input. Each line has four space-separated fields: transaction_id, account, currency, amount. The amount is either the literal string VOID or a signed integer. Only the last occurrence of each transaction_id matters (later lines overwrite earlier ones with the same ID). After deduplication, discard any transaction whose amount is VOID. Return a JSON array of objects, each with keys transaction_id (string), account (string), currency (string), and amount (integer). Lines that do not have exactly four fields should be skipped.\",\n      \"requires\": [\"parse_rates\"]\n    },\n    \"compute_nets\": {\n      \"description\": \"Given the deduplicated, non-VOID transactions from parse_transactions and the currency rates from parse_rates, compute each account's net balance in credits. Merge account names by converting to lowercase before grouping. For each transaction, convert the amount from the transaction's currency to credits by multiplying by the corresponding rate (looked up from parse_rates). Sum all converted amounts per lowercase account name. Discard any account whose net is exactly zero. Sort the remaining accounts by decreasing absolute net value; break ties by alphabetical (lexicographic) order of the lowercase account name. Return a JSON object with two keys: accounts (an array of objects each with keys name (string, lowercase) and net (integer)) and grand_net (integer, the sum of all surviving account nets).\",\n      \"requires\": [\"parse_rates\", \"parse_transactions\"]\n    },\n    \"format_output\": {\n      \"description\": \"Given the computed nets from compute_nets, produce the final output string. For each account in the order provided by compute_nets, format as lowercase_name=net where net is the integer value with no plus sign prefix. Join all such pairs with semicolons (no spaces). Append a vertical bar character followed by the grand_net integer (also with no plus sign). If there are no surviving accounts, output only the vertical bar followed by 0. Return the result as a plain string.\",\n      \"requires\": [\"compute_nets\"]\n    }\n  }\n}\n```"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 640,
+    "completion_tokens": 668,
+    "total_tokens": 1308,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 640,
+    "prompt_ms": 94.0,
+    "prompt_per_token_ms": 0.147,
+    "prompt_per_second": 6808.5,
+    "predicted_n": 668,
+    "predicted_ms": 1056.4,
+    "predicted_per_token_ms": 1.581,
+    "predicted_per_second": 632.3,
+    "read_ms": 92.1,
+    "read_per_second": 6949.0,
+    "decode_windows": 213,
+    "decode_window_tokens": 668,
+    "draft_n": 701,
+    "draft_n_accepted": 457
+  }
+}
+````
+
+### 构建失败
+
+```text
+InvalidOutput: Unreachable module in plan
+```
+
+## 运输清单与最短路径 · 重复 1
+
+typed_v2 · 2 / 3 通过 · fail
+
+### 构建 1 · 固定接口与依赖图 · invoices
+
+请求 SHA-256　9d5b58f1dc7b90736c8a7b0ecdc30acc16419a9325ea18a5ccc815c4a0771a45
+
+方法职责（专属）　·　规划任务适配（公共）　·　接口约束（专属）　·　工作草稿与提交分界（公共）　·　规划交付格式（专属）
+
+**可见信息与调用预算**
+
+```json
+{
+  "node": "invoices",
+  "scope": {
+    "full_task": true,
+    "origin": "public",
+    "interfaces": [],
+    "history": 0
+  },
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 666,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true
+}
+```
+
+**system**
+
+```text
+[Role]
+Design the fixed graph of named functions for the public task.
+Decompose the entry function into reusable helper functions. Specify
+each helper's input, result, and behavior so it can be implemented from
+its description and its direct dependencies' interfaces alone.
+
+Complete all declarations now. Reuse an existing function by name when
+needed in several places. The graph must be acyclic and every helper
+must be reachable from the entry. Do not write any implementations.
+
+[Task-Specific Requirements]
+The final solution will be a Python function with the exact function
+header provided in the input. The supplied module preamble will be
+available to the function.
+
+The entry is the supplied Python function. Each helper declaration
+also has a header field containing a complete Python def header ending
+in a colon. Its function name must agree with the declaration key.
+
+[Response Format]
+Use these two headings in order, starting each on a new line.
+[Working Notes]
+Write any working notes here. This section may be empty unless the method
+requires a plan. If a plan is required, write it here before carrying it out.
+[Solution]
+Write the complete deliverable here, then stop. Do not add an end marker.
+The output requirements below apply only to the content of this last section.
+
+[Output Requirements]
+In the submission section write one JSON object with exactly two fields:
+- requires is the array of names the entry directly calls.
+- modules is an object keyed by unique helper names (plain Python
+identifiers that do not shadow built-ins). Each value is a declaration with description (string)
+and requires (array of direct dependency names, empty for a leaf),
+plus header for Python tasks.
+Do not declare the entry itself. Use an empty modules object and an
+empty requires array only when the problem is indivisible.
+```
+
+**user**
+
+```text
+{
+  "task_description": "Calculate the per-customer invoice for a delivery network. Roads are triples (start, end, minutes) with string names and positive integer weights. They are undirected and may be parallel. A shipment is a pipe-separated string of four fields: customer, origin, destination, and weight. Ignore a shipment if its field count is wrong or its weight is not a positive ASCII integer followed by g or kg. Strip outer whitespace on fields, merge customer names case-insensitively in lowercase, but preserve case in road names. A valid shipment costs the shortest travel time multiplied by the weight in kilograms rounded up, plus 3. The same origin and destination always have distance zero. Count unreachable shipments separately for each customer with no charge. Discount the total charge by 10 percent, rounded down to integer credits after discount, for customers with three or more reachable deliveries. Do not mutate the inputs.",
+  "function_header": "def invoices(roads, shipments):",
+  "expected_output": "Return a list of tuples (lowercase_customer, final_charge, unreachable_count) in alphabetical customer order. Include all customers with valid shipments.",
+  "module_preamble": ""
+}
+```
+
+**其余完整参数及工具**
+
+```json
+{
+  "model": "qwen4",
+  "reasoning_effort": "none",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "n": 1,
+  "stream": false,
+  "max_tokens": 4096
+}
+```
+
+**原始响应**
+
+```json
+{
+  "id": "chatcmpl-4753334ea7df452099fd3971",
+  "object": "chat.completion",
+  "created": 1798052465,
+  "model": "qwen4",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "[Working Notes]\nThe task requires:\n1. Parsing roads into an undirected graph (handling parallel edges by keeping minimum weight).\n2. Parsing shipments with strict validation (field count, weight format with g/kg suffix).\n3. Computing shortest paths (Dijkstra) for each valid shipment.\n4. Computing per-customer charges: ceil(shortest_time * weight_kg) + 3 per reachable delivery.\n5. Applying 10% discount (floor) for customers with 3+ reachable deliveries.\n6. Returning sorted list of (customer, charge, unreachable_count) tuples.\n\nI decompose into:\n- `build_graph`: leaf, builds adjacency dict from roads\n- `parse_weight`: leaf, validates and extracts kg weight from weight string\n- `parse_shipment`: depends on parse_weight, validates and parses a shipment line\n- `dijkstra`: leaf, computes shortest path from source to all nodes\n- `compute_invoices`: depends on build_graph, parse_shipment, dijkstra; orchestrates everything\n\n[Solution]\n{\"requires\":[\"compute_invoices\"],\"modules\":{\"build_graph\":{\"description\":\"Takes a list of road triples (start, end, minutes) and returns an adjacency dictionary mapping each node name to a dict of neighbor->weight. Roads are undirected; parallel edges are handled by keeping the minimum weight. Does not mutate the input list.\",\"requires\":[],\"header\":\"def build_graph(roads):\"},\"parse_weight\":{\"description\":\"Takes a weight string (already stripped of whitespace). Validates it is a positive ASCII integer followed by 'g' or 'kg' (case-insensitive). Returns the weight in kilograms as a positive integer, or None if invalid. 'g' means divide by 1000 (but since weights are integers in grams, convert: e.g. '500g' -> 0.5 kg? Actually re-reading: weight in kilograms rounded up. So '500g' = 0.5 kg, '2kg' = 2 kg. Return the kg value as a float or int. Actually the task says 'weight in kilograms rounded up' for the cost formula. Let me return the kg value as a number (int or float). For 'Ng' return N/1000.0, for 'Nkg' return N. Return None if invalid.\",\"requires\":[],\"header\":\"def parse_weight(weight_str):\"},\"parse_shipment\":{\"description\":\"Takes a shipment string. Splits by pipe character. If field count is not 4, returns None. Strips whitespace from each field. Parses weight using parse_weight; if invalid, returns None. Returns a tuple (customer_lowercase, origin, destination, weight_kg) or None if invalid. Does not mutate the input.\",\"requires\":[\"parse_weight\"],\"header\":\"def parse_shipment(shipment_str):\"},\"dijkstra\":{\"description\":\"Takes an adjacency dictionary (node -> {neighbor: weight}), a source node name, and returns a dictionary mapping reachable node names to their shortest distance from source. Uses a priority queue. Does not mutate the adjacency dict.\",\"requires\":[],\"header\":\"def dijkstra(adj, source):\"},\"compute_invoices\":{\"description\":\"Takes roads list and shipments list. Builds graph using build_graph. Parses each shipment using parse_shipment, collecting valid ones grouped by customer (lowercase). For each customer, for each valid shipment, runs dijkstra from origin. If destination is unreachable, increments unreachable count. Otherwise computes charge as ceil(shortest_time * weight_kg) + 3 and adds to customer's total. After processing all shipments for a customer, if reachable deliveries >= 3, applies 10% discount (floor of total * 0.9). Returns a list of tuples (customer, final_charge, unreachable_count) sorted alphabetically by customer. Does not mutate inputs.\",\"requires\":[\"build_graph\",\"parse_shipment\",\"dijkstra\"],\"header\":\"def compute_invoices(roads, shipments):\"}}}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 666,
+    "completion_tokens": 826,
+    "total_tokens": 1492,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 666,
+    "prompt_ms": 96.6,
+    "prompt_per_token_ms": 0.145,
+    "prompt_per_second": 6894.4,
+    "predicted_n": 826,
+    "predicted_ms": 1458.4,
+    "predicted_per_token_ms": 1.766,
+    "predicted_per_second": 566.4,
+    "read_ms": 95.0,
+    "read_per_second": 7010.5,
+    "decode_windows": 289,
+    "decode_window_tokens": 826,
+    "draft_n": 948,
+    "draft_n_accepted": 539
+  }
+}
+```
+
+### 构建 2 · 按固定接口实现 · build_graph
+
+请求 SHA-256　1e950a6ed5dabcb3273b6e93bdb8eada90d3629a3f93aec16170c6135ab438d6
+
+求解职责（公共）　·　模块分工（专属）　·　任务适配（公共）　·　函数模块接口（公共）　·　接口约束（专属）　·　展开规则（专属）　·　工作草稿与提交分界（公共）　·　交付要求（公共）
+
+**可见信息与调用预算**
+
+```json
+{
+  "node": "build_graph",
+  "scope": {
+    "full_task": false,
+    "origin": "spec",
+    "interfaces": [],
+    "history": 0
+  },
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 540,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true
+}
+```
+
+**system**
+
+```text
+[Role]
+You are responsible for developing a reusable solution
+to a given task.
+
+[Input]
+You will receive:
+- A description of the task.
+- A description of its inputs.
+- A description of the expected outputs.
+
+[Objective]
+Following the task-specific requirements below,
+develop a reusable solution that satisfies the
+given task description and can be applied to
+different valid inputs.
+
+The solution will be used later when actual inputs
+are provided.
+
+[Method]
+Implement only this module. The supplied interfaces describe the functions
+available to this module. Use them for their declared behavior.
+Do not define those functions again or introduce new external calls.
+
+[Task-Specific Requirements]
+Implement the given task as a Python function.
+
+Use the exact Python function header provided in
+the input, including the function name, parameters,
+default values, and type annotations.
+
+The supplied module preamble will already be available
+in the final program.
+
+Place any additional imports and private helper
+functions inside the function body.
+
+[Module Interface]
+A dependency is an external function. Call it by name and leave its
+implementation to the separate generator. Only utilities private to
+this module belong inside its body. A leaf can be implemented directly.
+
+Call dependencies directly by their declared names.
+
+Keep the interfaces and dependencies fixed.
+
+[Response Format]
+Use these two headings in order, starting each on a new line.
+[Working Notes]
+Write any working notes here. This section may be empty unless the method
+requires a plan. If a plan is required, write it here before carrying it out.
+[Solution]
+Write the complete deliverable here, then stop. Do not add an end marker.
+The output requirements below apply only to the content of this last section.
+
+[Output Requirements]
+Return only one complete Python function definition,
+starting with the supplied def header.
+
+Do not include the module preamble, test cases,
+Markdown formatting, or explanatory text.
+```
+
+**user**
+
+```text
+{
+  "module_name": "build_graph",
+  "task_description": "Takes a list of road triples (start, end, minutes) and returns an adjacency dictionary mapping each node name to a dict of neighbor->weight. Roads are undirected; parallel edges are handled by keeping the minimum weight. Does not mutate the input list.",
+  "module_preamble": "",
+  "function_header": "def build_graph(roads):"
+}
+```
+
+**其余完整参数及工具**
+
+```json
+{
+  "model": "qwen4",
+  "reasoning_effort": "none",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "n": 1,
+  "stream": false,
+  "max_tokens": 4096
+}
+```
+
+**原始响应**
+
+```json
+{
+  "id": "chatcmpl-cc3c483323424ad888863a2c",
+  "object": "chat.completion",
+  "created": 1798052467,
+  "model": "qwen4",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "[Working Notes]\nThe task requires building an undirected graph from a list of road triples.\n- Input: list of (start, end, minutes) tuples.\n- Output: adjacency dict where each node maps to a dict of {neighbor: weight}.\n- Parallel edges: keep minimum weight.\n- Undirected: add edge in both directions.\n- Do not mutate input.\n\nPlan:\n1. Initialize an empty defaultdict or regular dict for the graph.\n2. Iterate over each road triple.\n3. For each road, update the adjacency for both directions, keeping the minimum weight if the edge already exists.\n4. Return the graph.\n\n[Solution]\ndef build_graph(roads):\n    graph = {}\n    for start, end, minutes in roads:\n        if start not in graph:\n            graph[start] = {}\n        if end not in graph:\n            graph[end] = {}\n        \n        # Update forward direction\n        if end in graph[start]:\n            graph[start][end] = min(graph[start][end], minutes)\n        else:\n            graph[start][end] = minutes\n            \n        # Update backward direction\n        if start in graph[end]:\n            graph[end][start] = min(graph[end][start], minutes)\n        else:\n            graph[end][start] = minutes\n            \n    return graph"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 540,
+    "completion_tokens": 287,
+    "total_tokens": 827,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 540,
+    "prompt_ms": 102.7,
+    "prompt_per_token_ms": 0.19,
+    "prompt_per_second": 5258.0,
+    "predicted_n": 287,
+    "predicted_ms": 351.7,
+    "predicted_per_token_ms": 1.225,
+    "predicted_per_second": 816.0,
+    "read_ms": 100.7,
+    "read_per_second": 5362.5,
+    "decode_windows": 66,
+    "decode_window_tokens": 287,
+    "draft_n": 302,
+    "draft_n_accepted": 221
+  }
+}
+```
+
+### 构建 3 · 按固定接口实现 · parse_weight
+
+请求 SHA-256　865744366cd8db9fe1f1b1f59802398d06a5632961037be13bf14e3745385119
+
+求解职责（公共）　·　模块分工（专属）　·　任务适配（公共）　·　函数模块接口（公共）　·　接口约束（专属）　·　展开规则（专属）　·　工作草稿与提交分界（公共）　·　交付要求（公共）
+
+**可见信息与调用预算**
+
+```json
+{
+  "node": "parse_weight",
+  "scope": {
+    "full_task": false,
+    "origin": "spec",
+    "interfaces": [],
+    "history": 0
+  },
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 673,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true
+}
+```
+
+**system**
+
+```text
+[Role]
+You are responsible for developing a reusable solution
+to a given task.
+
+[Input]
+You will receive:
+- A description of the task.
+- A description of its inputs.
+- A description of the expected outputs.
+
+[Objective]
+Following the task-specific requirements below,
+develop a reusable solution that satisfies the
+given task description and can be applied to
+different valid inputs.
+
+The solution will be used later when actual inputs
+are provided.
+
+[Method]
+Implement only this module. The supplied interfaces describe the functions
+available to this module. Use them for their declared behavior.
+Do not define those functions again or introduce new external calls.
+
+[Task-Specific Requirements]
+Implement the given task as a Python function.
+
+Use the exact Python function header provided in
+the input, including the function name, parameters,
+default values, and type annotations.
+
+The supplied module preamble will already be available
+in the final program.
+
+Place any additional imports and private helper
+functions inside the function body.
+
+[Module Interface]
+A dependency is an external function. Call it by name and leave its
+implementation to the separate generator. Only utilities private to
+this module belong inside its body. A leaf can be implemented directly.
+
+Call dependencies directly by their declared names.
+
+Keep the interfaces and dependencies fixed.
+
+[Response Format]
+Use these two headings in order, starting each on a new line.
+[Working Notes]
+Write any working notes here. This section may be empty unless the method
+requires a plan. If a plan is required, write it here before carrying it out.
+[Solution]
+Write the complete deliverable here, then stop. Do not add an end marker.
+The output requirements below apply only to the content of this last section.
+
+[Output Requirements]
+Return only one complete Python function definition,
+starting with the supplied def header.
+
+Do not include the module preamble, test cases,
+Markdown formatting, or explanatory text.
+```
+
+**user**
+
+```text
+{
+  "module_name": "parse_weight",
+  "task_description": "Takes a weight string (already stripped of whitespace). Validates it is a positive ASCII integer followed by 'g' or 'kg' (case-insensitive). Returns the weight in kilograms as a positive integer, or None if invalid. 'g' means divide by 1000 (but since weights are integers in grams, convert: e.g. '500g' -> 0.5 kg? Actually re-reading: weight in kilograms rounded up. So '500g' = 0.5 kg, '2kg' = 2 kg. Return the kg value as a float or int. Actually the task says 'weight in kilograms rounded up' for the cost formula. Let me return the kg value as a number (int or float). For 'Ng' return N/1000.0, for 'Nkg' return N. Return None if invalid.",
+  "module_preamble": "",
+  "function_header": "def parse_weight(weight_str):"
+}
+```
+
+**其余完整参数及工具**
+
+```json
+{
+  "model": "qwen4",
+  "reasoning_effort": "none",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "n": 1,
+  "stream": false,
+  "max_tokens": 4096
+}
+```
+
+**原始响应**
+
+```json
+{
+  "id": "chatcmpl-62c723b340de4d45a2f61656",
+  "object": "chat.completion",
+  "created": 1798052468,
+  "model": "qwen4",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "[Working Notes]\nThe function needs to:\n1. Validate that the input string matches the pattern: positive ASCII integer followed by 'g' or 'kg' (case-insensitive).\n2. If valid, convert to kilograms: for 'Ng' return N/1000.0, for 'Nkg' return N.\n3. Return None if invalid.\n\nI'll use a regex to parse the string, then compute the kg value accordingly.\n\n[Solution]\ndef parse_weight(weight_str):\n    import re\n    if not isinstance(weight_str, str):\n        return None\n    m = re.fullmatch(r'([1-9][0-9]*|[0-9]+)\\s*(kg|g)', weight_str, re.IGNORECASE)\n    if not m:\n        return None\n    num_str, unit = m.group(1), m.group(2).lower()\n    # Ensure it's a positive integer (no leading zeros unless the number is 0)\n    # Actually, let's just check it's a valid positive integer\n    if not num_str.isdigit():\n        return None\n    n = int(num_str)\n    if n <= 0:\n        return None\n    if unit == 'kg':\n        return n\n    else:  # 'g'\n        return n / 1000.0"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 673,
+    "completion_tokens": 293,
+    "total_tokens": 966,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 673,
+    "prompt_ms": 110.7,
+    "prompt_per_token_ms": 0.164,
+    "prompt_per_second": 6079.5,
+    "predicted_n": 293,
+    "predicted_ms": 416.2,
+    "predicted_per_token_ms": 1.42,
+    "predicted_per_second": 704.0,
+    "read_ms": 109.1,
+    "read_per_second": 6168.7,
+    "decode_windows": 81,
+    "decode_window_tokens": 293,
+    "draft_n": 333,
+    "draft_n_accepted": 212
+  }
+}
+```
+
+### 构建 4 · 按固定接口实现 · parse_shipment
+
+请求 SHA-256　001431ea9289a4115f2632d7db3be0008a6823462e33a98669ab2a7df28d9268
+
+求解职责（公共）　·　模块分工（专属）　·　任务适配（公共）　·　函数模块接口（公共）　·　接口约束（专属）　·　展开规则（专属）　·　工作草稿与提交分界（公共）　·　交付要求（公共）
+
+**可见信息与调用预算**
+
+```json
+{
+  "node": "parse_shipment",
+  "scope": {
+    "full_task": false,
+    "origin": "spec",
+    "interfaces": [
+      "parse_weight"
+    ],
+    "history": 0
+  },
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 782,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true
+}
+```
+
+**system**
+
+```text
+[Role]
+You are responsible for developing a reusable solution
+to a given task.
+
+[Input]
+You will receive:
+- A description of the task.
+- A description of its inputs.
+- A description of the expected outputs.
+
+[Objective]
+Following the task-specific requirements below,
+develop a reusable solution that satisfies the
+given task description and can be applied to
+different valid inputs.
+
+The solution will be used later when actual inputs
+are provided.
+
+[Method]
+Implement only this module. The supplied interfaces describe the functions
+available to this module. Use them for their declared behavior.
+Do not define those functions again or introduce new external calls.
+
+[Task-Specific Requirements]
+Implement the given task as a Python function.
+
+Use the exact Python function header provided in
+the input, including the function name, parameters,
+default values, and type annotations.
+
+The supplied module preamble will already be available
+in the final program.
+
+Place any additional imports and private helper
+functions inside the function body.
+
+[Module Interface]
+A dependency is an external function. Call it by name and leave its
+implementation to the separate generator. Only utilities private to
+this module belong inside its body. A leaf can be implemented directly.
+
+Call dependencies directly by their declared names.
+
+Keep the interfaces and dependencies fixed.
+
+[Response Format]
+Use these two headings in order, starting each on a new line.
+[Working Notes]
+Write any working notes here. This section may be empty unless the method
+requires a plan. If a plan is required, write it here before carrying it out.
+[Solution]
+Write the complete deliverable here, then stop. Do not add an end marker.
+The output requirements below apply only to the content of this last section.
+
+[Output Requirements]
+Return only one complete Python function definition,
+starting with the supplied def header.
+
+Do not include the module preamble, test cases,
+Markdown formatting, or explanatory text.
+```
+
+**user**
+
+```text
+{
+  "module_name": "parse_shipment",
+  "task_description": "Takes a shipment string. Splits by pipe character. If field count is not 4, returns None. Strips whitespace from each field. Parses weight using parse_weight; if invalid, returns None. Returns a tuple (customer_lowercase, origin, destination, weight_kg) or None if invalid. Does not mutate the input.",
+  "module_preamble": "",
+  "function_header": "def parse_shipment(shipment_str):",
+  "interfaces": {
+    "parse_weight": {
+      "description": "Takes a weight string (already stripped of whitespace). Validates it is a positive ASCII integer followed by 'g' or 'kg' (case-insensitive). Returns the weight in kilograms as a positive integer, or None if invalid. 'g' means divide by 1000 (but since weights are integers in grams, convert: e.g. '500g' -> 0.5 kg? Actually re-reading: weight in kilograms rounded up. So '500g' = 0.5 kg, '2kg' = 2 kg. Return the kg value as a float or int. Actually the task says 'weight in kilograms rounded up' for the cost formula. Let me return the kg value as a number (int or float). For 'Ng' return N/1000.0, for 'Nkg' return N. Return None if invalid.",
+      "header": "def parse_weight(weight_str):"
+    }
+  }
+}
+```
+
+**其余完整参数及工具**
+
+```json
+{
+  "model": "qwen4",
+  "reasoning_effort": "none",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "n": 1,
+  "stream": false,
+  "max_tokens": 4096
+}
+```
+
+**原始响应**
+
+```json
+{
+  "id": "chatcmpl-f1cfa6d386de4442afced36a",
+  "object": "chat.completion",
+  "created": 1798052471,
+  "model": "qwen4",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "[Working Notes]\nThe function needs to:\n1. Split the input string by pipe character.\n2. Check that there are exactly 4 fields; if not, return None.\n3. Strip whitespace from each field.\n4. Parse the weight field using `parse_weight`; if it returns None, return None.\n5. Return a tuple of (customer_lowercase, origin, destination, weight_kg).\n\n[Solution]\ndef parse_shipment(shipment_str):\n    parts = shipment_str.split('|')\n    if len(parts) != 4:\n        return None\n    customer, origin, destination, weight_str = (p.strip() for p in parts)\n    weight_kg = parse_weight(weight_str)\n    if weight_kg is None:\n        return None\n    return (customer.lower(), origin, destination, weight_kg)"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 782,
+    "completion_tokens": 183,
+    "total_tokens": 965,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 782,
+    "prompt_ms": 117.9,
+    "prompt_per_token_ms": 0.151,
+    "prompt_per_second": 6632.7,
+    "predicted_n": 183,
+    "predicted_ms": 190.6,
+    "predicted_per_token_ms": 1.042,
+    "predicted_per_second": 960.1,
+    "read_ms": 115.9,
+    "read_per_second": 6747.2,
+    "decode_windows": 35,
+    "decode_window_tokens": 183,
+    "draft_n": 181,
+    "draft_n_accepted": 148
+  }
+}
+```
+
+### 构建 5 · 按固定接口实现 · dijkstra
+
+请求 SHA-256　9f5b288e7920d9b49eafb4db7761e2de52ac5912f9baa8e97463ace01f1598ac
+
+求解职责（公共）　·　模块分工（专属）　·　任务适配（公共）　·　函数模块接口（公共）　·　接口约束（专属）　·　展开规则（专属）　·　工作草稿与提交分界（公共）　·　交付要求（公共）
+
+**可见信息与调用预算**
+
+```json
+{
+  "node": "dijkstra",
+  "scope": {
+    "full_task": false,
+    "origin": "spec",
+    "interfaces": [],
+    "history": 0
+  },
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 534,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true
+}
+```
+
+**system**
+
+```text
+[Role]
+You are responsible for developing a reusable solution
+to a given task.
+
+[Input]
+You will receive:
+- A description of the task.
+- A description of its inputs.
+- A description of the expected outputs.
+
+[Objective]
+Following the task-specific requirements below,
+develop a reusable solution that satisfies the
+given task description and can be applied to
+different valid inputs.
+
+The solution will be used later when actual inputs
+are provided.
+
+[Method]
+Implement only this module. The supplied interfaces describe the functions
+available to this module. Use them for their declared behavior.
+Do not define those functions again or introduce new external calls.
+
+[Task-Specific Requirements]
+Implement the given task as a Python function.
+
+Use the exact Python function header provided in
+the input, including the function name, parameters,
+default values, and type annotations.
+
+The supplied module preamble will already be available
+in the final program.
+
+Place any additional imports and private helper
+functions inside the function body.
+
+[Module Interface]
+A dependency is an external function. Call it by name and leave its
+implementation to the separate generator. Only utilities private to
+this module belong inside its body. A leaf can be implemented directly.
+
+Call dependencies directly by their declared names.
+
+Keep the interfaces and dependencies fixed.
+
+[Response Format]
+Use these two headings in order, starting each on a new line.
+[Working Notes]
+Write any working notes here. This section may be empty unless the method
+requires a plan. If a plan is required, write it here before carrying it out.
+[Solution]
+Write the complete deliverable here, then stop. Do not add an end marker.
+The output requirements below apply only to the content of this last section.
+
+[Output Requirements]
+Return only one complete Python function definition,
+starting with the supplied def header.
+
+Do not include the module preamble, test cases,
+Markdown formatting, or explanatory text.
+```
+
+**user**
+
+```text
+{
+  "module_name": "dijkstra",
+  "task_description": "Takes an adjacency dictionary (node -> {neighbor: weight}), a source node name, and returns a dictionary mapping reachable node names to their shortest distance from source. Uses a priority queue. Does not mutate the adjacency dict.",
+  "module_preamble": "",
+  "function_header": "def dijkstra(adj, source):"
+}
+```
+
+**其余完整参数及工具**
+
+```json
+{
+  "model": "qwen4",
+  "reasoning_effort": "none",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "n": 1,
+  "stream": false,
+  "max_tokens": 4096
+}
+```
+
+**原始响应**
+
+```json
+{
+  "id": "chatcmpl-57170d76727344f89a62cfa8",
+  "object": "chat.completion",
+  "created": 1798052473,
+  "model": "qwen4",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "[Working Notes]\n- Implement Dijkstra's shortest path algorithm using a priority queue (heapq).\n- Initialize distances: source = 0, all others = infinity.\n- Use a min-heap to always process the node with the smallest tentative distance.\n- For each neighbor, relax the edge if a shorter path is found.\n- Return only reachable nodes (finite distance), excluding the source itself.\n- Do not mutate the input adjacency dictionary.\n\n[Solution]\ndef dijkstra(adj, source):\n    import heapq\n\n    dist = {node: float('inf') for node in adj}\n    dist[source] = 0\n    pq = [(0, source)]\n    visited = set()\n\n    while pq:\n        d, u = heapq.heappop(pq)\n        if u in visited:\n            continue\n        visited.add(u)\n        for v, w in adj.get(u, {}).items():\n            if v not in visited and d + w < dist.get(v, float('inf')):\n                dist[v] = d + w\n                heapq.heappush(pq, (d + w, v))\n\n    return {node: d for node, d in dist.items() if d != float('inf') and node != source}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 534,
+    "completion_tokens": 273,
+    "total_tokens": 807,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 534,
+    "prompt_ms": 101.5,
+    "prompt_per_token_ms": 0.19,
+    "prompt_per_second": 5261.1,
+    "predicted_n": 273,
+    "predicted_ms": 322.8,
+    "predicted_per_token_ms": 1.182,
+    "predicted_per_second": 845.7,
+    "read_ms": 100.3,
+    "read_per_second": 5324.0,
+    "decode_windows": 60,
+    "decode_window_tokens": 273,
+    "draft_n": 293,
+    "draft_n_accepted": 213
+  }
+}
+```
+
+### 构建 6 · 按固定接口实现 · compute_invoices
+
+请求 SHA-256　e94b92187a911f6c5dea5b304a327c090056df11365f158a5e16cff3a7fc2849
+
+求解职责（公共）　·　模块分工（专属）　·　任务适配（公共）　·　函数模块接口（公共）　·　接口约束（专属）　·　展开规则（专属）　·　工作草稿与提交分界（公共）　·　交付要求（公共）
+
+**可见信息与调用预算**
+
+```json
+{
+  "node": "compute_invoices",
+  "scope": {
+    "full_task": false,
+    "origin": "spec",
+    "interfaces": [
+      "build_graph",
+      "parse_shipment",
+      "dijkstra"
+    ],
+    "history": 0
+  },
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 894,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true
+}
+```
+
+**system**
+
+```text
+[Role]
+You are responsible for developing a reusable solution
+to a given task.
+
+[Input]
+You will receive:
+- A description of the task.
+- A description of its inputs.
+- A description of the expected outputs.
+
+[Objective]
+Following the task-specific requirements below,
+develop a reusable solution that satisfies the
+given task description and can be applied to
+different valid inputs.
+
+The solution will be used later when actual inputs
+are provided.
+
+[Method]
+Implement only this module. The supplied interfaces describe the functions
+available to this module. Use them for their declared behavior.
+Do not define those functions again or introduce new external calls.
+
+[Task-Specific Requirements]
+Implement the given task as a Python function.
+
+Use the exact Python function header provided in
+the input, including the function name, parameters,
+default values, and type annotations.
+
+The supplied module preamble will already be available
+in the final program.
+
+Place any additional imports and private helper
+functions inside the function body.
+
+[Module Interface]
+A dependency is an external function. Call it by name and leave its
+implementation to the separate generator. Only utilities private to
+this module belong inside its body. A leaf can be implemented directly.
+
+Call dependencies directly by their declared names.
+
+Keep the interfaces and dependencies fixed.
+
+[Response Format]
+Use these two headings in order, starting each on a new line.
+[Working Notes]
+Write any working notes here. This section may be empty unless the method
+requires a plan. If a plan is required, write it here before carrying it out.
+[Solution]
+Write the complete deliverable here, then stop. Do not add an end marker.
+The output requirements below apply only to the content of this last section.
+
+[Output Requirements]
+Return only one complete Python function definition,
+starting with the supplied def header.
+
+Do not include the module preamble, test cases,
+Markdown formatting, or explanatory text.
+```
+
+**user**
+
+```text
+{
+  "module_name": "compute_invoices",
+  "task_description": "Takes roads list and shipments list. Builds graph using build_graph. Parses each shipment using parse_shipment, collecting valid ones grouped by customer (lowercase). For each customer, for each valid shipment, runs dijkstra from origin. If destination is unreachable, increments unreachable count. Otherwise computes charge as ceil(shortest_time * weight_kg) + 3 and adds to customer's total. After processing all shipments for a customer, if reachable deliveries >= 3, applies 10% discount (floor of total * 0.9). Returns a list of tuples (customer, final_charge, unreachable_count) sorted alphabetically by customer. Does not mutate inputs.",
+  "module_preamble": "",
+  "function_header": "def compute_invoices(roads, shipments):",
+  "interfaces": {
+    "build_graph": {
+      "description": "Takes a list of road triples (start, end, minutes) and returns an adjacency dictionary mapping each node name to a dict of neighbor->weight. Roads are undirected; parallel edges are handled by keeping the minimum weight. Does not mutate the input list.",
+      "header": "def build_graph(roads):"
+    },
+    "parse_shipment": {
+      "description": "Takes a shipment string. Splits by pipe character. If field count is not 4, returns None. Strips whitespace from each field. Parses weight using parse_weight; if invalid, returns None. Returns a tuple (customer_lowercase, origin, destination, weight_kg) or None if invalid. Does not mutate the input.",
+      "header": "def parse_shipment(shipment_str):"
+    },
+    "dijkstra": {
+      "description": "Takes an adjacency dictionary (node -> {neighbor: weight}), a source node name, and returns a dictionary mapping reachable node names to their shortest distance from source. Uses a priority queue. Does not mutate the adjacency dict.",
+      "header": "def dijkstra(adj, source):"
+    }
+  }
+}
+```
+
+**其余完整参数及工具**
+
+```json
+{
+  "model": "qwen4",
+  "reasoning_effort": "none",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "n": 1,
+  "stream": false,
+  "max_tokens": 4096
+}
+```
+
+**原始响应**
+
+```json
+{
+  "id": "chatcmpl-c2cab08c1389498084c0bf42",
+  "object": "chat.completion",
+  "created": 1798052476,
+  "model": "qwen4",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "[Working Notes]\nThe function needs to:\n1. Build a graph from roads using `build_graph`\n2. Parse each shipment using `parse_shipment`, collecting valid ones grouped by customer (lowercase)\n3. For each customer, for each valid shipment, run `dijkstra` from origin\n4. If destination is unreachable, increment unreachable count\n5. Otherwise compute charge as `ceil(shortest_time * weight_kg) + 3` and add to customer's total\n6. After processing all shipments for a customer, if reachable deliveries >= 3, apply 10% discount (floor of total * 0.9)\n7. Return a list of tuples (customer, final_charge, unreachable_count) sorted alphabetically by customer\n8. Not mutate inputs\n\n[Solution]\ndef compute_invoices(roads, shipments):\n    import math\n    from collections import defaultdict\n\n    graph = build_graph(roads)\n\n    customer_shipments = defaultdict(list)\n    for shipment_str in shipments:\n        parsed = parse_shipment(shipment_str)\n        if parsed is not None:\n            customer, origin, destination, weight_kg = parsed\n            customer_shipments[customer].append((origin, destination, weight_kg))\n\n    results = []\n    for customer in sorted(customer_shipments.keys()):\n        total_charge = 0\n        unreachable_count = 0\n        reachable_deliveries = 0\n\n        for origin, destination, weight_kg in customer_shipments[customer]:\n            distances = dijkstra(graph, origin)\n            if destination not in distances:\n                unreachable_count += 1\n            else:\n                reachable_deliveries += 1\n                shortest_time = distances[destination]\n                charge = math.ceil(shortest_time * weight_kg) + 3\n                total_charge += charge\n\n        if reachable_deliveries >= 3:\n            total_charge = math.floor(total_charge * 0.9)\n\n        results.append((customer, total_charge, unreachable_count))\n\n    return results"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 894,
+    "completion_tokens": 435,
+    "total_tokens": 1329,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 894,
+    "prompt_ms": 137.8,
+    "prompt_per_token_ms": 0.154,
+    "prompt_per_second": 6487.7,
+    "predicted_n": 435,
+    "predicted_ms": 428.3,
+    "predicted_per_token_ms": 0.985,
+    "predicted_per_second": 1015.6,
+    "read_ms": 137.6,
+    "read_per_second": 6497.1,
+    "decode_windows": 72,
+    "decode_window_tokens": 435,
+    "draft_n": 451,
+    "draft_n_accepted": 363
+  }
+}
+```
+
+### 构建 7 · 按固定接口实现 · invoices
+
+请求 SHA-256　f07618bad33edd58b5059ab7e0c973aae973069a63e4af7a95e7f42a601d1ae0
+
+求解职责（公共）　·　模块分工（专属）　·　任务适配（公共）　·　函数模块接口（公共）　·　接口约束（专属）　·　展开规则（专属）　·　工作草稿与提交分界（公共）　·　交付要求（公共）
+
+**可见信息与调用预算**
+
+```json
+{
+  "node": "invoices",
+  "scope": {
+    "full_task": true,
+    "origin": "public",
+    "interfaces": [
+      "compute_invoices"
+    ],
+    "history": 0
+  },
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 872,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true
+}
+```
+
+**system**
+
+```text
+[Role]
+You are responsible for developing a reusable solution
+to a given task.
+
+[Input]
+You will receive:
+- A description of the task.
+- A description of its inputs.
+- A description of the expected outputs.
+
+[Objective]
+Following the task-specific requirements below,
+develop a reusable solution that satisfies the
+given task description and can be applied to
+different valid inputs.
+
+The solution will be used later when actual inputs
+are provided.
+
+[Method]
+Implement only this module. The supplied interfaces describe the functions
+available to this module. Use them for their declared behavior.
+Do not define those functions again or introduce new external calls.
+
+[Task-Specific Requirements]
+Implement the given task as a Python function.
+
+Use the exact Python function header provided in
+the input, including the function name, parameters,
+default values, and type annotations.
+
+The supplied module preamble will already be available
+in the final program.
+
+Place any additional imports and private helper
+functions inside the function body.
+
+[Module Interface]
+A dependency is an external function. Call it by name and leave its
+implementation to the separate generator. Only utilities private to
+this module belong inside its body. A leaf can be implemented directly.
+
+Call dependencies directly by their declared names.
+
+Keep the interfaces and dependencies fixed.
+
+[Response Format]
+Use these two headings in order, starting each on a new line.
+[Working Notes]
+Write any working notes here. This section may be empty unless the method
+requires a plan. If a plan is required, write it here before carrying it out.
+[Solution]
+Write the complete deliverable here, then stop. Do not add an end marker.
+The output requirements below apply only to the content of this last section.
+
+[Output Requirements]
+Return only one complete Python function definition,
+starting with the supplied def header.
+
+Do not include the module preamble, test cases,
+Markdown formatting, or explanatory text.
+```
+
+**user**
+
+```text
+{
+  "task_description": "Calculate the per-customer invoice for a delivery network. Roads are triples (start, end, minutes) with string names and positive integer weights. They are undirected and may be parallel. A shipment is a pipe-separated string of four fields: customer, origin, destination, and weight. Ignore a shipment if its field count is wrong or its weight is not a positive ASCII integer followed by g or kg. Strip outer whitespace on fields, merge customer names case-insensitively in lowercase, but preserve case in road names. A valid shipment costs the shortest travel time multiplied by the weight in kilograms rounded up, plus 3. The same origin and destination always have distance zero. Count unreachable shipments separately for each customer with no charge. Discount the total charge by 10 percent, rounded down to integer credits after discount, for customers with three or more reachable deliveries. Do not mutate the inputs.",
+  "function_header": "def invoices(roads, shipments):",
+  "expected_output": "Return a list of tuples (lowercase_customer, final_charge, unreachable_count) in alphabetical customer order. Include all customers with valid shipments.",
+  "module_preamble": "",
+  "interfaces": {
+    "compute_invoices": {
+      "description": "Takes roads list and shipments list. Builds graph using build_graph. Parses each shipment using parse_shipment, collecting valid ones grouped by customer (lowercase). For each customer, for each valid shipment, runs dijkstra from origin. If destination is unreachable, increments unreachable count. Otherwise computes charge as ceil(shortest_time * weight_kg) + 3 and adds to customer's total. After processing all shipments for a customer, if reachable deliveries >= 3, applies 10% discount (floor of total * 0.9). Returns a list of tuples (customer, final_charge, unreachable_count) sorted alphabetically by customer. Does not mutate inputs.",
+      "header": "def compute_invoices(roads, shipments):"
+    }
+  }
+}
+```
+
+**其余完整参数及工具**
+
+```json
+{
+  "model": "qwen4",
+  "reasoning_effort": "none",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "n": 1,
+  "stream": false,
+  "max_tokens": 4096
+}
+```
+
+**原始响应**
+
+```json
+{
+  "id": "chatcmpl-3f5fcc8017b6437a8ee6688f",
+  "object": "chat.completion",
+  "created": 1798052478,
+  "model": "qwen4",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "[Working Notes]\nThe task requires implementing `invoices(roads, shipments)` which:\n1. Builds an undirected graph from roads (with parallel edges allowed)\n2. Parses shipments (pipe-separated: customer|origin|destination|weight)\n3. Validates weight format (positive ASCII integer followed by g or kg)\n4. Strips whitespace on fields, lowercases customer names\n5. Uses Dijkstra for shortest path\n6. Computes charge = ceil(shortest_time * weight_kg) + 3\n7. Counts unreachable deliveries per customer\n8. Applies 10% discount (floor) for customers with 3+ reachable deliveries\n9. Returns sorted list of (customer, final_charge, unreachable_count)\n\nI need to implement helper functions inside the function body: build_graph, parse_shipment, dijkstra.\n\nKey details:\n- Weight parsing: must be positive ASCII integer followed by \"g\" or \"kg\" (case-sensitive? The task says \"g or kg\" so I'll treat it as case-insensitive to be safe, but actually the task says \"positive ASCII integer followed by g or kg\" - I'll match exactly \"g\" or \"kg\")\n- Actually re-reading: \"weight is not a positive ASCII integer followed by g or kg\" - this means the weight field must match pattern like \"5kg\" or \"10g\". The weight in kg is what we use for calculation.\n- Wait, if weight is in grams, we need to convert to kg? Let me re-read: \"the weight in kilograms\". So if it's \"500g\", that's 0.5kg. If it's \"5kg\", that's 5kg.\n- Actually, looking more carefully at the task: \"A valid shipment costs the shortest travel time multiplied by the weight in kilograms rounded up, plus 3.\" So we need weight in kg.\n- For \"g\" suffix: divide by 1000 to get kg\n- For \"kg\" suffix: use as-is\n- \"rounded up\" means ceiling\n- Discount: floor(total * 0.9) for customers with 3+ reachable deliveries\n- Same origin and destination = distance 0\n- Don't mutate inputs\n\nLet me implement this step by step.\n\n[Solution]\ndef invoices(roads, shipments):\n    import math\n    from collections import defaultdict\n    import heapq\n    import re\n\n    def build_graph(roads):\n        graph = defaultdict(list)\n        for start, end, minutes in roads:\n            graph[start].append((end, minutes))\n            graph[end].append((start, minutes))\n        return graph\n\n    def parse_shipment(shipment):\n        fields = shipment.split('|')\n        if len(fields) != 4:\n            return None\n        customer = fields[0].strip()\n        origin = fields[1].strip()\n        destination = fields[2].strip()\n        weight_str = fields[3].strip()\n        \n        # Validate weight: positive ASCII integer followed by g or kg\n        match = re.match(r'^(\\d+)(kg|g)$', weight_str)\n        if not match:\n            return None\n        \n        weight_val = int(match.group(1))\n        if weight_val <= 0:\n            return None\n        \n        unit = match.group(2)\n        if unit == 'g':\n            weight_kg = weight_val / 1000\n        else:  # kg\n            weight_kg = weight_val\n        \n        return (customer.lower(), origin, destination, weight_kg)\n\n    def dijkstra(graph, source, target):\n        if source == target:\n            return 0\n        if source not in graph:\n            return None\n        if target not in graph:\n            return None\n        \n        dist = {source: 0}\n        heap = [(0, source)]\n        visited = set()\n        \n        while heap:\n            d, u = heapq.heappop(heap)\n            if u in visited:\n                continue\n            visited.add(u)\n            if u == target:\n                return d\n            for v, w in graph.get(u, []):\n                if v not in visited:\n                    new_dist = d + w\n                    if v not in dist or new_dist < dist[v]:\n                        dist[v] = new_dist\n                        heapq.heappush(heap, (new_dist, v))\n        \n        return None\n\n    graph = build_graph(roads)\n    \n    customer_data = defaultdict(lambda: {'total_charge': 0, 'reachable': 0, 'unreachable': 0})\n    \n    for shipment in shipments:\n        parsed = parse_shipment(shipment)\n        if parsed is None:\n            continue\n        \n        customer, origin, destination, weight_kg = parsed\n        \n        shortest_time = dijkstra(graph, origin, destination)\n        \n        if shortest_time is None:\n            customer_data[customer]['unreachable'] += 1\n        else:\n            charge = math.ceil(shortest_time * weight_kg) + 3\n            customer_data[customer]['total_charge'] += charge\n            customer_data[customer]['reachable'] += 1\n    \n    results = []\n    for customer in sorted(customer_data.keys()):\n        data = customer_data[customer]\n        total = data['total_charge']\n        reachable = data['reachable']\n        unreachable = data['unreachable']\n        \n        if reachable >= 3:\n            final_charge = math.floor(total * 0.9)\n        else:\n            final_charge = total\n        \n        results.append((customer, final_charge, unreachable))\n    \n    return results"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 872,
+    "completion_tokens": 1215,
+    "total_tokens": 2087,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 872,
+    "prompt_ms": 124.3,
+    "prompt_per_token_ms": 0.143,
+    "prompt_per_second": 7015.3,
+    "predicted_n": 1215,
+    "predicted_ms": 1442.1,
+    "predicted_per_token_ms": 1.187,
+    "predicted_per_second": 842.5,
+    "read_ms": 123.9,
+    "read_per_second": 7037.9,
+    "decode_windows": 270,
+    "decode_window_tokens": 1215,
+    "draft_n": 1287,
+    "draft_n_accepted": 945
+  }
+}
+```
+
+### 绑定关系与节点实现
+
+```json
+{
+  "entry": "invoices",
+  "order": [
+    "build_graph",
+    "parse_weight",
+    "parse_shipment",
+    "dijkstra",
+    "compute_invoices",
+    "invoices"
+  ],
+  "edges": {
+    "invoices": [
+      "compute_invoices"
+    ],
+    "build_graph": [],
+    "parse_weight": [],
+    "parse_shipment": [
+      "parse_weight"
+    ],
+    "dijkstra": [],
+    "compute_invoices": [
+      "build_graph",
+      "parse_shipment",
+      "dijkstra"
+    ]
+  },
+  "expanded": false,
+  "unused": [
+    "build_graph",
+    "compute_invoices",
+    "dijkstra",
+    "parse_shipment",
+    "parse_weight"
+  ]
+}
+```
+
+```json
+[
+  {
+    "name": "build_graph",
+    "dependencies": [],
+    "references": [],
+    "implementation": "def build_graph(roads):\n    graph = {}\n    for start, end, minutes in roads:\n        if start not in graph:\n            graph[start] = {}\n        if end not in graph:\n            graph[end] = {}\n        \n        # Update forward direction\n        if end in graph[start]:\n            graph[start][end] = min(graph[start][end], minutes)\n        else:\n            graph[start][end] = minutes\n            \n        # Update backward direction\n        if start in graph[end]:\n            graph[end][start] = min(graph[end][start], minutes)\n        else:\n            graph[end][start] = minutes\n            \n    return graph",
+    "sha256": "bc60b3cedc064317a07cef500a96dddab8dec4bcdcdfb3f33672064d762d6891",
+    "call_index": 1,
+    "format_mode": "raw",
+    "strict_format": true
+  },
+  {
+    "name": "parse_weight",
+    "dependencies": [],
+    "references": [],
+    "implementation": "def parse_weight(weight_str):\n    import re\n    if not isinstance(weight_str, str):\n        return None\n    m = re.fullmatch(r'([1-9][0-9]*|[0-9]+)\\s*(kg|g)', weight_str, re.IGNORECASE)\n    if not m:\n        return None\n    num_str, unit = m.group(1), m.group(2).lower()\n    # Ensure it's a positive integer (no leading zeros unless the number is 0)\n    # Actually, let's just check it's a valid positive integer\n    if not num_str.isdigit():\n        return None\n    n = int(num_str)\n    if n <= 0:\n        return None\n    if unit == 'kg':\n        return n\n    else:  # 'g'\n        return n / 1000.0",
+    "sha256": "aac5d3a231971accf303f6dc67a7afd80710c89758d49ce2a1da006180a51ad7",
+    "call_index": 2,
+    "format_mode": "raw",
+    "strict_format": true
+  },
+  {
+    "name": "parse_shipment",
+    "dependencies": [
+      "parse_weight"
+    ],
+    "references": [
+      "parse_weight"
+    ],
+    "implementation": "def parse_shipment(shipment_str):\n    parts = shipment_str.split('|')\n    if len(parts) != 4:\n        return None\n    customer, origin, destination, weight_str = (p.strip() for p in parts)\n    weight_kg = parse_weight(weight_str)\n    if weight_kg is None:\n        return None\n    return (customer.lower(), origin, destination, weight_kg)",
+    "sha256": "9809c1370170967bf9e3e3d110cc68a237dd9199a5f54a464b887c18b591badf",
+    "call_index": 3,
+    "format_mode": "raw",
+    "strict_format": true
+  },
+  {
+    "name": "dijkstra",
+    "dependencies": [],
+    "references": [],
+    "implementation": "def dijkstra(adj, source):\n    import heapq\n\n    dist = {node: float('inf') for node in adj}\n    dist[source] = 0\n    pq = [(0, source)]\n    visited = set()\n\n    while pq:\n        d, u = heapq.heappop(pq)\n        if u in visited:\n            continue\n        visited.add(u)\n        for v, w in adj.get(u, {}).items():\n            if v not in visited and d + w < dist.get(v, float('inf')):\n                dist[v] = d + w\n                heapq.heappush(pq, (d + w, v))\n\n    return {node: d for node, d in dist.items() if d != float('inf') and node != source}",
+    "sha256": "b003da5955d0a1e758aafa9f47d4adefd4f9df70ec9ab66e2f14132cb61b22bc",
+    "call_index": 4,
+    "format_mode": "raw",
+    "strict_format": true
+  },
+  {
+    "name": "compute_invoices",
+    "dependencies": [
+      "build_graph",
+      "parse_shipment",
+      "dijkstra"
+    ],
+    "references": [
+      "build_graph",
+      "dijkstra",
+      "parse_shipment"
+    ],
+    "implementation": "def compute_invoices(roads, shipments):\n    import math\n    from collections import defaultdict\n\n    graph = build_graph(roads)\n\n    customer_shipments = defaultdict(list)\n    for shipment_str in shipments:\n        parsed = parse_shipment(shipment_str)\n        if parsed is not None:\n            customer, origin, destination, weight_kg = parsed\n            customer_shipments[customer].append((origin, destination, weight_kg))\n\n    results = []\n    for customer in sorted(customer_shipments.keys()):\n        total_charge = 0\n        unreachable_count = 0\n        reachable_deliveries = 0\n\n        for origin, destination, weight_kg in customer_shipments[customer]:\n            distances = dijkstra(graph, origin)\n            if destination not in distances:\n                unreachable_count += 1\n            else:\n                reachable_deliveries += 1\n                shortest_time = distances[destination]\n                charge = math.ceil(shortest_time * weight_kg) + 3\n                total_charge += charge\n\n        if reachable_deliveries >= 3:\n            total_charge = math.floor(total_charge * 0.9)\n\n        results.append((customer, total_charge, unreachable_count))\n\n    return results",
+    "sha256": "9eddc5ebc10285365f8c0022bc483a7949b9a743d132533c966480446fba3520",
+    "call_index": 5,
+    "format_mode": "raw",
+    "strict_format": true
+  },
+  {
+    "name": "invoices",
+    "dependencies": [
+      "compute_invoices"
+    ],
+    "references": [],
+    "implementation": "def invoices(roads, shipments):\n    import math\n    from collections import defaultdict\n    import heapq\n    import re\n\n    def build_graph(roads):\n        graph = defaultdict(list)\n        for start, end, minutes in roads:\n            graph[start].append((end, minutes))\n            graph[end].append((start, minutes))\n        return graph\n\n    def parse_shipment(shipment):\n        fields = shipment.split('|')\n        if len(fields) != 4:\n            return None\n        customer = fields[0].strip()\n        origin = fields[1].strip()\n        destination = fields[2].strip()\n        weight_str = fields[3].strip()\n        \n        # Validate weight: positive ASCII integer followed by g or kg\n        match = re.match(r'^(\\d+)(kg|g)$', weight_str)\n        if not match:\n            return None\n        \n        weight_val = int(match.group(1))\n        if weight_val <= 0:\n            return None\n        \n        unit = match.group(2)\n        if unit == 'g':\n            weight_kg = weight_val / 1000\n        else:  # kg\n            weight_kg = weight_val\n        \n        return (customer.lower(), origin, destination, weight_kg)\n\n    def dijkstra(graph, source, target):\n        if source == target:\n            return 0\n        if source not in graph:\n            return None\n        if target not in graph:\n            return None\n        \n        dist = {source: 0}\n        heap = [(0, source)]\n        visited = set()\n        \n        while heap:\n            d, u = heapq.heappop(heap)\n            if u in visited:\n                continue\n            visited.add(u)\n            if u == target:\n                return d\n            for v, w in graph.get(u, []):\n                if v not in visited:\n                    new_dist = d + w\n                    if v not in dist or new_dist < dist[v]:\n                        dist[v] = new_dist\n                        heapq.heappush(heap, (new_dist, v))\n        \n        return None\n\n    graph = build_graph(roads)\n    \n    customer_data = defaultdict(lambda: {'total_charge': 0, 'reachable': 0, 'unreachable': 0})\n    \n    for shipment in shipments:\n        parsed = parse_shipment(shipment)\n        if parsed is None:\n            continue\n        \n        customer, origin, destination, weight_kg = parsed\n        \n        shortest_time = dijkstra(graph, origin, destination)\n        \n        if shortest_time is None:\n            customer_data[customer]['unreachable'] += 1\n        else:\n            charge = math.ceil(shortest_time * weight_kg) + 3\n            customer_data[customer]['total_charge'] += charge\n            customer_data[customer]['reachable'] += 1\n    \n    results = []\n    for customer in sorted(customer_data.keys()):\n        data = customer_data[customer]\n        total = data['total_charge']\n        reachable = data['reachable']\n        unreachable = data['unreachable']\n        \n        if reachable >= 3:\n            final_charge = math.floor(total * 0.9)\n        else:\n            final_charge = total\n        \n        results.append((customer, final_charge, unreachable))\n    \n    return results",
+    "sha256": "0265f6b5a44b375834b7b55eb66e7b15f8dde2f9f51a5afffbee2333a5bdb4b7",
+    "call_index": 6,
+    "format_mode": "raw",
+    "strict_format": true
+  }
+]
+```
+
+### 封存产物
+
+```text
+def build_graph(roads):
+    graph = {}
+    for start, end, minutes in roads:
+        if start not in graph:
+            graph[start] = {}
+        if end not in graph:
+            graph[end] = {}
+        
+        # Update forward direction
+        if end in graph[start]:
+            graph[start][end] = min(graph[start][end], minutes)
+        else:
+            graph[start][end] = minutes
+            
+        # Update backward direction
+        if start in graph[end]:
+            graph[end][start] = min(graph[end][start], minutes)
+        else:
+            graph[end][start] = minutes
+            
+    return graph
+
+def parse_weight(weight_str):
+    import re
+    if not isinstance(weight_str, str):
+        return None
+    m = re.fullmatch(r'([1-9][0-9]*|[0-9]+)\s*(kg|g)', weight_str, re.IGNORECASE)
+    if not m:
+        return None
+    num_str, unit = m.group(1), m.group(2).lower()
+    # Ensure it's a positive integer (no leading zeros unless the number is 0)
+    # Actually, let's just check it's a valid positive integer
+    if not num_str.isdigit():
+        return None
+    n = int(num_str)
+    if n <= 0:
+        return None
+    if unit == 'kg':
+        return n
+    else:  # 'g'
+        return n / 1000.0
+
+def parse_shipment(shipment_str):
+    parts = shipment_str.split('|')
+    if len(parts) != 4:
+        return None
+    customer, origin, destination, weight_str = (p.strip() for p in parts)
+    weight_kg = parse_weight(weight_str)
+    if weight_kg is None:
+        return None
+    return (customer.lower(), origin, destination, weight_kg)
+
+def dijkstra(adj, source):
+    import heapq
+
+    dist = {node: float('inf') for node in adj}
+    dist[source] = 0
+    pq = [(0, source)]
+    visited = set()
+
+    while pq:
+        d, u = heapq.heappop(pq)
+        if u in visited:
+            continue
+        visited.add(u)
+        for v, w in adj.get(u, {}).items():
+            if v not in visited and d + w < dist.get(v, float('inf')):
+                dist[v] = d + w
+                heapq.heappush(pq, (d + w, v))
+
+    return {node: d for node, d in dist.items() if d != float('inf') and node != source}
+
+def compute_invoices(roads, shipments):
+    import math
+    from collections import defaultdict
+
+    graph = build_graph(roads)
+
+    customer_shipments = defaultdict(list)
+    for shipment_str in shipments:
+        parsed = parse_shipment(shipment_str)
+        if parsed is not None:
+            customer, origin, destination, weight_kg = parsed
+            customer_shipments[customer].append((origin, destination, weight_kg))
+
+    results = []
+    for customer in sorted(customer_shipments.keys()):
+        total_charge = 0
+        unreachable_count = 0
+        reachable_deliveries = 0
+
+        for origin, destination, weight_kg in customer_shipments[customer]:
+            distances = dijkstra(graph, origin)
+            if destination not in distances:
+                unreachable_count += 1
+            else:
+                reachable_deliveries += 1
+                shortest_time = distances[destination]
+                charge = math.ceil(shortest_time * weight_kg) + 3
+                total_charge += charge
+
+        if reachable_deliveries >= 3:
+            total_charge = math.floor(total_charge * 0.9)
+
+        results.append((customer, total_charge, unreachable_count))
+
+    return results
+
+def invoices(roads, shipments):
+    import math
+    from collections import defaultdict
+    import heapq
+    import re
+
+    def build_graph(roads):
+        graph = defaultdict(list)
+        for start, end, minutes in roads:
+            graph[start].append((end, minutes))
+            graph[end].append((start, minutes))
+        return graph
+
+    def parse_shipment(shipment):
+        fields = shipment.split('|')
+        if len(fields) != 4:
+            return None
+        customer = fields[0].strip()
+        origin = fields[1].strip()
+        destination = fields[2].strip()
+        weight_str = fields[3].strip()
+        
+        # Validate weight: positive ASCII integer followed by g or kg
+        match = re.match(r'^(\d+)(kg|g)$', weight_str)
+        if not match:
+            return None
+        
+        weight_val = int(match.group(1))
+        if weight_val <= 0:
+            return None
+        
+        unit = match.group(2)
+        if unit == 'g':
+            weight_kg = weight_val / 1000
+        else:  # kg
+            weight_kg = weight_val
+        
+        return (customer.lower(), origin, destination, weight_kg)
+
+    def dijkstra(graph, source, target):
+        if source == target:
+            return 0
+        if source not in graph:
+            return None
+        if target not in graph:
+            return None
+        
+        dist = {source: 0}
+        heap = [(0, source)]
+        visited = set()
+        
+        while heap:
+            d, u = heapq.heappop(heap)
+            if u in visited:
+                continue
+            visited.add(u)
+            if u == target:
+                return d
+            for v, w in graph.get(u, []):
+                if v not in visited:
+                    new_dist = d + w
+                    if v not in dist or new_dist < dist[v]:
+                        dist[v] = new_dist
+                        heapq.heappush(heap, (new_dist, v))
+        
+        return None
+
+    graph = build_graph(roads)
+    
+    customer_data = defaultdict(lambda: {'total_charge': 0, 'reachable': 0, 'unreachable': 0})
+    
+    for shipment in shipments:
+        parsed = parse_shipment(shipment)
+        if parsed is None:
+            continue
+        
+        customer, origin, destination, weight_kg = parsed
+        
+        shortest_time = dijkstra(graph, origin, destination)
+        
+        if shortest_time is None:
+            customer_data[customer]['unreachable'] += 1
+        else:
+            charge = math.ceil(shortest_time * weight_kg) + 3
+            customer_data[customer]['total_charge'] += charge
+            customer_data[customer]['reachable'] += 1
+    
+    results = []
+    for customer in sorted(customer_data.keys()):
+        data = customer_data[customer]
+        total = data['total_charge']
+        reachable = data['reachable']
+        unreachable = data['unreachable']
+        
+        if reachable >= 3:
+            final_charge = math.floor(total * 0.9)
+        else:
+            final_charge = total
+        
+        results.append((customer, final_charge, unreachable))
+    
+    return results
+```

@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "passed": 3,
+  "total": 3,
+  "status": "pass",
+  "program_sha256": "7fbb11268d1cda997e2895a07366470f887e6ce38792c48efb89b8635772674e",
+  "records": [
+    {
+      "index": 0,
+      "input_sha256": "8400f4acf60b5c1544f6649960c27a4808d9ebb2836ad3036755cbfcafd20992",
+      "accepted": true,
+      "error": "",
+      "receipt_sha256": "9565cc7bbeff649e6c6bf47180711eda2416072fc2588bc494469e9e1008757a"
+    },
+    {
+      "index": 1,
+      "input_sha256": "b2f0d08670528a6c6fe802cca71ef34d381aa221a8bed0d734120860275678d9",
+      "accepted": true,
+      "error": "",
+      "receipt_sha256": "b5b6557ce8839b22f2212b7badeafab64c4978bbf6e8138e863278e148c074e5"
+    },
+    {
+      "index": 2,
+      "input_sha256": "204e01c03d5ffd7acb24ad881ccd24e93b85bce2e67bf3a0ce161bbfcc14291a",
+      "accepted": true,
+      "error": "",
+      "receipt_sha256": "8b0b96e5bdb5098f00ac51fd1adc49ffd1b2579ae948a3c38daa91a9af6ceec4"
+    }
+  ]
+}

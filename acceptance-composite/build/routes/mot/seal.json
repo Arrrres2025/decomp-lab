@@ -1,0 +1,21 @@
+{
+  "method": "mot",
+  "version": "1.0.0",
+  "task": "routes",
+  "repetition": 1,
+  "public_sha256": "6ee655866192e49b186b86efb2a113d3b64653a5273222ff2118004b0eda2df1",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "def invoices(roads, shipments):\n    import re\n    import math\n    from collections import defaultdict\n\n    # Step 1: Build adjacency list from roads (undirected, min weight for parallel edges)\n    adj = defaultdict(lambda: defaultdict(int))\n    nodes = set()\n    for start, end, minutes in roads:\n        nodes.add(start)\n        nodes.add(end)\n        if end not in adj[start] or minutes < adj[start][end]:\n            adj[start][end] = minutes\n        if start not in adj[end] or minutes < adj[end][start]:\n            adj[end][start] = minutes\n\n    # Step 2: Floyd-Warshall all-pairs shortest paths\n    node_list = list(nodes)\n    n = len(node_list)\n    node_index = {node: i for i, node in enumerate(node_list)}\n\n    INF = float('inf')\n    dist = [[INF] * n for _ in range(n)]\n    for i in range(n):\n        dist[i][i] = 0\n    for start in adj:\n        for end, weight in adj[start].items():\n            i, j = node_index[start], node_index[end]\n            if weight < dist[i][j]:\n                dist[i][j] = weight\n                dist[j][i] = weight\n\n    for k in range(n):\n        for i in range(n):\n            for j in range(n):\n                if dist[i][k] + dist[k][j] < dist[i][j]:\n                    dist[i][j] = dist[i][k] + dist[k][j]\n\n    # Step 3: Parse and validate shipments\n    weight_pattern = re.compile(r'^[1-9]\\d*(kg|g)$')\n    customer_shipments = defaultdict(list)\n\n    for shipment in shipments:\n        parts = shipment.split('|')\n        if len(parts) != 4:\n            continue\n        customer, origin, destination, weight_str = [p.strip() for p in parts]\n        if not weight_pattern.match(weight_str):\n            continue\n        if weight_str.endswith('kg'):\n            weight_kg = int(weight_str[:-2])\n        else:\n            weight_kg = int(weight_str[:-1]) / 1000\n        customer_lower = customer.lower()\n        customer_shipments[customer_lower].append((origin, destination, weight_kg))\n\n    # Step 4: Compute per-customer charges\n    result = []\n    for customer in sorted(customer_shipments.keys()):\n        total_charge = 0\n        unreachable_count = 0\n        reachable_count = 0\n        for origin, destination, weight_kg in customer_shipments[customer]:\n            if origin not in node_index or destination not in node_index:\n                unreachable_count += 1\n                continue\n            i, j = node_index[origin], node_index[destination]\n            d = dist[i][j]\n            if d == INF:\n                unreachable_count += 1\n            else:\n                reachable_count += 1\n                total_charge += math.ceil(d * weight_kg) + 3\n        if reachable_count >= 3:\n            final_charge = math.floor(total_charge * 0.9)\n        else:\n            final_charge = total_charge\n        result.append((customer, final_charge, unreachable_count))\n\n    return result",
+  "seal": "97b544cff260a98fcfa3cd83cd08a11a54ba3578733c4358801a3ec02e2cfd0f",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "python",
+  "lock_sha256": "55b3589664ec59e6248720dfdaac01605e07bc287f8c31cf4be99c380f9549d4",
+  "trace_sha256": "ea90c504a6de4061cf1894d1f6d3ccf7d0e04c68e580e486b0cafa601bf5fa85"
+}

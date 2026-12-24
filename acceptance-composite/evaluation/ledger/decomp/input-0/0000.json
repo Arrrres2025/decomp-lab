@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are given a ledger as plain text. The first line contains space-separated currency rate entries in the form CODE=R, where CODE is a currency code and R is a positive integer representing credits per unit. Each subsequent line (if any) is a transaction record with four space-separated fields: transaction_id, account, currency, and amount. The amount is either a signed integer or the literal string VOID.\n\nProcess the ledger as follows:\n\n1. Parse the first line to build a mapping from each currency code to its integer rate.\n\n2. Parse each remaining line as a transaction record. Store records in a dictionary keyed by transaction_id so that only the last occurrence of each transaction_id is retained (later entries overwrite earlier ones).\n\n3. For each surviving transaction (last occurrence per transaction_id), check the amount field. If it is VOID, discard that transaction entirely. Otherwise, convert the amount to credits by multiplying the signed integer amount by the rate of its currency.\n\n4. Accumulate credits per account, treating account names case-insensitively by converting them to lowercase before summing.\n\n5. Remove any account whose net credit total is exactly zero.\n\n6. Sort the remaining accounts by decreasing absolute net value. When two accounts have the same absolute net, break the tie by sorting their lowercase names in ascending alphabetical order.\n\n7. Compute the grand net as the sum of all surviving account nets.\n\n8. Produce the output as follows: render each surviving account as its lowercase name followed by an equals sign and its net integer (do not include a plus sign for positive values). Join these pairs with semicolons and no spaces. Then append a vertical bar character followed by the grand net integer (again with no plus sign). If no accounts survive filtering, output only the vertical bar followed by 0.\n\nReturn only the final formatted string with no additional explanation, labels, or whitespace beyond what is specified."
+      },
+      {
+        "role": "user",
+        "content": "USD=3 EUR=2\na Leo USD 7\nb maya EUR -4\na Leo USD 2\nc LEO EUR 1"
+      }
+    ]
+  },
+  "sha256": "98a233aeec0197efb4ada2b9cbdd883e38834b50ac2bb1877f81c8066cfcb058",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 451,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-a519336994be4f389672b8cc",
+    "object": "chat.completion",
+    "created": 1798052494,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Let me work through this step by step.\n\n**Step 1: Parse currency rates**\n- USD = 3\n- EUR = 2\n\n**Step 2: Parse transactions, keeping last occurrence per transaction_id**\n- a: account=\"Leo\", currency=\"USD\", amount=2 (overwrites first 'a')\n- b: account=\"maya\", currency=\"EUR\", amount=-4\n- c: account=\"LEO\", currency=\"EUR\", amount=1\n\n**Step 3: Convert to credits (no VOIDs)**\n- a: 2 × 3 = 6\n- b: -4 × 2 = -8\n- c: 1 × 2 = 2\n\n**Step 4: Accumulate per account (lowercase)**\n- \"leo\": 6 + 2 = 8\n- \"maya\": -8\n\n**Step 5: Remove zero-net accounts** — none are zero.\n\n**Step 6: Sort by decreasing absolute net, tie-break by name ascending**\n- |8| = 8 → \"leo\"\n- |-8| = 8 → \"maya\"\n- Tie at 8, so alphabetical: \"leo\" before \"maya\"\n\n**Step 7: Grand net** = 8 + (-8) = 0\n\n**Step 8: Output**\n\nleo=8;maya=-8|0"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 451,
+      "completion_tokens": 297,
+      "total_tokens": 748,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 451,
+      "prompt_ms": 92.3,
+      "prompt_per_token_ms": 0.205,
+      "prompt_per_second": 4886.2,
+      "predicted_n": 297,
+      "predicted_ms": 369.5,
+      "predicted_per_token_ms": 1.244,
+      "predicted_per_second": 803.8,
+      "read_ms": 91.9,
+      "read_per_second": 4907.5,
+      "decode_windows": 68,
+      "decode_window_tokens": 297,
+      "draft_n": 326,
+      "draft_n_accepted": 231
+    }
+  },
+  "response_sha256": "b3c1721060e5b6c5303c41ecf887036d83678da8502f00683ef590c130aef2d4"
+}

@@ -1,0 +1,106 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "Subquestions",
+          "description": "",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "questions": {
+                "description": "Intermediate questions in solving order.",
+                "items": {
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "questions"
+            ],
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou plan how to develop a reusable solution to a task.\n\n[Input]\nYou will receive a task description, a description of its inputs,\nand the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below, start from the\noriginal goal and consider:\n\nWhat do we need to know or determine first in order to develop\na solution to this task?\n\nFor each intermediate question, consider whether answering it\nrequires solving a simpler question first.\n\nArrange the resulting questions in an order that allows the\nanswers to simpler questions to be used when solving more\ncomplex ones.\n\nThe answers to these questions should collectively help solve\nthe original task.\n\n[Task-Specific Requirements]\nThe final solution will be a Python function with the exact function\nheader provided in the input. The supplied module preamble will be\navailable to the function.\n\n[Output Requirements]\nReturn only the ordered intermediate questions using the provided\nstructured output format. Leave the complete solution for the final step."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Return the range of a nonempty list of integers. The range is the maximum minus the minimum. Do not change the list.\",\n  \"function_header\": \"def span(values):\",\n  \"expected_output\": \"Return the range as an integer.\",\n  \"module_preamble\": \"\"\n}"
+      }
+    ]
+  },
+  "response": {
+    "id": "chatcmpl-56a6668271c94d8eb153ac4b",
+    "object": "chat.completion",
+    "created": 1798048409,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_312a905f04614beda2317f65",
+              "type": "function",
+              "function": {
+                "name": "Subquestions",
+                "arguments": "{\"questions\": [\"How to find the maximum value in a list of integers?\", \"How to find the minimum value in a list of integers?\", \"How to calculate the range using the maximum and minimum values?\"]}"
+              }
+            }
+          ]
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 498,
+      "completion_tokens": 57,
+      "total_tokens": 555,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 498,
+      "prompt_ms": 85.0,
+      "prompt_per_token_ms": 0.171,
+      "prompt_per_second": 5858.8,
+      "predicted_n": 57,
+      "predicted_ms": 111.7,
+      "predicted_per_token_ms": 1.96,
+      "predicted_per_second": 510.3,
+      "read_ms": 84.0,
+      "read_per_second": 5928.6,
+      "decode_windows": 17,
+      "decode_window_tokens": 57,
+      "draft_n": 73,
+      "draft_n_accepted": 42
+    }
+  },
+  "sha256": "9cb3f0ba4f7928fe7f7b2526dc9dc54898eab58c9c129c506a5c1567edaf0edb",
+  "response_sha256": "9f61ff95663c5751d5098865dfcd4872c9d352b7a2b3fdd58fb2bd319a43b03c"
+}

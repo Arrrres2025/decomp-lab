@@ -1,0 +1,118 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "Route",
+          "description": "",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "handler": {
+                "description": "Choose one action.",
+                "enum": [
+                  "solve",
+                  "integrate"
+                ],
+                "type": "string"
+              },
+              "question": {
+                "description": "One assignment, or an empty string for integrate.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "handler",
+              "question"
+            ],
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou coordinate the development of a solution to the given task.\n\n[Input]\nYou receive the original task and an ordered history of completed\nquestions and answers.\n\n[Objective]\nFollowing the task-specific requirements below, select the next action\nbased on the task and the answers received so far.\n\n- solve delegates one intermediate question about developing the solution.\n- integrate produces the complete deliverable using the original task and history.\n\nStart by delegating a question. Once the history is sufficient, choose\nintegrate.\n\n[Task-Specific Requirements]\nThe final solution will be a system prompt for a single language\nmodel call. The model will receive that prompt and a new text input\neach time it is called and must produce the specified output.\n\n[Output Requirements]\nUse the provided routing tool once. For each delegation, give one\nquestion in the question field. For integrate, leave that field empty.\nDo not answer the question yourself."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"The first line lists space-separated currency rates CODE=R where R is a positive integer number of credits per unit. Remaining lines have fields transaction_id account currency amount. An amount is a signed integer or VOID. Only the last occurrence of a transaction_id matters. Discard it entirely if marked VOID. Merge account names ignoring ASCII case. Net each surviving account's transactions in credits, ignoring accounts whose net is zero. Order the remaining accounts by decreasing absolute net, breaking ties alphabetically. Compute the grand net.\",\n  \"inputs\": {\n    \"ledger\": \"A rate line followed by zero or more valid records, one per line.\"\n  },\n  \"expected_output\": \"Return only lowercase name=net pairs joined by semicolons with no spaces, then a vertical bar and the grand net. Use no plus signs. With no surviving accounts return the bar followed by zero.\",\n  \"history\": []\n}"
+      }
+    ]
+  },
+  "sha256": "c52586ecc37ffdce3d39b9b89026968d58eaa6c13c5ff62374fe70c44f54c3f9",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 610,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 17
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-550def48c2ca4fad8f2b13de",
+    "object": "chat.completion",
+    "created": 1798088362,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_5e6bec57eddb441da8e93014",
+              "type": "function",
+              "function": {
+                "name": "Route",
+                "arguments": "{\"handler\": \"solve\", \"question\": \"How should I parse the input ledger to correctly extract currency rates and transaction records, ensuring I handle the 'VOID' status and only consider the last occurrence of each transaction_id?\"}"
+              }
+            }
+          ]
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 618,
+      "completion_tokens": 64,
+      "total_tokens": 682,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 618,
+      "prompt_ms": 93.7,
+      "prompt_per_token_ms": 0.152,
+      "prompt_per_second": 6595.5,
+      "predicted_n": 64,
+      "predicted_ms": 131.6,
+      "predicted_per_token_ms": 2.056,
+      "predicted_per_second": 486.3,
+      "read_ms": 92.7,
+      "read_per_second": 6666.7,
+      "decode_windows": 25,
+      "decode_window_tokens": 64,
+      "draft_n": 70,
+      "draft_n_accepted": 41
+    }
+  },
+  "response_sha256": "2c6b260deef8d0a0de4f442c84347d3aa39df695dc3d3e23ff9e328daa843a65"
+}

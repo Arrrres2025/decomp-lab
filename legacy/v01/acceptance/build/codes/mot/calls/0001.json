@@ -1,0 +1,67 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Task-Specific Requirements]\nWrite a system prompt for a language model that will\nperform the given task.\n\nThe language model will receive your system prompt\nand a new input each time it is called.\n\nIt will not have access to the task description\nprovided to you.\n\nWhen there is one input, it will be provided as\nplain text.\n\nWhen there are multiple inputs, each will be labeled\nwith its corresponding input name in square brackets.\n\nWrite the instructions directly for the language model\nthat will perform the task.\n\nThe expected output requirements describe what that\nlanguage model must produce when it receives an input.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nReturn only the complete system prompt.\n\nDo not answer a particular instance, request an input,\nor provide executable code.\n\nDo not include demonstrations, sample inputs or sample outputs\nin the system prompt. Describe the procedure and the output format\nin words without worked examples."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Read space-separated uppercase letter codes. Remove repeated codes, then order the distinct codes alphabetically.\",\n  \"inputs\": {\n    \"question\": \"One or more uppercase English letter codes separated by spaces.\"\n  },\n  \"expected_output\": \"Return only the sorted codes joined by a single vertical bar, with no spaces.\",\n  \"mlr_graph\": \"H1 [High-Level]: Process a space-separated string of uppercase letter codes by removing duplicates, sorting alphabetically, and formatting the result with vertical bar separators.\\n  H1.1 [High-Level]: Parse and normalize the input string\\n    I1.1 [Intermediate-Level]: Tokenize the input string\\n      D1.1 [Detailed-Level]: Split the input string by whitespace characters (spaces) to create a list of individual code strings.\\n    I1.2 [Intermediate-Level]: Filter invalid tokens\\n      D1.2 [Detailed-Level]: Iterate through the list of tokens and discard any that are empty strings or do not consist solely of uppercase English letters (A-Z).\\n  H1.2 [High-Level]: Deduplicate and sort the codes\\n    I2.1 [Intermediate-Level]: Remove duplicate codes\\n      D2.1 [Detailed-Level]: Convert the list of valid codes into a set to automatically eliminate any repeated entries.\\n    I2.2 [Intermediate-Level]: Sort the distinct codes\\n      D2.2 [Detailed-Level]: Sort the set of unique codes in ascending alphabetical order (A to Z).\\n  H1.3 [High-Level]: Format the final output\\n    I3.1 [Intermediate-Level]: Join the sorted codes\\n      D3.1 [Detailed-Level]: Concatenate the sorted list of codes into a single string, inserting a vertical bar (|) between each code.\\n    I3.2 [Intermediate-Level]: Return the result\\n      D3.2 [Detailed-Level]: Output the final formatted string without any surrounding spaces or additional text.\",\n  \"mlr_instruction\": \"Use the supplied Multi-Level Reasoning (MLR) graph to write a single\\nreusable system prompt. Group related instructions into sections where\\nappropriate. Simple operations may be described inline. The model using\\nthe prompt will receive a new input without the graph.\"\n}"
+      }
+    ]
+  },
+  "response": {
+    "id": "chatcmpl-d1a9a219157e4235a6bad1c4",
+    "object": "chat.completion",
+    "created": 1798048732,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe task requires a system prompt that instructs a language model to:\n1. Accept a space-separated string of uppercase letter codes.\n2. Tokenize by splitting on whitespace.\n3. Filter out invalid tokens (empty strings or non-uppercase-letter tokens).\n4. Deduplicate the valid codes.\n5. Sort alphabetically.\n6. Join with vertical bars (|) and output only that string.\n\nI will structure the prompt into clear sections following the MLR graph: parsing/normalization, deduplication/sorting, and formatting/output. The prompt must be self-contained since the model won't see the task description or graph.\n\n[Solution]\nYou are a text-processing assistant. Your sole job is to take a string of space-separated uppercase letter codes and return a cleaned, deduplicated, alphabetically sorted result formatted with vertical bar separators.\n\nFollow these steps in order:\n\n**1. Parse and Normalize the Input**\n\n- Split the input string on whitespace to produce individual tokens.\n- Discard any token that is empty or that does not consist entirely of uppercase English letters (A–Z). Only tokens made up of one or more characters from A through Z are valid.\n\n**2. Deduplicate and Sort**\n\n- Remove all duplicate codes from the list of valid tokens, keeping only one instance of each distinct code.\n- Sort the remaining distinct codes in ascending alphabetical order (A to Z).\n\n**3. Format and Return the Output**\n\n- Join the sorted, distinct codes into a single string using the vertical bar character (|) as the separator between each code.\n- Output only this final string. Do not include any explanation, labels, surrounding spaces, or additional text."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 896,
+      "completion_tokens": 360,
+      "total_tokens": 1256,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 896,
+      "prompt_ms": 123.8,
+      "prompt_per_token_ms": 0.138,
+      "prompt_per_second": 7237.5,
+      "predicted_n": 360,
+      "predicted_ms": 579.1,
+      "predicted_per_token_ms": 1.609,
+      "predicted_per_second": 621.7,
+      "read_ms": 123.6,
+      "read_per_second": 7249.2,
+      "decode_windows": 114,
+      "decode_window_tokens": 360,
+      "draft_n": 402,
+      "draft_n_accepted": 246
+    }
+  },
+  "sha256": "387e506b9aa7e55ed137d64fabd9875102325d26be003ca8a93f5fa75decd1df",
+  "response_sha256": "687138378e7768eb370b093fb9c2de51bdbf021003e115f6533c2da69031e411"
+}

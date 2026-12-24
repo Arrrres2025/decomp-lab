@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou design modular solutions to a given task.\n\n[Objective]\nFollowing the task-specific requirements below, produce a Multi-Level\nReasoning (MLR) graph to guide the design of the complete solution.\n\n[Task-Specific Requirements]\nThe final solution will be a system prompt for a single language\nmodel call. The model will receive that prompt and a new text input\neach time it is called and must produce the specified output.\n\nDescribe detailed operations as instructions a language model can\nfollow when it receives a new input.\n\n[Method]\nOrganize the design as a hierarchy. High-level nodes describe the main\ntasks. Intermediate-level nodes refine them into substeps. Detailed-level\nnodes describe individual operations.\n\nFor each node, describe its purpose, the design choice and how to carry\nit out. A simple node can have a brief description and no children if it\ncan be handled directly without complex control flow or boundary handling.\n\n[Output Requirements]\nReturn the design as an indented text tree. Use the following node labels\nand expand the branches as needed.\n\nH1 [High-Level]: {overall task}\n  H1.1 [High-Level]: {main task}\n    I1.1 [Intermediate-Level]: {substep}\n      D1.1 [Detailed-Level]: {individual operation}"
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"The first line lists space-separated currency rates CODE=R where R is a positive integer number of credits per unit. Remaining lines have fields transaction_id account currency amount. An amount is a signed integer or VOID. Only the last occurrence of a transaction_id matters. Discard it entirely if marked VOID. Merge account names ignoring ASCII case. Net each surviving account's transactions in credits, ignoring accounts whose net is zero. Order the remaining accounts by decreasing absolute net, breaking ties alphabetically. Compute the grand net.\",\n  \"inputs\": {\n    \"ledger\": \"A rate line followed by zero or more valid records, one per line.\"\n  },\n  \"expected_output\": \"Return only lowercase name=net pairs joined by semicolons with no spaces, then a vertical bar and the grand net. Use no plus signs. With no surviving accounts return the bar followed by zero.\"\n}"
+      }
+    ]
+  },
+  "sha256": "013bca47fc7522a6c6db0ab003cb5d3f02d8c07f3e3bb6ed6f5487b4d217451f",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 497,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-e6a97dd876c24d519c1cd63d",
+    "object": "chat.completion",
+    "created": 1798088358,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "H1 [High-Level]: Process a currency ledger to compute net balances per account and a grand total, then format the output as a specific string.\n\n  H1.1 [High-Level]: Parse the input text to extract currency rates and transaction records.\n    I1.1 [Intermediate-Level]: Extract currency rates from the first line.\n      D1.1 [Detailed-Level]: Split the first line by whitespace to identify tokens.\n      D1.2 [Detailed-Level]: For each token, split by '=' to extract the currency CODE and the rate R (integer).\n      D1.3 [Detailed-Level]: Store the rates in a dictionary or map for lookup.\n    I1.2 [Intermediate-Level]: Parse transaction lines into structured records.\n      D1.1 [Detailed-Level]: Iterate through the remaining lines of the input.\n      D1.2 [Detailed-Level]: Split each line by whitespace to extract fields: transaction_id, account, currency, and amount.\n      D1.3 [Detailed-Level]: Validate that the amount is either 'VOID' or a signed integer.\n      D1.4 [Detailed-Level]: Store the parsed records in a list, preserving the order of appearance.\n\n  H1.2 [High-Level]: Deduplicate transactions and filter out invalid entries based on ID and status.\n    I1.1 [Intermediate-Level]: Resolve duplicate transaction IDs keeping only the last occurrence.\n      D1.1 [Detailed-Level]: Iterate through the list of parsed records.\n      D1.2 [Detailed-Level]: Use a dictionary keyed by transaction_id to store the record.\n      D1.3 [Detailed-Level]: Overwrite the entry for a transaction_id with the current record to ensure only the last occurrence is kept.\n    I1.2 [Intermediate-Level]: Filter out records marked as VOID.\n      D1.1 [Detailed-Level]: Iterate through the unique records (values of the dictionary from the previous step).\n      D1.2 [Detailed-Level]: Check if the amount field is 'VOID'.\n      D1.3 [Detailed-Level]: If the amount is 'VOID', discard the record. Otherwise, keep it.\n\n  H1.3 [High-Level]: Aggregate transaction amounts into account balances.\n    I1.1 [Intermediate-Level]: Normalize account names and convert amounts to credits.\n      D1.1 [Detailed-Level]: For each surviving record, convert the account name to lowercase to handle case-insensitivity.\n      D1.2 [Detailed-Level]: Look up the currency rate for the record's currency.\n      D1.3 [Detailed-Level]: Calculate the credit amount by multiplying the transaction amount by the currency rate.\n    I1.2 [Intermediate-Level]: Sum the credit amounts per account.\n      D1.1 [Detailed-Level]: Initialize a dictionary to accumulate net credits for each account.\n      D1.2 [Detailed-Level]: Iterate through the surviving records.\n      D1.3 [Detailed-Level]: Add the calculated credit amount to the running total for the normalized account name.\n\n  H1.4 [High-Level]: Sort the accounts and compute the final grand net.\n    I1.1 [Intermediate-Level]: Filter out accounts with zero net balance.\n      D1.1 [Detailed-Level]: Iterate through the account balances.\n      D1.2 [Detailed-Level]: Remove any account where the net balance is exactly 0.\n    I1.2 [Intermediate-Level]: Sort the remaining accounts.\n      D1.1 [Detailed-Level]: Sort the list of accounts based on the absolute value of their net balance in descending order.\n      D1.2 [Detailed-Level]: For accounts with equal absolute net balance, sort alphabetically (lexicographically) by account name.\n    I1.3 [Intermediate-Level]: Calculate the grand net.\n      D1.1 [Detailed-Level]: Sum the net balances of all remaining accounts.\n\n  H1.5 [High-Level]: Format the final output string.\n    I1.1 [Intermediate-Level]: Construct the account pairs string.\n      D1.1 [Detailed-Level]: Iterate through the sorted list of accounts.\n      D1.2 [Detailed-Level]: Format each account as 'name=net'. Ensure no plus signs are used for positive numbers.\n      D1.3 [Detailed-Level]: Join these pairs with semicolons.\n    I1.2 [Intermediate-Level]: Append the grand net and handle edge cases.\n      D1.1 [Detailed-Level]: Append a vertical bar '|' to the account pairs string.\n      D1.2 [Detailed-Level]: Append the grand net integer.\n      D1.3 [Detailed-Level]: If no accounts survived, ensure the output is just '|0'."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 497,
+      "completion_tokens": 1002,
+      "total_tokens": 1499,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 497,
+      "prompt_ms": 85.3,
+      "prompt_per_token_ms": 0.172,
+      "prompt_per_second": 5826.5,
+      "predicted_n": 1002,
+      "predicted_ms": 1409.5,
+      "predicted_per_token_ms": 1.407,
+      "predicted_per_second": 710.9,
+      "read_ms": 85.0,
+      "read_per_second": 5847.1,
+      "decode_windows": 272,
+      "decode_window_tokens": 1002,
+      "draft_n": 1064,
+      "draft_n_accepted": 730
+    }
+  },
+  "response_sha256": "216d3b7a7ca4e749fb94b9a7714251bc14bce1886c6531d8face8a18f7790ca4"
+}

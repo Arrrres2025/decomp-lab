@@ -1,0 +1,4 @@
+[Task-Specific Requirements]
+The final solution will be a Python function with the exact function
+header provided in the input. The supplied module preamble will be
+available to the function.

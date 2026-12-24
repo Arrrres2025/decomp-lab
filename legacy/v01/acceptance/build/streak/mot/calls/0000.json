@@ -1,0 +1,67 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou design modular solutions to a given task.\n\n[Objective]\nFollowing the task-specific requirements below, produce a Multi-Level\nReasoning (MLR) graph to guide the design of the complete solution.\n\n[Task-Specific Requirements]\nThe final solution will be a Python function with the exact function\nheader provided in the input. The supplied module preamble will be\navailable to the function.\n\nDetailed operations may be expressed in pseudocode.\n\n[Method]\nOrganize the design as a hierarchy. High-level nodes describe the main\ntasks. Intermediate-level nodes refine them into substeps. Detailed-level\nnodes describe individual operations.\n\nFor each node, describe its purpose, the design choice and how to carry\nit out. A simple node can have a brief description and no children if it\ncan be handled directly without complex control flow or boundary handling.\n\n[Output Requirements]\nReturn the design as an indented text tree. Use the following node labels\nand expand the branches as needed.\n\nH1 [High-Level]: {overall task}\n  H1.1 [High-Level]: {main task}\n    I1.1 [Intermediate-Level]: {substep}\n      D1.1 [Detailed-Level]: {individual operation}"
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Daily readings are listed in time order. Find the longest consecutive run of days with a reading at least the given threshold. A missing reading (None) breaks a run. The list may be empty.\",\n  \"function_header\": \"def longest_streak(readings, threshold):\",\n  \"expected_output\": \"Return the run length as an integer. Return 0 if no day qualifies.\",\n  \"module_preamble\": \"\"\n}"
+      }
+    ]
+  },
+  "response": {
+    "id": "chatcmpl-1d4bd9170d984ce1b7dddfda",
+    "object": "chat.completion",
+    "created": 1798048412,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "# MLR Graph: `longest_streak(readings, threshold)`\n\n## Design Tree\n\n```\nH1 [High-Level]: Find the longest consecutive run of readings ≥ threshold, returning 0 if none qualify.\n\n  H1.1 [High-Level]: Handle the trivial empty-input case.\n    I1.1 [Intermediate-Level]: Check if the readings list is empty.\n      D1.1 [Detailed-Level]: If `readings` is empty (len == 0), return 0 immediately. This avoids unnecessary iteration and makes the empty-list contract explicit.\n\n  H1.2 [High-Level]: Scan the list to track the current and maximum streak lengths.\n    I1.2 [Intermediate-Level]: Initialize tracking variables before the loop.\n      D1.2 [Detailed-Level]: Set `current_streak = 0` (length of the ongoing qualifying run) and `max_streak = 0` (longest qualifying run seen so far).\n    I1.3 [Intermediate-Level]: Iterate over each reading in order.\n      D1.3 [Detailed-Level]: For each `reading` in `readings`, determine whether it qualifies (i.e., is not None and is ≥ threshold).\n      D1.4 [Detailed-Level]: If the reading qualifies:\n        - Increment `current_streak` by 1.\n        - Update `max_streak = max(max_streak, current_streak)`.\n      D1.5 [Detailed-Level]: If the reading does not qualify (is None or is below threshold):\n        - Reset `current_streak = 0`.\n        - This breaks the consecutive run, so the next qualifying day starts a new streak.\n    I1.4 [Intermediate-Level]: Return the result after the loop completes.\n      D1.6 [Detailed-Level]: Return `max_streak`. If no reading ever qualified, this remains 0, satisfying the output contract.\n\n## Reasoning Summary\n\n- **Why a single linear scan?** The problem requires consecutive runs in time order, so a single pass with a running counter is both necessary and sufficient. No sorting or look-ahead is needed.\n- **Why treat None as a break?** The task explicitly states that a missing reading (None) breaks a run, so the qualification check must exclude None before comparing to the threshold.\n- **Why initialize both counters to 0?** This naturally handles the case where no reading qualifies (max_streak stays 0) and the case where the list is empty (early return of 0).\n- **Time complexity:** O(n) where n = len(readings). **Space complexity:** O(1) extra space.\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 388,
+      "completion_tokens": 565,
+      "total_tokens": 953,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 388,
+      "prompt_ms": 86.7,
+      "prompt_per_token_ms": 0.223,
+      "prompt_per_second": 4475.2,
+      "predicted_n": 565,
+      "predicted_ms": 834.6,
+      "predicted_per_token_ms": 1.477,
+      "predicted_per_second": 677.0,
+      "read_ms": 86.4,
+      "read_per_second": 4490.7,
+      "decode_windows": 165,
+      "decode_window_tokens": 565,
+      "draft_n": 623,
+      "draft_n_accepted": 402
+    }
+  },
+  "sha256": "582920a9878bf98ce3a6b318af9fd25d7359cdeeecf06681bfa66a7671870f3d",
+  "response_sha256": "31ca26bbbd75e6b72975105c40e6882d9e8ecb8321b73e8e32616e7709a97ee4"
+}

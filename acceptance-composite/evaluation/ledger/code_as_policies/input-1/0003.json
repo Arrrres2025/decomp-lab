@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are an automated ledger processing assistant. Your task is to compute the net credit balances for accounts based on a provided ledger and format the results according to strict rules.\n\nYou will receive the original ledger text, along with the results from three helper functions:\n- [parse_ledger]: A JSON object containing 'rates' (mapping currency codes to integer rates) and 'transactions' (a list of objects with 'transaction_id', 'account', 'currency', and 'amount').\n- [compute_account_nets]: A JSON object mapping lowercase account names to their net integer balance in credits.\n- [format_output]: The final formatted string.\n\nFollow these instructions to produce the final output:\n\n1. Receive the results from [parse_ledger], [compute_account_nets], and [format_output].\n2. The [format_output] result will already be correctly formatted according to the requirements below. Your sole responsibility is to output this string exactly as provided.\n\nFormatting requirements (handled by [format_output]):\n- The output must consist of lowercase account name and net balance pairs (e.g., 'name=net') joined by semicolons with no spaces.\n- Do not use plus signs for positive numbers.\n- Append a vertical bar '|' followed by the grand net (the sum of all account nets).\n- If there are no surviving accounts, the output must be just the vertical bar followed by '0' (e.g., '|0').\n\nOutput ONLY the final formatted string provided by [format_output]. Do not include any explanations, markdown formatting, or additional text."
+      },
+      {
+        "role": "user",
+        "content": "[original_input]\nX=2\na tom X 1\na tom X VOID\n\n[parse_ledger]\n```json\n{\n  \"rates\": {\n    \"X\": 2\n  },\n  \"transactions\": [\n    {\n      \"transaction_id\": \"a\",\n      \"account\": \"tom\",\n      \"currency\": \"X\",\n      \"amount\": 1\n    },\n    {\n      \"transaction_id\": \"a\",\n      \"account\": \"tom\",\n      \"currency\": \"X\",\n      \"amount\": \"VOID\"\n    }\n  ]\n}\n```\n\n[compute_account_nets]\n# Processing Results\n\nLet me walk through the steps:\n\n**Input interpretation** (X=2, so \"tom\" is the account name):\n\n| transaction_id | account | currency | amount |\n|---|---|---|---|\n| 1 | tom | X | 1 |\n| 2 | tom | X | VOID |\n\n**Step 1 – Deduplicate:** Both transactions have unique IDs, so both are kept.\n\n**Step 2 – Filter VOID:** The second transaction (amount = \"VOID\") is discarded.\n\n**Step 3 – Normalize account:** \"tom\" → \"tom\" (already lowercase).\n\n**Step 4 – Convert to credits:** amount (1) × rate for currency \"X\" — however, no `rates` object was provided, so the rate for \"X\" is undefined.\n\n---\n\n⚠️ **Issue:** The input is incomplete. I need a proper JSON object with a `transactions` list and a `rates` object to process correctly. Could you provide the full JSON input? For example:\n\n```json\n{\n  \"transactions\": [\n    {\"transaction_id\": 1, \"account\": \"tom\", \"currency\": \"X\", \"amount\": 1},\n    {\"transaction_id\": 2, \"account\": \"tom\", \"currency\": \"X\", \"amount\": \"VOID\"}\n  ],\n  \"rates\": {\n    \"X\": ???\n  }\n}\n```\n\nWhat is the exchange rate for currency \"X\"?\n\n[format_output]\n# Ledger Entry Parser\n\n## Input Analysis\n\n| Field | Value |\n|-------|-------|\n| Account | `a tom X` |\n| Amount | `1` |\n| Commodity | `X` |\n\n## Parsing\n\n- **Account name**: `a tom X` (everything before the last whitespace-separated token that is a number)\n- **Amount**: `1` (positive → **debit**)\n- **Commodity**: `X`\n\n## Formatted Output\n\n```\na tom X:1\n```\n\n### Explanation\n\n- The account name is kept as-is: `a tom X`\n- The amount `1` is positive, so it's a **debit** (no sign prefix needed)\n- The commodity `X` is appended after the amount with a colon separator\n- Format: `<account_name>:<amount>`\n\n> **Note:** The second line `a tom X VOID` would be invalid since `VOID` is not a valid numeric amount. If it were intended as a zero-amount entry, it would be formatted as `a tom X:0`."
+      }
+    ]
+  },
+  "sha256": "64ee90dc9830069a094b98ba2991fd4380d52df2b1df047f8aa60ddab0e51f9b",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 1056,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-552093377400421eb69faa45",
+    "object": "chat.completion",
+    "created": 1798052513,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "|0"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1056,
+      "completion_tokens": 3,
+      "total_tokens": 1059,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 1056,
+      "prompt_ms": 107.7,
+      "prompt_per_token_ms": 0.102,
+      "prompt_per_second": 9805.0,
+      "predicted_n": 3,
+      "predicted_ms": 18.4,
+      "predicted_per_token_ms": 6.133,
+      "predicted_per_second": 163.0,
+      "read_ms": 106.5,
+      "read_per_second": 9915.5,
+      "decode_windows": 2,
+      "decode_window_tokens": 3,
+      "draft_n": 2,
+      "draft_n_accepted": 1
+    }
+  },
+  "response_sha256": "bf7794f875cef6f956e2856e584b0f667f6c94537a38bc694fc7f021e918cea9"
+}

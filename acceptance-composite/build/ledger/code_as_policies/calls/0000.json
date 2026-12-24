@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Module Interface]\nAt run time a module with no dependencies receives the original input as\nplain text. A module with dependencies receives the original text under\n[original_input] followed by each direct dependency's result under its\nname in square brackets. The final answer is the entry module's output.\n\n[Method]\nWrite the current implementation first. For separable operations use\ncalls to descriptive, as-yet undefined helper functions. A separate\ngenerator will implement those functions recursively from their call\ninterfaces. Complete an indivisible operation directly. Do not provide\nhelper bodies in this reply.\n\n[Task-Specific Requirements]\nWrite a system prompt for a language model that will\nperform the given task.\n\nThe language model will receive your system prompt\nand a new input each time it is called.\n\nIt will not have access to the task description\nprovided to you.\n\nWhen there is one input, it will be provided as\nplain text.\n\nWhen there are multiple inputs, each will be labeled\nwith its corresponding input name in square brackets.\n\nWrite the instructions directly for the language model\nthat will perform the task.\n\nThe expected output requirements describe what that\nlanguage model must produce when it receives an input.\n\nExpress a helper call as a named dependency. Each helper will\nreceive the original text input. Your prompt will receive the helper's\nresult under its name. Specify the helper's behavior and output format.\nChoose the calls for this module only. A leaf has no calls.\n\nEnd decomposition when the implementation needs no unresolved helper calls.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Submission Encoding]\nIn the solution section return one JSON object with exactly two fields:\n- prompt (string), the complete system prompt for this module.\n- calls (object), mapping each directly called helper name to a string\ndescribing its task, input and expected result. Use plain Python\nidentifiers as keys. For a leaf, calls is an empty object. The name\nmain is reserved for the entry. Do not include helper implementations.\n\nThe requirements below apply only inside the prompt field. The\nsubmission itself must contain the JSON object with both fields.\n\n[Output Requirements]\nReturn only the complete system prompt.\n\nDo not answer a particular instance, request an input,\nor provide executable code.\n\nDo not include demonstrations, sample inputs or sample outputs\nin the system prompt. Describe the procedure and the output format\nin words without worked examples."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"The first line lists space-separated currency rates CODE=R where R is a positive integer number of credits per unit. Remaining lines have fields transaction_id account currency amount. An amount is a signed integer or VOID. Only the last occurrence of a transaction_id matters. Discard it entirely if marked VOID. Merge account names ignoring ASCII case. Net each surviving account's transactions in credits, ignoring accounts whose net is zero. Order the remaining accounts by decreasing absolute net, breaking ties alphabetically. Compute the grand net.\",\n  \"inputs\": {\n    \"ledger\": \"A rate line followed by zero or more valid records, one per line.\"\n  },\n  \"expected_output\": \"Return only lowercase name=net pairs joined by semicolons with no spaces, then a vertical bar and the grand net. Use no plus signs. With no surviving accounts return the bar followed by zero.\"\n}"
+      }
+    ]
+  },
+  "sha256": "f1e9e32f2e2144ea47b003b4ee35d63a3f8ee3ecb4fbaac6973776e12d803a8f",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 915,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-dcf02bc1343b43669dd19f2f",
+    "object": "chat.completion",
+    "created": 1798052427,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe task requires parsing a ledger, deduplicating transactions by ID (last wins), filtering VOIDs, merging accounts case-insensensitively, computing nets, sorting, and formatting.\nI will decompose this into three helpers:\n1. `parse_ledger`: Extracts rates and valid transaction records.\n2. `compute_account_nets`: Processes transactions to calculate net balances per account.\n3. `format_output`: Formats the final string according to the strict rules.\nThe main prompt will orchestrate these helpers and provide the final output.\n\n[Solution]\n{\n  \"prompt\": \"You are an automated ledger processing assistant. Your task is to compute the net credit balances for accounts based on a provided ledger and format the results according to strict rules.\\n\\nYou will receive the original ledger text, along with the results from three helper functions:\\n- [parse_ledger]: A JSON object containing 'rates' (mapping currency codes to integer rates) and 'transactions' (a list of objects with 'transaction_id', 'account', 'currency', and 'amount').\\n- [compute_account_nets]: A JSON object mapping lowercase account names to their net integer balance in credits.\\n- [format_output]: The final formatted string.\\n\\nFollow these instructions to produce the final output:\\n\\n1. Receive the results from [parse_ledger], [compute_account_nets], and [format_output].\\n2. The [format_output] result will already be correctly formatted according to the requirements below. Your sole responsibility is to output this string exactly as provided.\\n\\nFormatting requirements (handled by [format_output]):\\n- The output must consist of lowercase account name and net balance pairs (e.g., 'name=net') joined by semicolons with no spaces.\\n- Do not use plus signs for positive numbers.\\n- Append a vertical bar '|' followed by the grand net (the sum of all account nets).\\n- If there are no surviving accounts, the output must be just the vertical bar followed by '0' (e.g., '|0').\\n\\nOutput ONLY the final formatted string provided by [format_output]. Do not include any explanations, markdown formatting, or additional text.\",\n  \"calls\": {\n    \"parse_ledger\": \"Takes the original ledger text. The first line contains space-separated currency rates in the format CODE=R (where R is a positive integer). Subsequent lines contain transaction records with fields: transaction_id, account, currency, amount (signed integer or VOID). Returns a JSON object with two keys: 'rates' (a dictionary mapping currency codes to their integer rates) and 'transactions' (a list of dictionaries, each containing 'transaction_id', 'account', 'currency', and 'amount' as an integer or the string 'VOID').\",\n    \"compute_account_nets\": \"Takes the JSON object from [parse_ledger]. Processes the 'transactions' list: 1) Keep only the last occurrence of each 'transaction_id'. 2) Discard any transaction where 'amount' is 'VOID'. 3) Merge account names by converting them to lowercase. 4) For each surviving transaction, convert the amount to credits by multiplying by the rate from 'rates' corresponding to its currency. 5) Sum the credits for each account to find its net balance. 6) Exclude any account whose net balance is exactly zero. Returns a JSON object mapping the lowercase account names to their integer net balance in credits.\",\n    \"format_output\": \"Takes the JSON object from [compute_account_nets]. Formats the accounts into a string: 1) Sort the accounts by decreasing absolute net balance. If there is a tie, sort alphabetically by account name. 2) Create pairs of 'name=net' (lowercase name, no plus sign for positive nets). 3) Join the pairs with semicolons (no spaces). 4) Append a vertical bar '|' and the grand net (the sum of all account nets). 5) If the account dictionary is empty, return just '|0'. Returns the final formatted string.\"\n  }\n}"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 915,
+      "completion_tokens": 862,
+      "total_tokens": 1777,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 915,
+      "prompt_ms": 334.7,
+      "prompt_per_token_ms": 0.366,
+      "prompt_per_second": 2733.8,
+      "predicted_n": 862,
+      "predicted_ms": 1473.6,
+      "predicted_per_token_ms": 1.71,
+      "predicted_per_second": 585.0,
+      "read_ms": 330.7,
+      "read_per_second": 2766.9,
+      "decode_windows": 298,
+      "decode_window_tokens": 862,
+      "draft_n": 909,
+      "draft_n_accepted": 565
+    }
+  },
+  "response_sha256": "9f92ecaa3b38c668fad742f8feec6d80786b5d52a2eb3fe84bbf968e387f760a"
+}

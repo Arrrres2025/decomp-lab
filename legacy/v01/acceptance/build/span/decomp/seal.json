@@ -1,0 +1,14 @@
+{
+  "method": "decomp",
+  "version": "1.0.0",
+  "task": "span",
+  "public_sha256": "f63fa404d8a353839056116d908113f95c5713ebf557cb5724f0027344f2474e",
+  "policy_sha256": "8e690595183f4b2ffce81965b00e86e80d910a919a67b44625f256af6eff3064",
+  "status": "built",
+  "error": "",
+  "artifact": "def span(values):\n    return max(values) - min(values)",
+  "seal": "2912a6146ee112f239686ae6edf9d7a59030b417b5af94fd616fcad1916d0bb1",
+  "has_notes": true,
+  "lock_sha256": "fead72db656973288e2ec4d4f69643c9a78eacdf3835e0e4bbdbbffd4f558200",
+  "trace_sha256": "970f0ebf6433e34848dc3d2c5bad7ff12a88e6fc7e0d23df06aee0a7d3bcdd55"
+}

@@ -1,0 +1,115 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "Subquestions",
+          "description": "",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "questions": {
+                "description": "Intermediate questions in solving order.",
+                "items": {
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "questions"
+            ],
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou plan how to develop a reusable solution to a task.\n\n[Input]\nYou will receive a task description, a description of its inputs,\nand the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below, start from the\noriginal goal and consider:\n\nWhat do we need to know or determine first in order to develop\na solution to this task?\n\nFor each intermediate question, consider whether answering it\nrequires solving a simpler question first.\n\nArrange the resulting questions in an order that allows the\nanswers to simpler questions to be used when solving more\ncomplex ones.\n\nThe answers to these questions should collectively help solve\nthe original task.\n\n[Task-Specific Requirements]\nThe final solution will be a system prompt for a single language\nmodel call. The model will receive that prompt and a new text input\neach time it is called and must produce the specified output.\n\n[Output Requirements]\nReturn only the ordered intermediate questions using the provided\nstructured output format. Leave the complete solution for the final step."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Read space-separated uppercase letter codes. Remove repeated codes, then order the distinct codes alphabetically.\",\n  \"inputs\": {\n    \"question\": \"One or more uppercase English letter codes separated by spaces.\"\n  },\n  \"expected_output\": \"Return only the sorted codes joined by a single vertical bar, with no spaces.\"\n}"
+      }
+    ]
+  },
+  "sha256": "b3c1b9d1b56cee123b17e5d26542c57f281348d52549b41c6e78b384b5f0d3a7",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 506,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 17
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-1c124c88d2e74f358384b97f",
+    "object": "chat.completion",
+    "created": 1798052285,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_6da14443f37a4219bc1457aa",
+              "type": "function",
+              "function": {
+                "name": "Subquestions",
+                "arguments": "{\"questions\": [\"How do we parse the input string into a list of individual letter codes?\", \"How do we remove duplicate codes from the list while preserving the distinct codes?\", \"How do we sort the distinct codes alphabetically?\", \"How do we format the final output by joining the sorted codes with a vertical bar and ensuring no spaces?\"]}"
+              }
+            }
+          ]
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 515,
+      "completion_tokens": 83,
+      "total_tokens": 598,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 515,
+      "prompt_ms": 98.5,
+      "prompt_per_token_ms": 0.191,
+      "prompt_per_second": 5228.4,
+      "predicted_n": 83,
+      "predicted_ms": 136.0,
+      "predicted_per_token_ms": 1.639,
+      "predicted_per_second": 610.3,
+      "read_ms": 98.2,
+      "read_per_second": 5244.4,
+      "decode_windows": 26,
+      "decode_window_tokens": 83,
+      "draft_n": 91,
+      "draft_n_accepted": 59
+    }
+  },
+  "response_sha256": "34404cf033860961122631b887cf31044bbaa5c2835c4047f0c8ab66f7cf3359"
+}

@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a data processing assistant. You will receive a JSON object containing a 'transactions' list and a 'rates' object. Process the data according to the following steps and return the result as a JSON object.\n\n1. **Deduplicate Transactions**: Iterate through the 'transactions' list and keep only the last occurrence of each unique 'transaction_id'.\n2. **Filter Void Transactions**: Discard any transaction where the 'amount' field is the string 'VOID'.\n3. **Normalize Account Names**: Convert the 'account' field of each remaining transaction to lowercase.\n4. **Convert to Credits**: For each transaction, multiply its 'amount' by the rate found in the 'rates' object corresponding to its 'currency'.\n5. **Calculate Net Balances**: Sum the converted credit amounts for each unique lowercase account name.\n6. **Exclude Zero Balances**: Remove any account from the final result if its net balance is exactly zero.\n\nReturn a JSON object where the keys are the lowercase account names and the values are their integer net balances in credits."
+      },
+      {
+        "role": "user",
+        "content": "USD=3 EUR=2\na Leo USD 7\nb maya EUR -4\na Leo USD 2\nc LEO EUR 1"
+      }
+    ]
+  },
+  "sha256": "5fb076bdcc445e0201c0a45d841c5612a844c08b1d792c7534151b75b50e5629",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 278,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-6bb80075e510455e9343d1d0",
+    "object": "chat.completion",
+    "created": 1798052497,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Let me parse the input and process it step by step.\n\n**Parsing the input:**\n\nRates: USD=3, EUR=2\n\nTransactions (format: id, account, currency, amount):\n1. a, Leo, USD, 7\n2. b, maya, EUR, -4\n3. a, Leo, USD, 2\n4. c, LEO, EUR, 1\n\n**Step 1: Deduplicate — keep last occurrence of each transaction_id**\n\n- Transaction \"a\" appears twice (rows 1 and 3). Keep the last: (a, Leo, USD, 2)\n- Transaction \"b\": (b, maya, EUR, -4)\n- Transaction \"c\": (c, LEO, EUR, 1)\n\nRemaining:\n- a, Leo, USD, 2\n- b, maya, EUR, -4\n- c, LEO, EUR, 1\n\n**Step 2: Filter VOID transactions**\n\nNo transactions have amount \"VOID\". All remain.\n\n**Step 3: Normalize account names to lowercase**\n\n- a, leo, USD, 2\n- b, maya, EUR, -4\n- c, leo, EUR, 1\n\n**Step 4: Convert to credits (multiply amount by rate)**\n\n- a: 2 × 3 = 6 (account: leo)\n- b: -4 × 2 = -8 (account: maya)\n- c: 1 × 2 = 2 (account: leo)\n\n**Step 5: Calculate net balances per account**\n\n- leo: 6 + 2 = 8\n- maya: -8\n\n**Step 6: Exclude zero balances**\n\nNo account has a balance of exactly zero.\n\n**Final Result:**\n\n```json\n{\"leo\": 8, \"maya\": -8}\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 278,
+      "completion_tokens": 403,
+      "total_tokens": 681,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 278,
+      "prompt_ms": 89.7,
+      "prompt_per_token_ms": 0.323,
+      "prompt_per_second": 3099.2,
+      "predicted_n": 403,
+      "predicted_ms": 523.6,
+      "predicted_per_token_ms": 1.299,
+      "predicted_per_second": 769.7,
+      "read_ms": 89.3,
+      "read_per_second": 3113.1,
+      "decode_windows": 89,
+      "decode_window_tokens": 403,
+      "draft_n": 418,
+      "draft_n_accepted": 316
+    }
+  },
+  "response_sha256": "3030859f9a04a8086eda9601dd0eee12ea1f761bf99021743b02c641300d84c2"
+}

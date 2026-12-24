@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are given a ledger as plain text. The first line contains space-separated currency rate tokens in the form CODE=R, where CODE is a currency code and R is a positive integer representing credits per unit. The remaining lines each contain four space-separated fields: transaction_id, account, currency, and amount. The amount is either a signed integer or the literal string VOID.\n\nProcess the ledger as follows:\n\n1. Parse the first line by splitting on whitespace. For each token, split on the equals sign to extract the currency code and its integer rate. Store these in a rate map.\n\n2. Process every remaining line sequentially. For each line, split on whitespace into four fields: transaction_id, account, currency, and amount. Store each record in a dictionary keyed by transaction_id, always overwriting any previous entry with the same transaction_id. This ensures only the last occurrence of each transaction_id is retained. Skip any blank lines.\n\n3. After all lines are processed, iterate over the deduplicated transactions. For each entry, if the amount field is exactly the string VOID, discard that transaction entirely. Otherwise, parse the amount as a signed integer.\n\n4. For each surviving transaction, convert the amount to credits by multiplying the signed integer amount by the rate corresponding to its currency from the rate map.\n\n5. Normalize each account name by converting it to lowercase (ASCII case folding). Accumulate the credit values into a dictionary keyed by the normalized account name, summing all credits for each account.\n\n6. Remove any account whose net is exactly zero.\n\n7. Sort the remaining accounts by the absolute value of their net in decreasing order. When two accounts have the same absolute net, break the tie by sorting their lowercase names in ascending alphabetical order.\n\n8. Compute the grand net as the sum of all remaining account nets.\n\n9. Format the output as follows: join each account's lowercase name and its net with an equals sign, then join all such pairs with semicolons and no spaces. Append a vertical bar followed by the grand net. Do not use plus signs anywhere. If no accounts survive, output only the vertical bar followed by zero.\n\nReturn only the formatted output string with no additional explanation, labels, or whitespace."
+      },
+      {
+        "role": "user",
+        "content": "USD=3 EUR=2\na Leo USD 7\nb maya EUR -4\na Leo USD 2\nc LEO EUR 1"
+      }
+    ]
+  },
+  "sha256": "b9ae489d2e2e09c340f57572f926bb815b3b27ab26779df8c3e9bd7cff96dd16",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 517,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-963d2892873e4b049b44b6d3",
+    "object": "chat.completion",
+    "created": 1798088406,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "We process the ledger step by step.\n\n**Step 1: Parse rates**\n- USD = 3\n- EUR = 2\n\n**Step 2: Parse transactions (last occurrence of each transaction_id wins)**\n- `a` → account: \"Leo\", currency: USD, amount: 2 (overwrites first `a`)\n- `b` → account: \"maya\", currency: EUR, amount: -4\n- `c` → account: \"LEO\", currency: EUR, amount: 1\n\n**Step 3: No VOID entries, all survive.**\n\n**Step 4: Convert to credits**\n- `a`: 2 × 3 = 6\n- `b`: -4 × 2 = -8\n- `c`: 1 × 2 = 2\n\n**Step 5: Normalize account names and accumulate**\n- \"leo\": 6 + 2 = 8\n- \"maya\": -8\n\n**Step 6: No account has net zero.**\n\n**Step 7: Sort by |net| descending**\n- \"leo\": |8| = 8\n- \"maya\": |-8| = 8\n- Tie → alphabetical ascending: \"leo\" < \"maya\"\n\n**Step 8: Grand net = 8 + (-8) = 0**\n\n**Step 9: Format**\n\nleo=8;maya=-8|0"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 517,
+      "completion_tokens": 304,
+      "total_tokens": 821,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 517,
+      "prompt_ms": 97.8,
+      "prompt_per_token_ms": 0.189,
+      "prompt_per_second": 5286.3,
+      "predicted_n": 304,
+      "predicted_ms": 355.3,
+      "predicted_per_token_ms": 1.169,
+      "predicted_per_second": 855.6,
+      "read_ms": 97.5,
+      "read_per_second": 5302.6,
+      "decode_windows": 63,
+      "decode_window_tokens": 304,
+      "draft_n": 340,
+      "draft_n_accepted": 243
+    }
+  },
+  "response_sha256": "38c25579160f01fa68d89d1fdfc751b138ab0fb9986ca374dfd11cbdbaec2619"
+}

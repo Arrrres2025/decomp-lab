@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Task-Specific Requirements]\nImplement the given task as a Python function.\n\nUse the exact Python function header provided in\nthe input, including the function name, parameters,\ndefault values, and type annotations.\n\nThe supplied module preamble will already be available\nin the final program.\n\nPlace any additional imports and private helper\nfunctions inside the function body.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nReturn only one complete Python function definition,\nstarting with the supplied def header.\n\nDo not include the module preamble, test cases,\nMarkdown formatting, or explanatory text."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Return the range of a nonempty list of integers. The range is the maximum minus the minimum. Do not change the list.\",\n  \"function_header\": \"def span(values):\",\n  \"expected_output\": \"Return the range as an integer.\",\n  \"module_preamble\": \"\",\n  \"mlr_graph\": \"H1 [High-Level]: Compute the range (max - min) of a nonempty list of integers without modifying the list.\\n  H1.1 [High-Level]: Calculate the range using built-in functions\\n    I1.1 [Intermediate-Level]: Find the maximum value in the list\\n      D1.1 [Detailed-Level]: Use the built-in `max()` function on the `values` parameter to get the largest integer.\\n    I1.2 [Intermediate-Level]: Find the minimum value in the list\\n      D1.2 [Detailed-Level]: Use the built-in `min()` function on the `values` parameter to get the smallest integer.\\n    I1.3 [Intermediate-Level]: Compute the difference\\n      D1.3 [Detailed-Level]: Subtract the minimum value from the maximum value.\\n    I1.4 [Intermediate-Level]: Return the result\\n      D1.4 [Detailed-Level]: Return the calculated difference as an integer.\",\n  \"mlr_instruction\": \"Use the supplied Multi-Level Reasoning (MLR) graph to guide the complete\\nimplementation. Organize reusable or non-trivial parts into modular\\nfunctions where appropriate. Simple operations may be implemented inline.\"\n}"
+      }
+    ]
+  },
+  "sha256": "fc925647596d92feda72d48ad2aeb130cb3544923a6b7ca36fcc2af1bc3e81da",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 667,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-5a5bcb1154b34db58a8735c6",
+    "object": "chat.completion",
+    "created": 1798052308,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe task is straightforward: compute the range (max - min) of a nonempty list of integers without modifying the list. The MLR graph suggests using built-in `max()` and `min()` functions. This is simple enough to implement inline without helper functions.\n\n[Solution]\ndef span(values):\n    return max(values) - min(values)"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 667,
+      "completion_tokens": 78,
+      "total_tokens": 745,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 667,
+      "prompt_ms": 108.8,
+      "prompt_per_token_ms": 0.163,
+      "prompt_per_second": 6130.5,
+      "predicted_n": 78,
+      "predicted_ms": 98.3,
+      "predicted_per_token_ms": 1.26,
+      "predicted_per_second": 793.5,
+      "read_ms": 108.6,
+      "read_per_second": 6141.8,
+      "decode_windows": 19,
+      "decode_window_tokens": 78,
+      "draft_n": 77,
+      "draft_n_accepted": 61
+    }
+  },
+  "response_sha256": "45a2cd69d3e51e54be733e7e53776ab53cc10d00ccd9da62c8271e051c1228f4"
+}

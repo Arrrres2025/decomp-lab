@@ -1,0 +1,21 @@
+[Task-Specific Requirements]
+Write a system prompt for a language model that will
+perform the given task.
+
+The language model will receive your system prompt
+and a new input each time it is called.
+
+It will not have access to the task description
+provided to you.
+
+When there is one input, it will be provided as
+plain text.
+
+When there are multiple inputs, each will be labeled
+with its corresponding input name in square brackets.
+
+Write the instructions directly for the language model
+that will perform the task.
+
+The expected output requirements describe what that
+language model must produce when it receives an input.

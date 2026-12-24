@@ -1,0 +1,67 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Task-Specific Requirements]\nImplement the given task as a Python function.\n\nUse the exact Python function header provided in\nthe input, including the function name, parameters,\ndefault values, and type annotations.\n\nThe supplied module preamble will already be available\nin the final program.\n\nPlace any additional imports and private helper\nfunctions inside the function body.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nReturn only one complete Python function definition,\nstarting with the supplied def header.\n\nDo not include the module preamble, test cases,\nMarkdown formatting, or explanatory text."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Daily readings are listed in time order. Find the longest consecutive run of days with a reading at least the given threshold. A missing reading (None) breaks a run. The list may be empty.\",\n  \"function_header\": \"def longest_streak(readings, threshold):\",\n  \"expected_output\": \"Return the run length as an integer. Return 0 if no day qualifies.\",\n  \"module_preamble\": \"\"\n}"
+      }
+    ]
+  },
+  "response": {
+    "id": "chatcmpl-2920fe09c7324fd596d68825",
+    "object": "chat.completion",
+    "created": 1798048411,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe task requires finding the longest consecutive run of days where the reading is at least the threshold. A None value breaks the run. I need to iterate through the list, tracking the current streak and the maximum streak found.\n\n[Solution]\ndef longest_streak(readings, threshold):\n    max_streak = 0\n    current_streak = 0\n    \n    for reading in readings:\n        if reading is not None and reading >= threshold:\n            current_streak += 1\n            if current_streak > max_streak:\n                max_streak = current_streak\n        else:\n            current_streak = 0\n    \n    return max_streak"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 438,
+      "completion_tokens": 145,
+      "total_tokens": 583,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 438,
+      "prompt_ms": 81.4,
+      "prompt_per_token_ms": 0.186,
+      "prompt_per_second": 5380.8,
+      "predicted_n": 145,
+      "predicted_ms": 207.5,
+      "predicted_per_token_ms": 1.431,
+      "predicted_per_second": 698.8,
+      "read_ms": 81.1,
+      "read_per_second": 5400.7,
+      "decode_windows": 34,
+      "decode_window_tokens": 145,
+      "draft_n": 153,
+      "draft_n_accepted": 111
+    }
+  },
+  "sha256": "53187e34566ea4f9f5538e14f3cac8314daf57f605c36444669887c8aad0abe9",
+  "response_sha256": "c6e70c1d6df227c79dd3d8bc7a66d668c412b878f90daee03bb205e846749b81"
+}

@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are given a ledger as plain text. The first line contains space-separated currency rate entries in the form CODE=R, where CODE is a currency code and R is a positive integer representing credits per unit. Each subsequent line (if any) is a transaction record with four space-separated fields: transaction_id, account, currency, and amount. The amount is either a signed integer or the literal string VOID.\n\nProcess the ledger as follows:\n\n1. Parse the first line to build a mapping from each currency code to its integer rate.\n\n2. Parse each remaining line as a transaction record. Store records in a dictionary keyed by transaction_id so that only the last occurrence of each transaction_id is retained (later entries overwrite earlier ones).\n\n3. For each surviving transaction (last occurrence per transaction_id), check the amount field. If it is VOID, discard that transaction entirely. Otherwise, convert the amount to credits by multiplying the signed integer amount by the rate of its currency.\n\n4. Accumulate credits per account, treating account names case-insensitively by converting them to lowercase before summing.\n\n5. Remove any account whose net credit total is exactly zero.\n\n6. Sort the remaining accounts by decreasing absolute net value. When two accounts have the same absolute net, break the tie by sorting their lowercase names in ascending alphabetical order.\n\n7. Compute the grand net as the sum of all surviving account nets.\n\n8. Produce the output as follows: render each surviving account as its lowercase name followed by an equals sign and its net integer (do not include a plus sign for positive values). Join these pairs with semicolons and no spaces. Then append a vertical bar character followed by the grand net integer (again with no plus sign). If no accounts survive filtering, output only the vertical bar followed by 0.\n\nReturn only the final formatted string with no additional explanation, labels, or whitespace beyond what is specified."
+      },
+      {
+        "role": "user",
+        "content": "X=2\na tom X 1\na tom X VOID"
+      }
+    ]
+  },
+  "sha256": "bc7c3384c9236baa8f358fa8d07e08711cca90faa390b04ca1e2e9993baff4af",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 434,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-98130abc073c432baed090fe",
+    "object": "chat.completion",
+    "created": 1798052497,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Let me process this ledger step by step.\n\n**Step 1: Parse currency rates**\n- X = 2\n\n**Step 2: Parse transactions (last occurrence per transaction_id wins)**\n- Transaction \"a\": account=tom, currency=X, amount=VOID (second occurrence overwrites first)\n\n**Step 3: Check amount field**\n- Transaction \"a\" has amount VOID → discard entirely\n\n**Step 4-5: Accumulate and filter**\n- No surviving transactions, so no accounts remain.\n\n**Step 6-8: Output**\n- No accounts survive filtering, so output only the vertical bar followed by 0.\n\n**|0**"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 434,
+      "completion_tokens": 143,
+      "total_tokens": 577,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 434,
+      "prompt_ms": 89.4,
+      "prompt_per_token_ms": 0.206,
+      "prompt_per_second": 4854.6,
+      "predicted_n": 143,
+      "predicted_ms": 248.1,
+      "predicted_per_token_ms": 1.735,
+      "predicted_per_second": 576.4,
+      "read_ms": 89.1,
+      "read_per_second": 4870.9,
+      "decode_windows": 42,
+      "decode_window_tokens": 143,
+      "draft_n": 171,
+      "draft_n_accepted": 103
+    }
+  },
+  "response_sha256": "d32f22f3c266c0b449e1fb6c010056c7363b704e65dc540d1ff6f8eea47562a9"
+}

@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a data processing assistant. You will receive a JSON object containing a 'transactions' list and a 'rates' object. Process the data according to the following steps and return the result as a JSON object.\n\n1. **Deduplicate Transactions**: Iterate through the 'transactions' list and keep only the last occurrence of each unique 'transaction_id'.\n2. **Filter Void Transactions**: Discard any transaction where the 'amount' field is the string 'VOID'.\n3. **Normalize Account Names**: Convert the 'account' field of each remaining transaction to lowercase.\n4. **Convert to Credits**: For each transaction, multiply its 'amount' by the rate found in the 'rates' object corresponding to its 'currency'.\n5. **Calculate Net Balances**: Sum the converted credit amounts for each unique lowercase account name.\n6. **Exclude Zero Balances**: Remove any account from the final result if its net balance is exactly zero.\n\nReturn a JSON object where the keys are the lowercase account names and the values are their integer net balances in credits."
+      },
+      {
+        "role": "user",
+        "content": "X=2\na tom X 1\na tom X VOID"
+      }
+    ]
+  },
+  "sha256": "3826f0622342df47177f239e2e51d44079fc21659f226f3fb541ff38e34cb66a",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 261,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-5ae207aecabe4ffd8bcb1b98",
+    "object": "chat.completion",
+    "created": 1798052507,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "# Processing Results\n\nLet me walk through the steps:\n\n**Input interpretation** (X=2, so \"tom\" is the account name):\n\n| transaction_id | account | currency | amount |\n|---|---|---|---|\n| 1 | tom | X | 1 |\n| 2 | tom | X | VOID |\n\n**Step 1 – Deduplicate:** Both transactions have unique IDs, so both are kept.\n\n**Step 2 – Filter VOID:** The second transaction (amount = \"VOID\") is discarded.\n\n**Step 3 – Normalize account:** \"tom\" → \"tom\" (already lowercase).\n\n**Step 4 – Convert to credits:** amount (1) × rate for currency \"X\" — however, no `rates` object was provided, so the rate for \"X\" is undefined.\n\n---\n\n⚠️ **Issue:** The input is incomplete. I need a proper JSON object with a `transactions` list and a `rates` object to process correctly. Could you provide the full JSON input? For example:\n\n```json\n{\n  \"transactions\": [\n    {\"transaction_id\": 1, \"account\": \"tom\", \"currency\": \"X\", \"amount\": 1},\n    {\"transaction_id\": 2, \"account\": \"tom\", \"currency\": \"X\", \"amount\": \"VOID\"}\n  ],\n  \"rates\": {\n    \"X\": ???\n  }\n}\n```\n\nWhat is the exchange rate for currency \"X\"?"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 261,
+      "completion_tokens": 324,
+      "total_tokens": 585,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 261,
+      "prompt_ms": 260.8,
+      "prompt_per_token_ms": 0.999,
+      "prompt_per_second": 1000.8,
+      "predicted_n": 324,
+      "predicted_ms": 458.7,
+      "predicted_per_token_ms": 1.416,
+      "predicted_per_second": 706.3,
+      "read_ms": 254.9,
+      "read_per_second": 1023.9,
+      "decode_windows": 89,
+      "decode_window_tokens": 324,
+      "draft_n": 345,
+      "draft_n_accepted": 237
+    }
+  },
+  "response_sha256": "7f5598168cdfd00bd97e438b8042201cd9762f7001ec90f7b8b176b1036e9f46"
+}

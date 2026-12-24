@@ -1,0 +1,21 @@
+{
+  "method": "plan_and_solve",
+  "version": "1.0.0",
+  "task": "routes",
+  "repetition": 1,
+  "public_sha256": "6ee655866192e49b186b86efb2a113d3b64653a5273222ff2118004b0eda2df1",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "def invoices(roads, shipments):\n    import heapq\n    import math\n    import re\n\n    # Build adjacency list from roads (undirected, keep min weight for parallel edges)\n    adj = {}\n    for road in roads:\n        a, b, w = road[0], road[1], road[2]\n        if a not in adj:\n            adj[a] = {}\n        if b not in adj:\n            adj[b] = {}\n        if b not in adj[a] or w < adj[a][b]:\n            adj[a][b] = w\n        if a not in adj[b] or w < adj[b][a]:\n            adj[b][a] = w\n\n    def dijkstra(src, dst):\n        if src == dst:\n            return 0\n        if src not in adj or dst not in adj:\n            return None\n        dist = {src: 0}\n        heap = [(0, src)]\n        while heap:\n            d, u = heapq.heappop(heap)\n            if u == dst:\n                return d\n            if d > dist.get(u, float('inf')):\n                continue\n            for v, w in adj.get(u, {}).items():\n                nd = d + w\n                if nd < dist.get(v, float('inf')):\n                    dist[v] = nd\n                    heapq.heappush(heap, (nd, v))\n        return None\n\n    weight_pattern = re.compile(r'^[1-9]\\d*\\s*(?:g|kg)$')\n\n    customer_data = {}  # lowercase_customer -> {'reachable': int, 'total_cost': int, 'unreachable': int}\n\n    for shipment in shipments:\n        fields = shipment.split('|')\n        if len(fields) != 4:\n            continue\n        customer = fields[0].strip()\n        origin = fields[1].strip()\n        destination = fields[2].strip()\n        weight_str = fields[3].strip()\n\n        if not weight_pattern.match(weight_str):\n            continue\n\n        # Extract numeric weight in kg\n        if weight_str.endswith('kg'):\n            weight_kg = int(weight_str[:-2].strip())\n        else:\n            weight_kg = int(weight_str[:-1].strip()) / 1000.0\n\n        cust_lower = customer.lower()\n        if cust_lower not in customer_data:\n            customer_data[cust_lower] = {'reachable': 0, 'total_cost': 0, 'unreachable': 0}\n\n        shortest = dijkstra(origin, destination)\n        if shortest is None:\n            customer_data[cust_lower]['unreachable'] += 1\n        else:\n            cost = math.ceil(shortest * weight_kg) + 3\n            customer_data[cust_lower]['total_cost'] += cost\n            customer_data[cust_lower]['reachable'] += 1\n\n    result = []\n    for cust in sorted(customer_data.keys()):\n        data = customer_data[cust]\n        charge = data['total_cost']\n        if data['reachable'] >= 3:\n            charge = math.floor(charge * 0.9)\n        result.append((cust, charge, data['unreachable']))\n\n    return result",
+  "seal": "54ca26725c80ca5c2753e4bba7c64195e2ea56cc1e4bc0dab978a6f3ec212fae",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "python",
+  "lock_sha256": "48e9a0eaebaebf7caf6ca89a50da8cdda1333d3ee70b712a24171706bc7e246b",
+  "trace_sha256": "5fdd6502da225f033aa3758120baf6d61b84b018d9f41d3be48b2aaaa2158042"
+}

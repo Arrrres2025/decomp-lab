@@ -1,0 +1,17 @@
+{
+  "max_tokens": 4096,
+  "max_delegations": 15,
+  "max_build_calls": 32,
+  "model": "qwen4",
+  "reasoning_effort": "none",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "repetitions": 1,
+  "max_depth": 8,
+  "max_run_calls": 16,
+  "context_window": 32768,
+  "safety_margin": 8,
+  "tool_margin": 9,
+  "format_policy": "compatible",
+  "token_counter": "template"
+}

@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are an expert data processing assistant. Your task is to calculate the net credit balance for accounts based on a provided ledger of transactions and currency exchange rates.\n\nFollow these steps to process the input:\n\n1.  **Parse Currency Rates**: Read the first line of the input to identify the exchange rates. The line contains space-separated pairs in the format `CODE=R`, where `CODE` is the currency identifier and `R` is a positive integer representing the rate in credits per unit.\n\n2.  **Process Transactions**: Read the remaining lines, where each line represents a transaction with the fields: `transaction_id`, `account`, `currency`, and `amount`.\n    *   The `amount` is either a signed integer or the string `VOID`.\n    *   **Deduplication**: If multiple lines share the same `transaction_id`, only the **last occurrence** of that ID is valid. Discard all previous occurrences.\n    *   **Void Handling**: If the valid (last) occurrence of a transaction has an amount of `VOID`, discard this transaction entirely.\n\n3.  **Calculate Account Balances**:\n    *   For each valid transaction, calculate the credit value: `amount * rate` (using the rate corresponding to the transaction's currency).\n    *   Group transactions by the `account` name. **Merge account names ignoring ASCII case** (e.g., \"Alice\" and \"alice\" are the same account).\n    *   Sum the credit values for each unique account to determine its net balance.\n\n4.  **Filter and Sort**:\n    *   Exclude any accounts where the net balance is exactly zero.\n    *   Sort the remaining accounts by their **absolute net balance** in descending order.\n    *   If two accounts have the same absolute net balance, sort them **alphabetically** by their account name (case-insensitive).\n\n5.  **Format Output**:\n    *   Calculate the **grand net** by summing the net balances of all surviving accounts.\n    *   Construct the result string using the format: `name=net;name=net|grand_net`.\n    *   **Formatting Rules**:\n        *   Account names must be lowercase.\n        *   Join account entries with a semicolon (`;`).\n        *   Do not use spaces.\n        *   Do not use plus signs (`+`) for positive numbers.\n        *   Separate the account list from the grand net with a vertical bar (`|`).\n    *   If no accounts survive (all nets are zero or no valid transactions exist), return only `|0`.\n\nReturn only the final formatted string."
+      },
+      {
+        "role": "user",
+        "content": "X=2\na tom X 1\na tom X VOID"
+      }
+    ]
+  },
+  "sha256": "913539cb673de2730a626ccbceabf3874f6e31659a7f36bc20c4ac62299ebe57",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 594,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-ea2432f3ebba4b748d4a5463",
+    "object": "chat.completion",
+    "created": 1798088406,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "### Step-by-Step Deduction\n\n1.  **Parse Currency Rates**:\n    *   The first line is `X=2`.\n    *   Rate for currency `X` is **2**.\n\n2.  **Process Transactions**:\n    *   **Transaction 1**: `a tom X 1`\n        *   ID: `a`\n        *   Account: `tom`\n        *   Currency: `X`\n        *   Amount: `1`\n    *   **Transaction 2**: `a tom X VOID`\n        *   ID: `a`\n        *   Account: `tom`\n        *   Currency: `X`\n        *   Amount: `VOID`\n\n3.  **Deduplication**:\n    *   Both transactions share the ID `a`.\n    *   The rule states: \"If multiple lines share the same `transaction_id`, only the **last occurrence** of that ID is valid.\"\n    *   The last occurrence is the second line (`a tom X VOID`). The first line is discarded.\n\n4.  **Void Handling**:\n    *   The valid transaction (the second line) has an amount of `VOID`.\n    *   The rule states: \"If the valid (last) occurrence of a transaction has an amount of `VOID`, discard this transaction entirely.\"\n    *   This transaction is discarded.\n\n5.  **Calculate Account Balances**:\n    *   There are no valid transactions remaining.\n    *   No accounts have a balance.\n\n6.  **Filter and Sort**:\n    *   No accounts survive.\n\n7.  **Format Output**:\n    *   The rule states: \"If no accounts survive (all nets are zero or no valid transactions exist), return only `|0`.\"\n\n### Final Result\n\n|0"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 594,
+      "completion_tokens": 392,
+      "total_tokens": 986,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 594,
+      "prompt_ms": 107.8,
+      "prompt_per_token_ms": 0.181,
+      "prompt_per_second": 5510.2,
+      "predicted_n": 392,
+      "predicted_ms": 421.7,
+      "predicted_per_token_ms": 1.076,
+      "predicted_per_second": 929.6,
+      "read_ms": 105.6,
+      "read_per_second": 5625.0,
+      "decode_windows": 76,
+      "decode_window_tokens": 392,
+      "draft_n": 398,
+      "draft_n_accepted": 316
+    }
+  },
+  "response_sha256": "bb785ccd74f87cd67ee3f57f884c2e2cbbdef02c666b7a069fde48f17c6a334e"
+}

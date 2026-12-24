@@ -1,0 +1,38 @@
+{
+  "ok": false,
+  "passed": 0,
+  "total": 2,
+  "status": "fail",
+  "strict_passed": 0,
+  "program_sha256": "14a703a212af843bcc367aec2f085afe32007c1dc5f4cba972fcba5383889bcd",
+  "records": [
+    {
+      "correct": false,
+      "strict_correct": false,
+      "answer": "We are given:\n\n- Exchange rates: `USD=3`, `EUR=2` (meaning 1 USD = 3 credits, 1 EUR = 2 credits)\n- Transactions:\n  - `a Leo USD 7`\n  - `b maya EUR -4`\n  - `a Leo USD 2`   ← same transaction ID \"a\" as first one → **last occurrence wins**\n  - `c LEO EUR 1`\n\n---\n\n### Step 1: Deduplicate by transaction_id\n\nTransactions with same ID: only last occurrence counts.\n\n- Transaction `a` appears twice → keep only the second one: `a Leo USD 2`\n- Transaction `b`: `maya EUR -4` → valid\n- Transaction `c`: `LEO EUR 1` → valid\n\nSo valid transactions:\n\n1. `a Leo USD 2` → amount = 2, currency = USD → credit = 2 * 3 = **6**\n2. `b maya EUR -4` → amount = -4, currency = EUR → credit = -4 * 2 = **-8**\n3. `c LEO EUR 1` → amount = 1, currency = EUR → credit = 1 * 2 = **2**\n\n---\n\n### Step 2: Group by account (case-insensitive)\n\nAccounts:\n\n- `Leo` → appears in transaction 1 → balance = 6\n- `maya` → transaction 2 → balance = -8\n- `LEO` → transaction 3 → same as \"Leo\" → so merge with Leo → 6 + 2 = **8**\n\nWait — correction: transaction 1 is `Leo`, transaction 3 is `LEO` → same account (case-insensitive) → so total for \"leo\" = 6 (from a) + 2 (from c) = **8**\n\nTransaction 2: `maya` → -8\n\nSo accounts:\n\n- `leo`: 8\n- `maya`: -8\n\n---\n\n### Step 3: Filter zero balances\n\nNeither is zero → both survive.\n\n---\n\n### Step 4: Sort by absolute net balance descending, then alphabetically\n\nAbsolute values:\n\n- |8| = 8 → leo\n- |-8| = 8 → maya\n\nSame absolute value → sort alphabetically: \"leo\" vs \"maya\" → \"leo\" comes before \"maya\"\n\nSo order: `leo`, `maya`\n\n---\n\n### Step 5: Format output\n\n- `leo=8`\n- `maya=-8`\n- Grand net = 8 + (-8) = 0\n\nFormat: `name=net;name=net|grand_net`\n\n→ `leo=8;maya=-8|0`\n\n---\n\n✅ Final Answer:\n\n`leo=8;maya=-8|0`",
+      "normalization": "trim",
+      "raw": "We are given:\n\n- Exchange rates: `USD=3`, `EUR=2` (meaning 1 USD = 3 credits, 1 EUR = 2 credits)\n- Transactions:\n  - `a Leo USD 7`\n  - `b maya EUR -4`\n  - `a Leo USD 2`   ← same transaction ID \"a\" as first one → **last occurrence wins**\n  - `c LEO EUR 1`\n\n---\n\n### Step 1: Deduplicate by transaction_id\n\nTransactions with same ID: only last occurrence counts.\n\n- Transaction `a` appears twice → keep only the second one: `a Leo USD 2`\n- Transaction `b`: `maya EUR -4` → valid\n- Transaction `c`: `LEO EUR 1` → valid\n\nSo valid transactions:\n\n1. `a Leo USD 2` → amount = 2, currency = USD → credit = 2 * 3 = **6**\n2. `b maya EUR -4` → amount = -4, currency = EUR → credit = -4 * 2 = **-8**\n3. `c LEO EUR 1` → amount = 1, currency = EUR → credit = 1 * 2 = **2**\n\n---\n\n### Step 2: Group by account (case-insensitive)\n\nAccounts:\n\n- `Leo` → appears in transaction 1 → balance = 6\n- `maya` → transaction 2 → balance = -8\n- `LEO` → transaction 3 → same as \"Leo\" → so merge with Leo → 6 + 2 = **8**\n\nWait — correction: transaction 1 is `Leo`, transaction 3 is `LEO` → same account (case-insensitive) → so total for \"leo\" = 6 (from a) + 2 (from c) = **8**\n\nTransaction 2: `maya` → -8\n\nSo accounts:\n\n- `leo`: 8\n- `maya`: -8\n\n---\n\n### Step 3: Filter zero balances\n\nNeither is zero → both survive.\n\n---\n\n### Step 4: Sort by absolute net balance descending, then alphabetically\n\nAbsolute values:\n\n- |8| = 8 → leo\n- |-8| = 8 → maya\n\nSame absolute value → sort alphabetically: \"leo\" vs \"maya\" → \"leo\" comes before \"maya\"\n\nSo order: `leo`, `maya`\n\n---\n\n### Step 5: Format output\n\n- `leo=8`\n- `maya=-8`\n- Grand net = 8 + (-8) = 0\n\nFormat: `name=net;name=net|grand_net`\n\n→ `leo=8;maya=-8|0`\n\n---\n\n✅ Final Answer:\n\n`leo=8;maya=-8|0`",
+      "index": 0,
+      "input_sha256": "60ee967a356fd1b4245040fc7b2711649172faeffdb6ef08a85744f9901609eb",
+      "accepted": false,
+      "error": "",
+      "error_kind": "",
+      "call_count": 1,
+      "receipt_sha256": "5b9a8fcfd51a5dbbfed827cbcf774768f1e3ae1e6f91752d18f6049e8293688b"
+    },
+    {
+      "correct": false,
+      "strict_correct": false,
+      "answer": "### Step-by-Step Deduction\n\n1.  **Parse Currency Rates**:\n    *   The first line is `X=2`.\n    *   Rate for currency `X` is **2**.\n\n2.  **Process Transactions**:\n    *   **Transaction 1**: `a tom X 1`\n        *   ID: `a`\n        *   Account: `tom`\n        *   Currency: `X`\n        *   Amount: `1`\n    *   **Transaction 2**: `a tom X VOID`\n        *   ID: `a`\n        *   Account: `tom`\n        *   Currency: `X`\n        *   Amount: `VOID`\n\n3.  **Deduplication**:\n    *   Both transactions share the ID `a`.\n    *   The rule states: \"If multiple lines share the same `transaction_id`, only the **last occurrence** of that ID is valid.\"\n    *   The last occurrence is the second line (`a tom X VOID`). The first line is discarded.\n\n4.  **Void Handling**:\n    *   The valid transaction (the second line) has an amount of `VOID`.\n    *   The rule states: \"If the valid (last) occurrence of a transaction has an amount of `VOID`, discard this transaction entirely.\"\n    *   This transaction is discarded.\n\n5.  **Calculate Account Balances**:\n    *   There are no valid transactions remaining.\n    *   No accounts have a balance.\n\n6.  **Filter and Sort**:\n    *   No accounts survive.\n\n7.  **Format Output**:\n    *   The rule states: \"If no accounts survive (all nets are zero or no valid transactions exist), return only `|0`.\"\n\n### Final Result\n\n|0",
+      "normalization": "trim",
+      "raw": "### Step-by-Step Deduction\n\n1.  **Parse Currency Rates**:\n    *   The first line is `X=2`.\n    *   Rate for currency `X` is **2**.\n\n2.  **Process Transactions**:\n    *   **Transaction 1**: `a tom X 1`\n        *   ID: `a`\n        *   Account: `tom`\n        *   Currency: `X`\n        *   Amount: `1`\n    *   **Transaction 2**: `a tom X VOID`\n        *   ID: `a`\n        *   Account: `tom`\n        *   Currency: `X`\n        *   Amount: `VOID`\n\n3.  **Deduplication**:\n    *   Both transactions share the ID `a`.\n    *   The rule states: \"If multiple lines share the same `transaction_id`, only the **last occurrence** of that ID is valid.\"\n    *   The last occurrence is the second line (`a tom X VOID`). The first line is discarded.\n\n4.  **Void Handling**:\n    *   The valid transaction (the second line) has an amount of `VOID`.\n    *   The rule states: \"If the valid (last) occurrence of a transaction has an amount of `VOID`, discard this transaction entirely.\"\n    *   This transaction is discarded.\n\n5.  **Calculate Account Balances**:\n    *   There are no valid transactions remaining.\n    *   No accounts have a balance.\n\n6.  **Filter and Sort**:\n    *   No accounts survive.\n\n7.  **Format Output**:\n    *   The rule states: \"If no accounts survive (all nets are zero or no valid transactions exist), return only `|0`.\"\n\n### Final Result\n\n|0",
+      "index": 1,
+      "input_sha256": "f4e5d1c265c73ed40ad129b0eb29b854769fdad8a14ff354ea5c77ea949e500b",
+      "accepted": false,
+      "error": "",
+      "error_kind": "",
+      "call_count": 1,
+      "receipt_sha256": "49d2b372a9137c8005dd93f5df6c300249a0a01dd7d05f33f8d72b18aa504218"
+    }
+  ]
+}

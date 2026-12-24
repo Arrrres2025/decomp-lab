@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nDesign the fixed graph of named functions for the public task.\nDecompose the entry function into reusable helper functions. Specify\neach helper's input, result, and behavior so it can be implemented from\nits description and its direct dependencies' interfaces alone.\n\nComplete all declarations now. Reuse an existing function by name when\nneeded in several places. The graph must be acyclic and every helper\nmust be reachable from the entry. Do not write any implementations.\n\n[Task-Specific Requirements]\nThe final solution will be a Python function with the exact function\nheader provided in the input. The supplied module preamble will be\navailable to the function.\n\nThe entry is the supplied Python function. Each helper declaration\nalso has a header field containing a complete Python def header ending\nin a colon. Its function name must agree with the declaration key.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nIn the submission section write one JSON object with exactly two fields:\n- requires is the array of names the entry directly calls.\n- modules is an object keyed by unique helper names (plain Python\nidentifiers that do not shadow built-ins). Each value is a declaration with description (string)\nand requires (array of direct dependency names, empty for a leaf),\nplus header for Python tasks.\nDo not declare the entry itself. Use an empty modules object and an\nempty requires array only when the problem is indivisible."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Daily readings are listed in time order. Find the longest consecutive run of days with a reading at least the given threshold. A missing reading (None) breaks a run. The list may be empty.\",\n  \"function_header\": \"def longest_streak(readings, threshold):\",\n  \"expected_output\": \"Return the run length as an integer. Return 0 if no day qualifies.\",\n  \"module_preamble\": \"\"\n}"
+      }
+    ]
+  },
+  "sha256": "5899ab89c44837bc1cde9a920380f8bbb1f2d2e94cf0c8a76fead2465e3545f6",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 515,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-f6162997c6be4524aa39913d",
+    "object": "chat.completion",
+    "created": 1798052323,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe task is to find the longest consecutive run of readings >= threshold.\n- A reading qualifies if it is not None and >= threshold.\n- None breaks a run.\n- The list may be empty.\n- Return 0 if no day qualifies.\n\nThis is a simple linear scan. I can decompose it into:\n1. A helper `qualifies(reading, threshold)` that checks if a single reading meets the criteria.\n2. The main function iterates through the list, tracking current streak and max streak.\n\nActually, this is simple enough that it could be a single function, but let me decompose it slightly for clarity.\n\n[Solution]\n```json\n{\n  \"requires\": [\"qualifies\"],\n  \"modules\": {\n    \"qualifies\": {\n      \"header\": \"def qualifies(reading, threshold):\",\n      \"description\": \"Returns True if the reading is not None and is at least the threshold, otherwise False.\",\n      \"requires\": []\n    }\n  }\n}\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 515,
+      "completion_tokens": 226,
+      "total_tokens": 741,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 515,
+      "prompt_ms": 84.8,
+      "prompt_per_token_ms": 0.165,
+      "prompt_per_second": 6073.1,
+      "predicted_n": 226,
+      "predicted_ms": 342.9,
+      "predicted_per_token_ms": 1.517,
+      "predicted_per_second": 659.1,
+      "read_ms": 84.6,
+      "read_per_second": 6087.5,
+      "decode_windows": 68,
+      "decode_window_tokens": 226,
+      "draft_n": 254,
+      "draft_n_accepted": 160
+    }
+  },
+  "response_sha256": "619d87712da794c8556719318f8f7adf7bdf8335831a745450c1de77f4044b8a"
+}

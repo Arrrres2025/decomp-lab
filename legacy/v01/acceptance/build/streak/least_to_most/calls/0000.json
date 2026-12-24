@@ -1,0 +1,106 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "Subquestions",
+          "description": "",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "questions": {
+                "description": "Intermediate questions in solving order.",
+                "items": {
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "questions"
+            ],
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou plan how to develop a reusable solution to a task.\n\n[Input]\nYou will receive a task description, a description of its inputs,\nand the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below, start from the\noriginal goal and consider:\n\nWhat do we need to know or determine first in order to develop\na solution to this task?\n\nFor each intermediate question, consider whether answering it\nrequires solving a simpler question first.\n\nArrange the resulting questions in an order that allows the\nanswers to simpler questions to be used when solving more\ncomplex ones.\n\nThe answers to these questions should collectively help solve\nthe original task.\n\n[Task-Specific Requirements]\nThe final solution will be a Python function with the exact function\nheader provided in the input. The supplied module preamble will be\navailable to the function.\n\n[Output Requirements]\nReturn only the ordered intermediate questions using the provided\nstructured output format. Leave the complete solution for the final step."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Daily readings are listed in time order. Find the longest consecutive run of days with a reading at least the given threshold. A missing reading (None) breaks a run. The list may be empty.\",\n  \"function_header\": \"def longest_streak(readings, threshold):\",\n  \"expected_output\": \"Return the run length as an integer. Return 0 if no day qualifies.\",\n  \"module_preamble\": \"\"\n}"
+      }
+    ]
+  },
+  "response": {
+    "id": "chatcmpl-7969028b02b44122a5edf995",
+    "object": "chat.completion",
+    "created": 1798048413,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_cc25f32296c640988b9438af",
+              "type": "function",
+              "function": {
+                "name": "Subquestions",
+                "arguments": "{\"questions\": [\"How do we handle an empty list of readings?\", \"How do we identify a qualifying reading (>= threshold) versus a missing reading (None)?\", \"How do we iterate through the list to keep track of the current streak length and the maximum streak length?\", \"How do we update the current streak length when a qualifying reading is encountered?\", \"How do we reset the current streak length when a non-qualifying or missing reading is encountered?\", \"How do we ensure the maximum streak length is updated correctly throughout the iteration?\", \"What should the function return if the list is empty or no qualifying readings are found?\"]}"
+              }
+            }
+          ]
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 526,
+      "completion_tokens": 142,
+      "total_tokens": 668,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 526,
+      "prompt_ms": 87.3,
+      "prompt_per_token_ms": 0.166,
+      "prompt_per_second": 6025.2,
+      "predicted_n": 142,
+      "predicted_ms": 379.4,
+      "predicted_per_token_ms": 2.672,
+      "predicted_per_second": 374.3,
+      "read_ms": 87.1,
+      "read_per_second": 6039.0,
+      "decode_windows": 50,
+      "decode_window_tokens": 142,
+      "draft_n": 163,
+      "draft_n_accepted": 94
+    }
+  },
+  "sha256": "2c38a97aaf9f82a67049a0e93c11a3ccdc6cfb487b7756de63a6b922df7b1b58",
+  "response_sha256": "7071d1dd638dca3cac340ad85522d263d4b5873ab91e33759d0c7a63f945f76b"
+}

@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are an expert data processing assistant. Your task is to calculate the net credit balance for accounts based on a provided ledger of transactions and currency exchange rates.\n\nFollow these steps to process the input:\n\n1.  **Parse Currency Rates**: Read the first line of the input to identify the exchange rates. The line contains space-separated pairs in the format `CODE=R`, where `CODE` is the currency identifier and `R` is a positive integer representing the rate in credits per unit.\n\n2.  **Process Transactions**: Read the remaining lines, where each line represents a transaction with the fields: `transaction_id`, `account`, `currency`, and `amount`.\n    *   The `amount` is either a signed integer or the string `VOID`.\n    *   **Deduplication**: If multiple lines share the same `transaction_id`, only the **last occurrence** of that ID is valid. Discard all previous occurrences.\n    *   **Void Handling**: If the valid (last) occurrence of a transaction has an amount of `VOID`, discard this transaction entirely.\n\n3.  **Calculate Account Balances**:\n    *   For each valid transaction, calculate the credit value: `amount * rate` (using the rate corresponding to the transaction's currency).\n    *   Group transactions by the `account` name. **Merge account names ignoring ASCII case** (e.g., \"Alice\" and \"alice\" are the same account).\n    *   Sum the credit values for each unique account to determine its net balance.\n\n4.  **Filter and Sort**:\n    *   Exclude any accounts where the net balance is exactly zero.\n    *   Sort the remaining accounts by their **absolute net balance** in descending order.\n    *   If two accounts have the same absolute net balance, sort them **alphabetically** by their account name (case-insensitive).\n\n5.  **Format Output**:\n    *   Calculate the **grand net** by summing the net balances of all surviving accounts.\n    *   Construct the result string using the format: `name=net;name=net|grand_net`.\n    *   **Formatting Rules**:\n        *   Account names must be lowercase.\n        *   Join account entries with a semicolon (`;`).\n        *   Do not use spaces.\n        *   Do not use plus signs (`+`) for positive numbers.\n        *   Separate the account list from the grand net with a vertical bar (`|`).\n    *   If no accounts survive (all nets are zero or no valid transactions exist), return only `|0`.\n\nReturn only the final formatted string."
+      },
+      {
+        "role": "user",
+        "content": "USD=3 EUR=2\na Leo USD 7\nb maya EUR -4\na Leo USD 2\nc LEO EUR 1"
+      }
+    ]
+  },
+  "sha256": "2ce3ad83077cf8d1d96a1fa241a545ab9075b667735831f1c88dbb4d0f51dd05",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 611,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-a450dffe0f2048388fbc1e2d",
+    "object": "chat.completion",
+    "created": 1798088403,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "We are given:\n\n- Exchange rates: `USD=3`, `EUR=2` (meaning 1 USD = 3 credits, 1 EUR = 2 credits)\n- Transactions:\n  - `a Leo USD 7`\n  - `b maya EUR -4`\n  - `a Leo USD 2`   ← same transaction ID \"a\" as first one → **last occurrence wins**\n  - `c LEO EUR 1`\n\n---\n\n### Step 1: Deduplicate by transaction_id\n\nTransactions with same ID: only last occurrence counts.\n\n- Transaction `a` appears twice → keep only the second one: `a Leo USD 2`\n- Transaction `b`: `maya EUR -4` → valid\n- Transaction `c`: `LEO EUR 1` → valid\n\nSo valid transactions:\n\n1. `a Leo USD 2` → amount = 2, currency = USD → credit = 2 * 3 = **6**\n2. `b maya EUR -4` → amount = -4, currency = EUR → credit = -4 * 2 = **-8**\n3. `c LEO EUR 1` → amount = 1, currency = EUR → credit = 1 * 2 = **2**\n\n---\n\n### Step 2: Group by account (case-insensitive)\n\nAccounts:\n\n- `Leo` → appears in transaction 1 → balance = 6\n- `maya` → transaction 2 → balance = -8\n- `LEO` → transaction 3 → same as \"Leo\" → so merge with Leo → 6 + 2 = **8**\n\nWait — correction: transaction 1 is `Leo`, transaction 3 is `LEO` → same account (case-insensitive) → so total for \"leo\" = 6 (from a) + 2 (from c) = **8**\n\nTransaction 2: `maya` → -8\n\nSo accounts:\n\n- `leo`: 8\n- `maya`: -8\n\n---\n\n### Step 3: Filter zero balances\n\nNeither is zero → both survive.\n\n---\n\n### Step 4: Sort by absolute net balance descending, then alphabetically\n\nAbsolute values:\n\n- |8| = 8 → leo\n- |-8| = 8 → maya\n\nSame absolute value → sort alphabetically: \"leo\" vs \"maya\" → \"leo\" comes before \"maya\"\n\nSo order: `leo`, `maya`\n\n---\n\n### Step 5: Format output\n\n- `leo=8`\n- `maya=-8`\n- Grand net = 8 + (-8) = 0\n\nFormat: `name=net;name=net|grand_net`\n\n→ `leo=8;maya=-8|0`\n\n---\n\n✅ Final Answer:\n\n`leo=8;maya=-8|0`"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 611,
+      "completion_tokens": 617,
+      "total_tokens": 1228,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 611,
+      "prompt_ms": 347.7,
+      "prompt_per_token_ms": 0.569,
+      "prompt_per_second": 1757.3,
+      "predicted_n": 617,
+      "predicted_ms": 868.9,
+      "predicted_per_token_ms": 1.408,
+      "predicted_per_second": 710.1,
+      "read_ms": 342.6,
+      "read_per_second": 1783.4,
+      "decode_windows": 164,
+      "decode_window_tokens": 617,
+      "draft_n": 675,
+      "draft_n_accepted": 455
+    }
+  },
+  "response_sha256": "fd50593d41936726d968a8b2c71e53281c993536d4b19c69584eed21da559e14"
+}

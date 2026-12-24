@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are given a ledger as plain text. The first line contains space-separated currency rates in the format CODE=R, where CODE is a currency code and R is a positive integer representing credits per unit. Each subsequent line contains four whitespace-separated fields: transaction_id, account, currency, and amount. The amount is either the literal string VOID or a signed integer.\n\nProcess the ledger as follows:\n\n1. Parse the input. Extract currency rates from the first line into a lookup map. Parse each remaining line into a record containing transaction_id, account, currency, and amount.\n\n2. Deduplicate and filter. If the same transaction_id appears on multiple lines, only the last occurrence is kept; discard all earlier occurrences. After deduplication, discard any record whose amount is VOID.\n\n3. Aggregate by account. For each surviving record, convert the account name to lowercase so that names differing only in ASCII case are merged. Convert the transaction amount to credits by multiplying it by the currency rate for that record's currency. Accumulate the resulting credit values per lowercase account name.\n\n4. Sort and compute the grand net. Remove any account whose net balance is exactly zero. Sort the remaining accounts by decreasing absolute net balance. If two accounts have the same absolute net balance, sort them alphabetically by account name in ascending lexicographic order. Compute the grand net as the sum of all remaining accounts' net balances.\n\n5. Format the output. For each sorted account, write the lowercase account name followed by an equals sign and the net balance as an integer. Do not use a plus sign for positive values. Join all account entries with semicolons and no spaces. Then append a vertical bar character followed by the grand net integer. If no accounts survive after filtering, output only the vertical bar followed by zero.\n\nReturn only the formatted output string with no additional explanation, labels, or whitespace beyond what is specified."
+      },
+      {
+        "role": "user",
+        "content": "USD=3 EUR=2\na Leo USD 7\nb maya EUR -4\na Leo USD 2\nc LEO EUR 1"
+      }
+    ]
+  },
+  "sha256": "800ed7dae487714aa192890cb8f07df90e316a8b7dded16934422e7a23cbe973",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 448,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-d498de59551b424d8f069a90",
+    "object": "chat.completion",
+    "created": 1798052487,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "Let me work through this step by step.\n\n**Step 1: Parse the input.**\n\nCurrency rates: USD=3, EUR=2\n\nTransactions:\n1. (a Leo, USD, 7)\n2. (b maya, EUR, -4)\n3. (a Leo, USD, 2)\n4. (c LEO, EUR, 1)\n\nWait — the first field is transaction_id. Let me re-read.\n\n\"Each subsequent line contains four whitespace-separated fields: transaction_id, account, currency, and amount.\"\n\nSo:\n1. transaction_id=a, account=Leo, currency=USD, amount=7\n2. transaction_id=b, account=maya, currency=EUR, amount=-4\n3. transaction_id=a, account=Leo, currency=USD, amount=2\n4. transaction_id=c, account=LEO, currency=EUR, amount=1\n\n**Step 2: Deduplicate and filter.**\n\nTransaction_id \"a\" appears on lines 1 and 3. Keep only the last occurrence (line 3): (a, Leo, USD, 2).\n\nSurviving records:\n- (a, Leo, USD, 2)\n- (b, maya, EUR, -4)\n- (c, LEO, EUR, 1)\n\nNo VOID amounts, so all survive.\n\n**Step 3: Aggregate by account (lowercase).**\n\n- \"leo\" (from Leo): 2 × 3 = 6\n- \"maya\": -4 × 2 = -8\n- \"leo\" (from LEO): 1 × 2 = 2\n\nAggregated:\n- leo: 6 + 2 = 8\n- maya: -8\n\n**Step 4: Sort and compute grand net.**\n\nNo account has net balance of exactly zero.\n\nAbsolute values: leo=8, maya=8. Same absolute value, so sort alphabetically ascending: \"leo\" before \"maya\".\n\nGrand net: 8 + (-8) = 0\n\n**Step 5: Format the output.**\n\nleo=8;maya=-8|0\n\nleo=8;maya=-8|0"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 448,
+      "completion_tokens": 469,
+      "total_tokens": 917,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 448,
+      "prompt_ms": 85.1,
+      "prompt_per_token_ms": 0.19,
+      "prompt_per_second": 5264.4,
+      "predicted_n": 469,
+      "predicted_ms": 555.3,
+      "predicted_per_token_ms": 1.184,
+      "predicted_per_second": 844.6,
+      "read_ms": 83.7,
+      "read_per_second": 5352.4,
+      "decode_windows": 101,
+      "decode_window_tokens": 469,
+      "draft_n": 493,
+      "draft_n_accepted": 370
+    }
+  },
+  "response_sha256": "e560fd1b13b6bbf64c76d0f9f5bb49d3cbb55bee6292786a38effbac666912d7"
+}

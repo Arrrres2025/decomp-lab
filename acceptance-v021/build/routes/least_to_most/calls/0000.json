@@ -1,0 +1,115 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "Subquestions",
+          "description": "",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "questions": {
+                "description": "Intermediate questions in solving order.",
+                "items": {
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "questions"
+            ],
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou plan how to develop a reusable solution to a task.\n\n[Input]\nYou will receive a task description, a description of its inputs,\nand the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below, start from the\noriginal goal and consider:\n\nWhat do we need to know or determine first in order to develop\na solution to this task?\n\nFor each intermediate question, consider whether answering it\nrequires solving a simpler question first.\n\nArrange the resulting questions in an order that allows the\nanswers to simpler questions to be used when solving more\ncomplex ones.\n\nThe answers to these questions should collectively help solve\nthe original task.\n\n[Task-Specific Requirements]\nThe final solution will be a Python function with the exact function\nheader provided in the input. The supplied module preamble will be\navailable to the function.\n\n[Output Requirements]\nReturn only the ordered intermediate questions using the provided\nstructured output format. Leave the complete solution for the final step."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Calculate the per-customer invoice for a delivery network. Roads are triples (start, end, minutes) with string names and positive integer weights. They are undirected and may be parallel. A shipment is a pipe-separated string of four fields: customer, origin, destination, and weight. Ignore a shipment if its field count is wrong or its weight is not a positive ASCII integer followed by g or kg. Strip outer whitespace on fields, merge customer names case-insensitively in lowercase, but preserve case in road names. A valid shipment costs the shortest travel time multiplied by the weight in kilograms rounded up, plus 3. The same origin and destination always have distance zero. Count unreachable shipments separately for each customer with no charge. Discount the total charge by 10 percent, rounded down to integer credits after discount, for customers with three or more reachable deliveries. Do not mutate the inputs.\",\n  \"function_header\": \"def invoices(roads, shipments):\",\n  \"expected_output\": \"Return a list of tuples (lowercase_customer, final_charge, unreachable_count) in alphabetical customer order. Include all customers with valid shipments.\",\n  \"module_preamble\": \"\"\n}"
+      }
+    ]
+  },
+  "sha256": "2f4d3a51414036851e1b6c8ead609bbc690c71be1c2d832c749467a9aab07b2b",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 668,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 17
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-25902163a67141638a796f35",
+    "object": "chat.completion",
+    "created": 1798088377,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_fe31fde6eeb64e528129619d",
+              "type": "function",
+              "function": {
+                "name": "Subquestions",
+                "arguments": "{\"questions\": [\"How do we parse and validate a shipment string into its components (customer, origin, destination, weight)?\", \"How do we normalize the customer name and weight field according to the rules?\", \"How do we build a graph representation from the roads list that supports undirected edges and parallel roads?\", \"How do we compute the shortest travel time between any two nodes in the graph?\", \"How do we calculate the cost for a single valid shipment (shortest time * weight in kg, rounded up, plus 3)?\", \"How do we aggregate costs and unreachable counts per customer?\", \"How do we apply the discount rule for customers with three or more reachable deliveries?\", \"How do we format the final output as a list of tuples sorted alphabetically by customer name?\"]}"
+              }
+            }
+          ]
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 677,
+      "completion_tokens": 173,
+      "total_tokens": 850,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 677,
+      "prompt_ms": 114.1,
+      "prompt_per_token_ms": 0.169,
+      "prompt_per_second": 5933.4,
+      "predicted_n": 173,
+      "predicted_ms": 326.4,
+      "predicted_per_token_ms": 1.887,
+      "predicted_per_second": 530.0,
+      "read_ms": 111.3,
+      "read_per_second": 6082.7,
+      "decode_windows": 64,
+      "decode_window_tokens": 173,
+      "draft_n": 203,
+      "draft_n_accepted": 111
+    }
+  },
+  "response_sha256": "ec4912f5ce6b445aa8f04c8db07b96f20e55ed0555daf0a201e9b15b3bc831b8"
+}

@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Task-Specific Requirements]\nImplement the given task as a Python function.\n\nUse the exact Python function header provided in\nthe input, including the function name, parameters,\ndefault values, and type annotations.\n\nThe supplied module preamble will already be available\nin the final program.\n\nPlace any additional imports and private helper\nfunctions inside the function body.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nReturn only one complete Python function definition,\nstarting with the supplied def header.\n\nDo not include the module preamble, test cases,\nMarkdown formatting, or explanatory text."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Return the range of a nonempty list of integers. The range is the maximum minus the minimum. Do not change the list.\",\n  \"function_header\": \"def span(values):\",\n  \"expected_output\": \"Return the range as an integer.\",\n  \"module_preamble\": \"\"\n}"
+      }
+    ]
+  },
+  "sha256": "a5ef8100f61e6685017ba3f7bab40e2f95bb2184458f29116bc87a9008a966c8",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 410,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-74edc6d7dc424c9da64e46ae",
+    "object": "chat.completion",
+    "created": 1798052306,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe task requires computing the range (max - min) of a nonempty list of integers without modifying the original list. The function should:\n1. Find the maximum value in the list\n2. Find the minimum value in the list\n3. Return the difference (max - min)\n4. Not modify the input list\n\nSince the list is guaranteed to be nonempty, we don't need to handle empty list cases. We can use Python's built-in `max()` and `min()` functions which don't modify the list.\n\n[Solution]\ndef span(values):\n    return max(values) - min(values)"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 410,
+      "completion_tokens": 135,
+      "total_tokens": 545,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 410,
+      "prompt_ms": 94.8,
+      "prompt_per_token_ms": 0.231,
+      "prompt_per_second": 4324.9,
+      "predicted_n": 135,
+      "predicted_ms": 166.1,
+      "predicted_per_token_ms": 1.23,
+      "predicted_per_second": 812.8,
+      "read_ms": 94.5,
+      "read_per_second": 4338.6,
+      "decode_windows": 33,
+      "decode_window_tokens": 135,
+      "draft_n": 133,
+      "draft_n_accepted": 102
+    }
+  },
+  "response_sha256": "98dd0fe71daf647b2bb3fffd484906dcb0b6b093eb9bc557c3d44dd1173a30c4"
+}

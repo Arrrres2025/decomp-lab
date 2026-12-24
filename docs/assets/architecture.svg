@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 790" width="1120" height="790"
+     role="img" aria-labelledby="title description">
+  <title id="title">Decomp Lab experiment architecture</title>
+  <desc id="description">One public task, registered methods and a shared policy define the batch. The engine controls each model call. A method either delivers one complete solution or binds independently built modules. Only after every trial closes are private cases submitted to the text runtime or Python evaluator. Receipts support offline verification without feedback into the build.</desc>
+  <defs>
+    <style>
+      text {font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill:#18223f}
+      .title {font-size:24px; font-weight:680}
+      .body {font-size:18px; fill:#465571}
+      .strong {font-size:19px; font-weight:650}
+      .cap {font-size:15px; letter-spacing:1.6px; font-weight:700; fill:#596885}
+      .mono {font-family: "SFMono-Regular", Consolas, monospace; font-size:16px; fill:#52607f}
+      .indigo {fill:#4642bb}
+      .green {fill:#007865}
+      .light {fill:white}
+      .box {fill:#fff;stroke:#d3ddeb;stroke-width:1.5}
+      .wire {fill:none;stroke:#7585a3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+      .edge {marker-end:url(#arrow)}
+      .log {stroke-dasharray:4 6}
+    </style>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="#7585a3"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="790" rx="22" fill="#f6f8fc"/>
+  <text x="29" y="37" class="cap indigo">01   LOCK THE COMPARISON</text>
+  <text x="839" y="37" class="cap">AUDIT TRAIL</text>
+  <g class="box">
+    <rect x="28" y="54" width="236" height="93" rx="12"/>
+    <rect x="280" y="54" width="248" height="93" rx="12"/>
+    <rect x="544" y="54" width="248" height="93" rx="12"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="146" y="91" class="title">Public task</text>
+    <text x="146" y="122" class="body">Specification P</text>
+    <text x="404" y="91" class="title">Method registry</text>
+    <text x="404" y="122" class="body">One flow per method</text>
+    <text x="668" y="91" class="title">Shared policy</text>
+    <text x="668" y="122" class="body">Model, limits, decoding</text>
+  </g>
+  <path class="wire" d="M146 148V164H668V148M404 148V164"/>
+  <path class="wire edge" d="M404 164V183"/>
+  <rect x="28" y="187" width="764" height="100" rx="12" fill="#ebeefe" stroke="#c6ccf4" stroke-width="1.5"/>
+  <text x="50" y="219" class="cap indigo">02   BUILD A SOLVER</text>
+  <text x="50" y="258" class="title indigo">Shared interpreter</text>
+  <path d="M306 207V267" stroke="#c2c8f0" stroke-width="1.5"/>
+  <text x="330" y="226" class="strong">Render the allowed context for each step</text>
+  <text x="330" y="255" class="body">Check the token budget and record the model call</text>
+  <path class="wire" d="M404 288V306H214M404 306H606"/>
+  <path class="wire edge" d="M214 306V322"/>
+  <path class="wire edge" d="M606 306V322"/>
+  <rect class="box" x="28" y="326" width="372" height="149" rx="12"/>
+  <rect class="box" x="420" y="326" width="372" height="149" rx="12"/>
+  <g fill="#5047cc" stroke="#5047cc" stroke-width="2">
+    <path d="M51 346L73 360M51 360H73M51 374L73 360" fill="none"/>
+    <circle cx="51" cy="346" r="3"/><circle cx="51" cy="360" r="3"/><circle cx="51" cy="374" r="3"/>
+    <rect x="72" y="354" width="12" height="12" rx="2"/>
+  </g>
+  <text x="102" y="369" class="title indigo">Holistic delivery</text>
+  <text x="49" y="406" class="body">Use the plan or prior answers</text>
+  <text x="49" y="431" class="body">to write one complete solver.</text>
+  <text x="49" y="458" class="mono">deliver</text>
+  <g fill="#00866f" stroke="#00866f" stroke-width="2">
+    <path d="M444 347L469 359L444 373" fill="none"/>
+    <rect x="441" y="343" width="9" height="9" rx="1.5"/><rect x="441" y="368" width="9" height="9" rx="1.5"/>
+    <rect x="464" y="354" width="12" height="12" rx="2"/>
+  </g>
+  <text x="492" y="369" class="title green">Modular composition</text>
+  <text x="441" y="406" class="body">Build isolated nodes from interfaces.</text>
+  <text x="441" y="431" class="body">Bind the nodes without rewriting.</text>
+  <text x="441" y="458" class="mono">solve_module → compose</text>
+  <path class="wire" d="M214 476V492H606V476"/>
+  <path class="wire edge" d="M404 492V507"/>
+  <rect x="28" y="510" width="764" height="62" rx="12" fill="#232e52"/>
+  <path d="M57 538V532a8 8 0 0 1 16 0v6m-20 0h24v18H53z" stroke="white" fill="none" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="96" y="549" class="title light">Seal every trial</text>
+  <text x="317" y="548" class="body light">Keep failures. Close the batch before scoring.</text>
+  <path class="wire edge" d="M404 573V611"/>
+  <text x="28" y="603" class="cap green">03   EVALUATE</text>
+  <rect x="28" y="616" width="764" height="143" rx="12" fill="#e3f5f0" stroke="#b8dfd5" stroke-width="1.5"/>
+  <text x="48" y="649" class="strong green">Introduce the held-out inputs only here</text>
+  <path d="M48 664H772M405 678V743" stroke="#b5dcd1" stroke-width="1.5"/>
+  <text x="48" y="699" class="strong">Text runtime</text>
+  <text x="48" y="728" class="body">One prompt or a dependency graph</text>
+  <text x="429" y="699" class="strong">Python evaluator</text>
+  <text x="429" y="728" class="body">Isolated tests on the frozen code</text>
+  <rect class="box" x="838" y="54" width="254" height="705" rx="12"/>
+  <g class="wire log edge">
+    <path d="M793 101H834"/><path d="M793 238H834"/><path d="M793 541H834"/><path d="M793 684H834"/>
+  </g>
+  <g stroke="#d8e0ed" stroke-width="1.5"><path d="M858 168H1072M858 308H1072M858 489H1072M858 601H1072"/></g>
+  <text x="859" y="91" class="strong">Batch lock</text>
+  <text x="859" y="119" class="body">Code, prompts and</text>
+  <text x="859" y="143" class="body">scoring plan digest</text>
+  <text x="859" y="212" class="strong">Call receipts</text>
+  <text x="859" y="242" class="body">Requests, responses,</text>
+  <text x="859" y="267" class="body">visibility and cost</text>
+  <text x="859" y="350" class="strong">Two timing policies</text>
+  <text x="859" y="382" class="body">Static planning fixes</text>
+  <text x="859" y="406" class="body">the steps up front.</text>
+  <text x="859" y="439" class="body">Dynamic planning can</text>
+  <text x="859" y="463" class="body">extend the worklist.</text>
+  <text x="859" y="529" class="strong">Sealed artifacts</text>
+  <text x="859" y="558" class="body">Bindings, hashes</text>
+  <text x="859" y="581" class="body">and failure records</text>
+  <text x="859" y="647" class="strong">Offline review</text>
+  <text x="859" y="676" class="body">Replay the trace.</text>
+  <text x="859" y="701" class="body">Compare scores and</text>
+  <text x="859" y="726" class="body">inspect dependencies.</text>
+</svg>

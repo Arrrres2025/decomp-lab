@@ -1,0 +1,114 @@
+{
+  "ledger": [
+    {
+      "args": [
+        "USD=3 EUR=2\na Leo USD 7\nb maya EUR -4\na Leo USD 2\nc LEO EUR 1"
+      ],
+      "expected": "leo=8;maya=-8|0"
+    },
+    {
+      "args": [
+        "X=2\na tom X 1\na tom X VOID"
+      ],
+      "expected": "|0"
+    }
+  ],
+  "routes": [
+    {
+      "args": [
+        [
+          {
+            "$decomp_value": "tuple",
+            "items": [
+              "A",
+              "B",
+              3
+            ]
+          },
+          {
+            "$decomp_value": "tuple",
+            "items": [
+              "A",
+              "B",
+              5
+            ]
+          },
+          {
+            "$decomp_value": "tuple",
+            "items": [
+              "B",
+              "C",
+              2
+            ]
+          },
+          {
+            "$decomp_value": "tuple",
+            "items": [
+              "A",
+              "C",
+              10
+            ]
+          }
+        ],
+        [
+          " Jay |A|C|1001g",
+          "JAY|C|B|2kg",
+          "jay|A|A|1g",
+          "Jay|A|D|2g",
+          "Ann|D|C|8kg",
+          "Ty|A|C|0g",
+          "not|four"
+        ]
+      ],
+      "expected": [
+        {
+          "$decomp_value": "tuple",
+          "items": [
+            "ann",
+            0,
+            1
+          ]
+        },
+        {
+          "$decomp_value": "tuple",
+          "items": [
+            "jay",
+            20,
+            1
+          ]
+        }
+      ],
+      "preserve_args": true
+    },
+    {
+      "args": [
+        [],
+        [
+          "Z|X|X|1kg",
+          "K|X|X|0kg",
+          "A|X|X|1.5kg",
+          "Z|X|Y|1g"
+        ]
+      ],
+      "expected": [
+        {
+          "$decomp_value": "tuple",
+          "items": [
+            "z",
+            3,
+            1
+          ]
+        }
+      ],
+      "preserve_args": true
+    },
+    {
+      "args": [
+        [],
+        []
+      ],
+      "expected": [],
+      "preserve_args": true
+    }
+  ]
+}

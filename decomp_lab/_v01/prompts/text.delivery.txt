@@ -1,0 +1,9 @@
+[Output Requirements]
+Return only the complete system prompt.
+
+Do not answer a particular instance, request an input,
+or provide executable code.
+
+Do not include demonstrations, sample inputs or sample outputs
+in the system prompt. Describe the procedure and the output format
+in words without worked examples.

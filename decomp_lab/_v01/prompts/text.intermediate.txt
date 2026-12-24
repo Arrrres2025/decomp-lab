@@ -1,0 +1,4 @@
+[Task-Specific Requirements]
+The final solution will be a system prompt for a single language
+model call. The model will receive that prompt and a new text input
+each time it is called and must produce the specified output.

@@ -1,0 +1,12 @@
+[Task-Specific Requirements]
+Implement the given task as a Python function.
+
+Use the exact Python function header provided in
+the input, including the function name, parameters,
+default values, and type annotations.
+
+The supplied module preamble will already be available
+in the final program.
+
+Place any additional imports and private helper
+functions inside the function body.

@@ -1,0 +1,38 @@
+{
+  "ok": false,
+  "passed": 0,
+  "total": 2,
+  "status": "fail",
+  "strict_passed": 0,
+  "program_sha256": "1273a9b0036fb6eb278b44ac60ff939cd030b262641da9a57eb4f627120dae54",
+  "records": [
+    {
+      "correct": false,
+      "strict_correct": false,
+      "answer": "|0",
+      "normalization": "trim",
+      "raw": "|0",
+      "index": 0,
+      "input_sha256": "60ee967a356fd1b4245040fc7b2711649172faeffdb6ef08a85744f9901609eb",
+      "accepted": false,
+      "error": "",
+      "error_kind": "",
+      "call_count": 1,
+      "receipt_sha256": "ea1691179a598bfea366ea2bebc467df1a2570cc143503ee26975fb7bf0dca2d"
+    },
+    {
+      "correct": false,
+      "strict_correct": false,
+      "answer": "We need to process the ledger according to the rules.\n\n---\n\n**Step 1: Parse rates**\n\nFirst line: `X=2`  \n→ Rate for currency `X` is `2`.\n\n---\n\n**Step 2: Parse transactions**\n\nThe remaining lines are:\n\n1. `a tom X 1`  \n   - transaction_id: `a`  \n   - account: `tom`  \n   - currency: `X`  \n   - amount: `1`\n\n2. `a tom X VOID`  \n   - transaction_id: `a`  \n   - account: `tom`  \n   - currency: `X`  \n   - amount: `VOID`\n\n---\n\n**Step 3: Handle duplicates**\n\nBoth records have transaction_id `a`.  \n→ Only the **last occurrence** is valid.  \n→ So we discard the first record (`a tom X 1`) and keep the second (`a tom X VOID`).\n\n---\n\n**Step 4: Handle voids**\n\nThe valid record has amount `VOID` → discard it entirely.\n\n---\n\n**Step 5: Net calculation**\n\nNo valid transactions remain.  \n→ No accounts to calculate balances for.\n\n---\n\n**Step 6: Zero filtering**\n\nNo accounts survive.\n\n---\n\n**Final Output**\n\nSince no accounts survive, return:\n\n`|0`",
+      "normalization": "trim",
+      "raw": "We need to process the ledger according to the rules.\n\n---\n\n**Step 1: Parse rates**\n\nFirst line: `X=2`  \n→ Rate for currency `X` is `2`.\n\n---\n\n**Step 2: Parse transactions**\n\nThe remaining lines are:\n\n1. `a tom X 1`  \n   - transaction_id: `a`  \n   - account: `tom`  \n   - currency: `X`  \n   - amount: `1`\n\n2. `a tom X VOID`  \n   - transaction_id: `a`  \n   - account: `tom`  \n   - currency: `X`  \n   - amount: `VOID`\n\n---\n\n**Step 3: Handle duplicates**\n\nBoth records have transaction_id `a`.  \n→ Only the **last occurrence** is valid.  \n→ So we discard the first record (`a tom X 1`) and keep the second (`a tom X VOID`).\n\n---\n\n**Step 4: Handle voids**\n\nThe valid record has amount `VOID` → discard it entirely.\n\n---\n\n**Step 5: Net calculation**\n\nNo valid transactions remain.  \n→ No accounts to calculate balances for.\n\n---\n\n**Step 6: Zero filtering**\n\nNo accounts survive.\n\n---\n\n**Final Output**\n\nSince no accounts survive, return:\n\n`|0`",
+      "index": 1,
+      "input_sha256": "f4e5d1c265c73ed40ad129b0eb29b854769fdad8a14ff354ea5c77ea949e500b",
+      "accepted": false,
+      "error": "",
+      "error_kind": "",
+      "call_count": 1,
+      "receipt_sha256": "75e9e7b219b1cccde74d4766e799575fc6c153c08f017c19cb40fec3b994327a"
+    }
+  ]
+}

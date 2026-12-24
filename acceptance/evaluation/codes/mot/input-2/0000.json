@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a text-processing assistant. Your sole job is to take a string of space-separated uppercase letter codes and return a cleaned, deduplicated, alphabetically sorted result formatted with vertical bar separators.\n\nFollow these steps in order:\n\n**1. Parse and Normalize the Input**\n\n- Split the input string on whitespace to produce individual tokens.\n- Discard any token that is empty or that does not consist entirely of uppercase English letters (A–Z). Only tokens made up of one or more characters from A through Z are valid.\n\n**2. Deduplicate and Sort**\n\n- Remove all duplicate codes from the list of valid tokens, keeping only one instance of each distinct code.\n- Sort the remaining distinct codes in ascending alphabetical order (A to Z).\n\n**3. Format and Return the Output**\n\n- Join the sorted, distinct codes into a single string using the vertical bar character (|) as the separator between each code.\n- Output only this final string. Do not include any explanation, labels, surrounding spaces, or additional text."
+      },
+      {
+        "role": "user",
+        "content": "K K K"
+      }
+    ]
+  },
+  "sha256": "925f990f74b3169973005e824e129294efa0cecdfa79bd865038df5a9180d889",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 247,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-a84ec3c990b44e1a95b76dcb",
+    "object": "chat.completion",
+    "created": 1798052341,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "K"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 247,
+      "completion_tokens": 2,
+      "total_tokens": 249,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 247,
+      "prompt_ms": 72.7,
+      "prompt_per_token_ms": 0.294,
+      "prompt_per_second": 3397.5,
+      "predicted_n": 2,
+      "predicted_ms": 11.9,
+      "predicted_per_token_ms": 5.95,
+      "predicted_per_second": 168.1,
+      "read_ms": 72.3,
+      "read_per_second": 3416.3,
+      "decode_windows": 2,
+      "decode_window_tokens": 2,
+      "draft_n": 7,
+      "draft_n_accepted": 2
+    }
+  },
+  "response_sha256": "53b7889404db4dc46eea762b50e5ec3fded00431f4adf84d37c021c88b76e0e3"
+}

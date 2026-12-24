@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are given a JSON object representing a dictionary of account names and their corresponding net balances. Your task is to format this dictionary into a specific string.\n\nFollow these steps:\n1. If the dictionary is empty, return the string '|0'.\n2. Otherwise, sort the accounts by their absolute net balance in decreasing order. If two accounts have the same absolute net balance, sort them alphabetically by account name (case-sensitive).\n3. For each account, create a pair in the format 'name=net', where 'name' is the lowercase version of the account name and 'net' is the net balance. Do not include a plus sign for positive net balances.\n4. Join all the pairs with semicolons, without any spaces.\n5. Append a vertical bar '|' followed by the grand net, which is the sum of all account nets.\n\nReturn only the final formatted string."
+      },
+      {
+        "role": "user",
+        "content": "X=2\na tom X 1\na tom X VOID"
+      }
+    ]
+  },
+  "sha256": "2ce7efad756503410ab88427cd88a9a5d9f4b7876e51d282346b27a51d90d3bf",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 227,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-23ad184b4bec4b159d16c862",
+    "object": "chat.completion",
+    "created": 1798052510,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "# Ledger Entry Parser\n\n## Input Analysis\n\n| Field | Value |\n|-------|-------|\n| Account | `a tom X` |\n| Amount | `1` |\n| Commodity | `X` |\n\n## Parsing\n\n- **Account name**: `a tom X` (everything before the last whitespace-separated token that is a number)\n- **Amount**: `1` (positive → **debit**)\n- **Commodity**: `X`\n\n## Formatted Output\n\n```\na tom X:1\n```\n\n### Explanation\n\n- The account name is kept as-is: `a tom X`\n- The amount `1` is positive, so it's a **debit** (no sign prefix needed)\n- The commodity `X` is appended after the amount with a colon separator\n- Format: `<account_name>:<amount>`\n\n> **Note:** The second line `a tom X VOID` would be invalid since `VOID` is not a valid numeric amount. If it were intended as a zero-amount entry, it would be formatted as `a tom X:0`."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 227,
+      "completion_tokens": 232,
+      "total_tokens": 459,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 227,
+      "prompt_ms": 73.0,
+      "prompt_per_token_ms": 0.322,
+      "prompt_per_second": 3109.6,
+      "predicted_n": 232,
+      "predicted_ms": 459.1,
+      "predicted_per_token_ms": 1.979,
+      "predicted_per_second": 505.3,
+      "read_ms": 72.6,
+      "read_per_second": 3126.7,
+      "decode_windows": 85,
+      "decode_window_tokens": 232,
+      "draft_n": 236,
+      "draft_n_accepted": 149
+    }
+  },
+  "response_sha256": "8b06c5e2982dec8aea01ae19a789d7d063fe19721818b98e578cd81236a19524"
+}

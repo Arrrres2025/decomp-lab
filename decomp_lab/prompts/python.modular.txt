@@ -1,0 +1,6 @@
+[Module Interface]
+Place any additional imports inside the function body.
+Call external dependencies by name. Leave their implementations
+to the separate generator. Do not reimplement a declared or
+delegated operation inline or as a nested function.
+A leaf can be implemented directly.

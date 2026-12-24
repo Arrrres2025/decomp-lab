@@ -1,0 +1,318 @@
+{
+  "format": 1,
+  "identity": {
+    "provider": "basalt",
+    "model": "qwen4",
+    "api": "chat.completions",
+    "weights_verified": false,
+    "reported": {
+      "context_length": 32768,
+      "meta_n_ctx": 32768,
+      "kv": "int8",
+      "default_reasoning_effort": "high",
+      "reasoning_efforts": [
+        "none",
+        "low",
+        "high",
+        "max"
+      ]
+    }
+  },
+  "protocol": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "max_delegations": 15,
+    "max_build_calls": 32,
+    "few_shot": 0,
+    "extra_strategy": "",
+    "working_notes": "optional",
+    "test_feedback": false,
+    "search": false,
+    "retries": 0,
+    "post_score_regeneration": false,
+    "submission": "notes-and-solution-v2"
+  },
+  "tasks": [
+    {
+      "id": "codes",
+      "title": "标签去重与排序",
+      "kind": "text",
+      "public": {
+        "task_description": "Read space-separated uppercase letter codes. Remove repeated codes, then order the distinct codes alphabetically.",
+        "inputs": {
+          "question": "One or more uppercase English letter codes separated by spaces."
+        },
+        "expected_output": "Return only the sorted codes joined by a single vertical bar, with no spaces."
+      }
+    },
+    {
+      "id": "span",
+      "title": "整数序列的跨度",
+      "kind": "python",
+      "public": {
+        "task_description": "Return the range of a nonempty list of integers. The range is the maximum minus the minimum. Do not change the list.",
+        "function_header": "def span(values):",
+        "expected_output": "Return the range as an integer.",
+        "module_preamble": ""
+      }
+    },
+    {
+      "id": "streak",
+      "title": "最长连续达标天数",
+      "kind": "python",
+      "public": {
+        "task_description": "Daily readings are listed in time order. Find the longest consecutive run of days with a reading at least the given threshold. A missing reading (None) breaks a run. The list may be empty.",
+        "function_header": "def longest_streak(readings, threshold):",
+        "expected_output": "Return the run length as an integer. Return 0 if no day qualifies.",
+        "module_preamble": ""
+      }
+    }
+  ],
+  "methods": [
+    {
+      "id": "direct",
+      "name": "Direct",
+      "version": "1.0.0",
+      "family": "直接求解基线",
+      "summary": "用一次调用从公开任务规格生成完整交付物。",
+      "mechanism": {
+        "规划": "允许使用公共草稿区，不指定规划步骤。",
+        "委派": "没有单独的子问题调用。",
+        "信息传递": "求解者只接收公开任务规格。",
+        "停止": "一次求解后结束。",
+        "组合": "直接提交本次生成的完整解。"
+      },
+      "graph": [
+        "任务",
+        "整体求解并交付"
+      ],
+      "sources": [],
+      "changes": "本实验的公共对照组。与其余方法共享草稿区和交付格式，模型可自行选择是否拆解。",
+      "stages": {},
+      "extras": {}
+    },
+    {
+      "id": "plan_and_solve",
+      "name": "Plan-and-Solve",
+      "version": "1.0.0",
+      "family": "静态拆解 × 整体生成",
+      "summary": "在同一回复中先写计划，再按计划逐步求解。",
+      "mechanism": {
+        "规划": "理解任务后先在草稿区写出求解计划。",
+        "委派": "同一次调用执行计划，不单独委派。",
+        "信息传递": "模型生成交付内容时能看到同一回复前文中的计划。",
+        "停止": "计划与执行在一次调用内完成。",
+        "组合": "按计划整体生成，只提交公共分隔标记后的内容。"
+      },
+      "graph": [
+        "任务",
+        "制定计划",
+        "同次调用执行并交付"
+      ],
+      "sources": [
+        "https://arxiv.org/abs/2305.04091",
+        "https://github.com/AGI-Edgerunners/Plan-and-Solve-Prompting/blob/9d5a176f5b4de1011d426009ab6398dc76046e88/prompt.py#L101-L102"
+      ],
+      "changes": "将基础版 prompt_201 的规划和执行指令适配到构建任务。省去 PS+ 的专用计算提醒。明确要求写计划，使用公共交付格式，不单独校验计划标题。",
+      "stages": {},
+      "extras": {
+        "plan": "[Method]\nFirst understand the task and devise a plan for developing the requested solution.\nThen carry out that plan step by step to produce the complete solution.\n\nWrite the plan in your working notes before the submission."
+      }
+    },
+    {
+      "id": "mot",
+      "name": "MoT",
+      "version": "1.0.0",
+      "family": "静态拆解 × 整体生成",
+      "summary": "先生成多层推理图，再按整张图一次生成完整解。",
+      "mechanism": {
+        "规划": "用树形文本描述高层任务、中层步骤和细节操作，并解释各节点的用途、选择和实现方式。",
+        "委派": "一次完成整张图的设计，图中节点不产生独立求解调用。",
+        "信息传递": "交付者获得同一公开任务规格、完整设计图和对应任务的用图说明。",
+        "停止": "简单节点可停止展开。整个构建流程在第二次调用后结束。",
+        "组合": "文本按相关指令分组，代码按需组织模块化函数。简单操作可内联。"
+      },
+      "graph": [
+        "任务",
+        "构建分层设计树",
+        "依据设计整体交付"
+      ],
+      "sources": [
+        "https://arxiv.org/abs/2503.12483",
+        "https://github.com/Wwstarry/Modularization_of_Thought/tree/49cff1ae2faf740215026deb9a0da9e0bacaf96e"
+      ],
+      "changes": "保留基础版两阶段流程。代码沿用公共库权限和提取规则，省去额外示例追踪、专用清洗和候选筛选。文本任务是本研究的扩展，交付可复用的系统提示词，后续答题时不再提供设计图。",
+      "stages": {
+        "design": {
+          "label": "分层设计",
+          "instruction": "[Role]\nYou design modular solutions to a given task.\n\n[Objective]\nFollowing the task-specific requirements below, produce a Multi-Level\nReasoning (MLR) graph to guide the design of the complete solution.",
+          "output": "[Method]\nOrganize the design as a hierarchy. High-level nodes describe the main\ntasks. Intermediate-level nodes refine them into substeps. Detailed-level\nnodes describe individual operations.\n\nFor each node, describe its purpose, the design choice and how to carry\nit out. A simple node can have a brief description and no children if it\ncan be handled directly without complex control flow or boundary handling.\n\n[Output Requirements]\nReturn the design as an indented text tree. Use the following node labels\nand expand the branches as needed.\n\nH1 [High-Level]: {overall task}\n  H1.1 [High-Level]: {main task}\n    I1.1 [Intermediate-Level]: {substep}\n      D1.1 [Detailed-Level]: {individual operation}",
+          "tool": null,
+          "detail": {
+            "text": "Describe detailed operations as instructions a language model can\nfollow when it receives a new input.",
+            "python": "Detailed operations may be expressed in pseudocode."
+          }
+        }
+      },
+      "extras": {
+        "text": "Use the supplied Multi-Level Reasoning (MLR) graph to write a single\nreusable system prompt. Group related instructions into sections where\nappropriate. Simple operations may be described inline. The model using\nthe prompt will receive a new input without the graph.",
+        "python": "Use the supplied Multi-Level Reasoning (MLR) graph to guide the complete\nimplementation. Organize reusable or non-trivial parts into modular\nfunctions where appropriate. Simple operations may be implemented inline."
+      }
+    },
+    {
+      "id": "least_to_most",
+      "name": "Least-to-Most",
+      "version": "1.0.0",
+      "family": "静态拆解 × 整体生成",
+      "summary": "先按依赖关系列出所有问题，再从简单到复杂逐个求解。",
+      "mechanism": {
+        "规划": "从原始目标回推所需的前置问题，一次确定完整清单和顺序。",
+        "委派": "按清单每次求解一个问题，保留原顺序和重复项。",
+        "信息传递": "每步接收公开任务规格、当前问题和此前全部问答。后续问题暂不提供。",
+        "停止": "清单耗尽后进入交付，不依据中间答案改写清单。",
+        "组合": "交付者依据原任务和完整有序问答整体生成最终解。"
+      },
+      "graph": [
+        "任务",
+        "列出有序子问题",
+        "依次求解并追加问答",
+        "整合全部问答交付"
+      ],
+      "sources": [
+        "https://arxiv.org/abs/2205.10625",
+        "https://github.com/maitrix-org/llm-reasoners/tree/f94e5ac2cb9788c3d7d7dbf2173884ed4088e4b2/examples/Least-to-most/strategyQA"
+      ],
+      "changes": "将逐题拆解移到求解器构建阶段，采用零示范和结构化问题清单，最后单独调用公共求解者整合。代码链接为第三方参考，未引入额外采样、搜索或投票。",
+      "stages": {
+        "list_questions": {
+          "label": "列出有序子问题",
+          "instruction": "[Role]\nYou plan how to develop a reusable solution to a task.\n\n[Input]\nYou will receive a task description, a description of its inputs,\nand the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below, start from the\noriginal goal and consider:\n\nWhat do we need to know or determine first in order to develop\na solution to this task?\n\nFor each intermediate question, consider whether answering it\nrequires solving a simpler question first.\n\nArrange the resulting questions in an order that allows the\nanswers to simpler questions to be used when solving more\ncomplex ones.\n\nThe answers to these questions should collectively help solve\nthe original task.",
+          "output": "[Output Requirements]\nReturn only the ordered intermediate questions using the provided\nstructured output format. Leave the complete solution for the final step.",
+          "tool": {
+            "type": "function",
+            "function": {
+              "name": "Subquestions",
+              "description": "",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "questions": {
+                    "description": "Intermediate questions in solving order.",
+                    "items": {
+                      "minLength": 1,
+                      "pattern": "\\S",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "questions"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "detail": null
+        }
+      },
+      "extras": {}
+    },
+    {
+      "id": "decomp",
+      "name": "DecomP",
+      "version": "1.0.0",
+      "family": "动态拆解 × 整体生成",
+      "summary": "根据已有回答逐次委派，由规划者判断何时结束并整合。",
+      "mechanism": {
+        "规划": "每轮读取原任务和已完成问答，决定下一步动作。",
+        "委派": "一次 solve 只委派一个问题。回答后回到规划者，允许再次提出同一问题。",
+        "信息传递": "规划者和求解者均可见完整有序问答。求解者另获得当前问题。",
+        "停止": "至少完成一次委派。规划者认为信息充分时选择 integrate，停止提出新问题。",
+        "组合": "交付者依据原任务和完整有序问答整体生成最终解。"
+      },
+      "graph": [
+        "任务",
+        "选择委派或整合",
+        "求解并追加问答",
+        "整合全部问答交付"
+      ],
+      "sources": [
+        "https://arxiv.org/abs/2210.02406",
+        "https://github.com/allenai/DecomP/tree/8b157f6fe9ff5676ae51bd054f1df7b015adf278"
+      ],
+      "changes": "单层整合版保留依回答决策和自主停止。将原法的多种命名处理器收敛为公共子问题求解和最终整合，用完整问答传递信息。结束后单独生成交付物，未启用递归委派或专用工具。",
+      "stages": {
+        "route": {
+          "label": "选择委派或整合",
+          "instruction": "[Role]\nYou coordinate the development of a solution to the given task.\n\n[Input]\nYou receive the original task and an ordered history of completed\nquestions and answers.\n\n[Objective]\nFollowing the task-specific requirements below, select the next action\nbased on the task and the answers received so far.\n\n- solve delegates one intermediate question about developing the solution.\n- integrate produces the complete deliverable using the original task and history.\n\nStart by delegating a question. Once the history is sufficient, choose\nintegrate.",
+          "output": "[Output Requirements]\nUse the provided routing tool once. For each delegation, give one\nquestion in the question field. For integrate, leave that field empty.\nDo not answer the question yourself.",
+          "tool": {
+            "type": "function",
+            "function": {
+              "name": "Route",
+              "description": "",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "handler": {
+                    "description": "Choose one action.",
+                    "enum": [
+                      "solve",
+                      "integrate"
+                    ],
+                    "type": "string"
+                  },
+                  "question": {
+                    "description": "One assignment, or an empty string for integrate.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "handler",
+                  "question"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "detail": null
+        }
+      },
+      "extras": {}
+    }
+  ],
+  "prompts": {
+    "answer": "6483ea68bb50f7aa4cf2ddd745a76688bb87ffce2dcd44acb90d1e3f93b351aa",
+    "answer_output": "925db2e33d617a41ee4fbea9f8ebe879ac21ad19fdc66f91e9ca83fab4126bc2",
+    "deliver": "9e545a65754f53647290f91e8deb26b995df7aa014bc418f73d8c13fdd6d7123",
+    "history": "8d493fbdc83fa9768736f976c1ae5052e5d9028339719a316ddecfd02d775fe2",
+    "python.delivery": "35a8e16a6224fa4e9e8b55215d8a49290de85f07fe78c47999eb0d7c842f18e6",
+    "python.intermediate": "60aea39d21554224261bf80b46af764a3589204d77c41ed9c40c10b5b7f37e95",
+    "python.task": "6cb2e3add158f7dad077182043996ef9ea3f00123235addfd8c004ea67e95921",
+    "submission": "2ef47b0eae5b499ae93e07eb74553c1959f15b422d4620398f636b2af9e5b0e8",
+    "text.delivery": "1c669f81c6fc94975a83a0f8d896d0437491ecc66c9712d4e3fe234d3b0427d8",
+    "text.intermediate": "abcaba2f176377bb9b833b52665e36a9ca6cfacbc71605706988f3239ab4fee3",
+    "text.task": "4e971aabb38b2c76b523bd6c2ca10a3baf5a564931203b6f14f7de2153a8f7a7"
+  },
+  "implementation": {
+    "core.py": "68675306c4b604fc37d44c3a7ed59bc3cc2ceeb62e6d34028e88d30dcf70d80f",
+    "protocol.py": "47797d1e4aee9a53de832eccb17fa2f999cd5d704b3255f96a80895d4944e978",
+    "engine.py": "916c58d127f042ca1bbdc1cec6a81932c36bf2664a92884a5030348c065dffd6",
+    "provider.py": "35213fd242f85a79609a69dd819c65064345f7b26d0b825af09bb2e096ac6758",
+    "batch.py": "3f3642f0665068177862c64964f089e730b409c40d2394e9844920d557ddd130",
+    "store.py": "1604d1710ade2163bc85ef4f625ebca530017fd5c9c17d9d9438e91415ef7398",
+    "methods/__init__.py": "174c8f8cc7385d4d13d6f4e337e5d42b01612947dd3481c33faac262cf76ee46",
+    "methods/decomp.py": "bf4e7e26e9f5603356971a684ecb0718c134c28815ddd7f689448a88479a9be4",
+    "methods/direct.py": "724ebd7b1aa27ae190d32b7ed2117b0d3e6923155c3b7b4e8c0f8bb09fb9a280",
+    "methods/least_to_most.py": "7f01f8c9c91e51f351ab974df53fd4bfdde1002606b67734c7578dd998074d0e",
+    "methods/mot.py": "f83accd45a481b67432347b37de78bb62a90bd348a37ded7173955eefd8cf42d",
+    "methods/plan_and_solve.py": "a8b9f5fca8afd6bb73918d8a2921010b3727e0d9e9f9e4b8e9727f9cb23eb097"
+  }
+}

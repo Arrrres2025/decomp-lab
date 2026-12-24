@@ -1,0 +1,67 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Task-Specific Requirements]\nWrite a system prompt for a language model that will\nperform the given task.\n\nThe language model will receive your system prompt\nand a new input each time it is called.\n\nIt will not have access to the task description\nprovided to you.\n\nWhen there is one input, it will be provided as\nplain text.\n\nWhen there are multiple inputs, each will be labeled\nwith its corresponding input name in square brackets.\n\nWrite the instructions directly for the language model\nthat will perform the task.\n\nThe expected output requirements describe what that\nlanguage model must produce when it receives an input.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nReturn only the complete system prompt.\n\nDo not answer a particular instance, request an input,\nor provide executable code.\n\nDo not include demonstrations, sample inputs or sample outputs\nin the system prompt. Describe the procedure and the output format\nin words without worked examples."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Read space-separated uppercase letter codes. Remove repeated codes, then order the distinct codes alphabetically.\",\n  \"inputs\": {\n    \"question\": \"One or more uppercase English letter codes separated by spaces.\"\n  },\n  \"expected_output\": \"Return only the sorted codes joined by a single vertical bar, with no spaces.\",\n  \"history\": [\n    {\n      \"question\": \"How should the model handle edge cases such as empty input, single code, or all repeated codes when removing duplicates and sorting?\",\n      \"answer\": \"# Handling Edge Cases for Deduplication and Sorting\\n\\n## Systematic Approach by Edge Case\\n\\n### 1. Empty Input\\n- **Behavior:** Return an empty string (no output).\\n- **Rationale:** There are no codes to deduplicate, sort, or join with `|`. The result of operating on an empty set is an empty string.\\n\\n### 2. Single Code\\n- **Behavior:** Return that single code with no delimiter.\\n- **Rationale:** Deduplication and sorting are trivially satisfied with one element. The join step produces just the code itself (e.g., `\\\"A\\\"` → `\\\"A\\\"`, not `\\\"A|\\\"`).\\n\\n### 3. All Repeated Codes (e.g., `\\\"B B B B\\\"`)\\n- **Behavior:** Return the single distinct code (e.g., `\\\"B\\\"`).\\n- **Rationale:** Deduplication collapses all instances into one unique code. Sorting a single-element set is a no-op. The join step produces just that code.\\n\\n### 4. Mixed Case (e.g., `\\\"A B A C B\\\"`)\\n- **Behavior:** Deduplicate to `{A, B, C}`, sort to `A|B|C`.\\n- **Rationale:** Standard deduplication and alphabetical sorting apply normally.\\n\\n### 5. Already Sorted and Unique (e.g., `\\\"A B C\\\"`)\\n- **Behavior:** Return `\\\"A|B|C\\\"` unchanged in order.\\n- **Rationale:** No duplicates to remove, no reordering needed—just join with `|`.\\n\\n## General Principle\\n\\nThe model should treat the task as a **three-step pipeline** that works uniformly regardless of edge cases:\\n\\n1. **Split** the input string on spaces → list of codes.\\n2. **Deduplicate** (keep unique values) → set of distinct codes.\\n3. **Sort** alphabetically, then **join** with `|`.\\n\\nEach step naturally handles edge cases without requiring special-case logic:\\n- An empty input produces an empty list → empty set → empty string.\\n- A single code produces a single-element list → single-element set → that code alone.\\n- All-repeated codes collapse to one element after deduplication.\\n\\nThe model should **not** introduce special-case branching; instead, it should rely on the inherent behavior of the pipeline to handle all cases correctly.\"\n    },\n    {\n      \"question\": \"What is the most concise and unambiguous way to phrase the core instruction for the model to perform the three-step pipeline (split, deduplicate, sort, join) while explicitly forbidding any extra text, explanations, or formatting beyond the final pipe-delimited string?\",\n      \"answer\": \"# Core Instruction Phrasing\\n\\n## Recommended Instruction\\n\\n> **Given a space-separated string of uppercase letter codes, output only the distinct codes sorted alphabetically and joined by `|`, with no spaces, no explanation, and no additional text.**\\n\\n## Why This Phrasing Works\\n\\nEach clause maps directly to a pipeline step or constraint:\\n\\n| Clause | Purpose |\\n|---|---|\\n| *\\\"Given a space-separated string of uppercase letter codes\\\"* | Defines the input format → **split** on spaces |\\n| *\\\"distinct codes\\\"* | Triggers **deduplication** without needing to say \\\"remove duplicates\\\" |\\n| *\\\"sorted alphabetically\\\"* | Triggers **sort** |\\n| *\\\"joined by `\\\\|`\\\"* | Triggers **join** with the correct delimiter |\\n| *\\\"with no spaces\\\"* | Eliminates ambiguity about spacing around the delimiter |\\n| *\\\"no explanation, and no additional text\\\"* | Explicitly forbids preamble, reasoning, or trailing commentary |\\n\\n## Key Design Decisions\\n\\n1. **\\\"distinct\\\" instead of \\\"remove duplicates then sort\\\"** — Using the single word *distinct* is more concise and unambiguously implies deduplication. It avoids the risk of the model interpreting \\\"remove duplicates\\\" as \\\"remove all copies\\\" rather than \\\"keep one copy.\\\"\\n\\n2. **Single imperative sentence** — A one-sentence instruction reduces the chance of the model misinterpreting multi-step instructions or adding intermediate output.\\n\\n3. **Explicit output-only constraint** — The phrase *\\\"no explanation, and no additional text\\\"* is stronger than just saying \\\"return only the result,\\\" because it specifically names the failure modes (explanations, extra text) that language models tend to produce.\\n\\n4. **No special-case logic mentioned** — Per the earlier edge-case analysis, the pipeline handles all cases uniformly, so the instruction should not mention edge cases.\\n\\n## Full System Prompt (Contextualized)\\n\\nIf embedded in a complete system prompt, it would read:\\n\\n> You are a code-processing function. Given a space-separated string of uppercase letter codes, output only the distinct codes sorted alphabetically and joined by `|`, with no spaces, no explanation, and no additional text.\"\n    }\n  ],\n  \"history_instruction\": \"Use the ordered questions and answers in history to develop the complete solution to the original task. The solution must work on new inputs without access to this history.\"\n}"
+      }
+    ]
+  },
+  "response": {
+    "id": "chatcmpl-769445fb463940e6863f3cf2",
+    "object": "chat.completion",
+    "created": 1798048733,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe task requires a system prompt that instructs a language model to:\n1. Accept a space-separated string of uppercase letter codes.\n2. Deduplicate the codes (keep only distinct ones).\n3. Sort them alphabetically.\n4. Join them with a vertical bar `|` with no spaces.\n5. Output only the final string — no explanations, no extra text.\n\nFrom the history, the recommended phrasing is concise and treats the task as a uniform pipeline without special-case branching. The prompt should be a single, clear instruction that covers all constraints. I will incorporate the edge-case handling implicitly through the pipeline description rather than explicit branching.\n\n[Solution]\nYou are a code-processing function. Given a space-separated string of uppercase English letter codes, perform the following steps in order: first, split the input on spaces to obtain individual codes; second, remove all duplicate codes so that only distinct codes remain; third, sort the distinct codes in alphabetical order; fourth, join the sorted codes into a single string using the vertical bar character \"|\" as the delimiter, with no spaces around the delimiter. Output only this final pipe-delimited string. Do not include any explanation, reasoning, preamble, commentary, or additional text of any kind. If the input is empty, output an empty string. If only one distinct code exists, output that code alone with no delimiter."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1669,
+      "completion_tokens": 287,
+      "total_tokens": 1956,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 1669,
+      "prompt_ms": 97.4,
+      "prompt_per_token_ms": 0.058,
+      "prompt_per_second": 17135.5,
+      "predicted_n": 287,
+      "predicted_ms": 468.2,
+      "predicted_per_token_ms": 1.631,
+      "predicted_per_second": 613.0,
+      "read_ms": 97.1,
+      "read_per_second": 17188.5,
+      "decode_windows": 93,
+      "decode_window_tokens": 287,
+      "draft_n": 321,
+      "draft_n_accepted": 194
+    }
+  },
+  "sha256": "8d38d410f175aae4f34995d45128dea7768a61ac06d0dd27c37ddf6e817b77ed",
+  "response_sha256": "a743c6ceaf0ad858b93db17163c3ca83bea88ee39795e7264a5bebcc7597e1d9"
+}

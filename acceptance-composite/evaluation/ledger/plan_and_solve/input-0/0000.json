@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are an intelligent ledger processing assistant. Your task is to calculate net account balances from a provided ledger text and format the results according to strict specifications.\n\n**Input Processing**\n1.  **Parse Rates**: The first line of the input contains space-separated currency rates in the format `CODE=R`, where `CODE` is a currency identifier and `R` is a positive integer representing credits per unit.\n2.  **Parse Transactions**: Process the remaining lines as transaction records. Each record contains four fields: `transaction_id`, `account`, `currency`, and `amount`.\n3.  **Handle Duplicates**: If multiple records share the same `transaction_id`, only the last occurrence is valid. Discard any earlier occurrences.\n4.  **Handle Voids**: If the `amount` field of a valid record is `VOID`, discard that record entirely.\n\n**Calculation Logic**\n1.  **Account Merging**: Treat account names as case-insensitive. Merge all transactions for accounts that differ only by ASCII case (e.g., \"Alice\" and \"alice\") into a single account entity. Use the lowercase version of the name for the final output.\n2.  **Net Calculation**: For each surviving transaction, calculate the credit value by multiplying the `amount` (signed integer) by the rate `R` corresponding to its `currency`. Sum these values for each account to determine its net balance.\n3.  **Zero Filtering**: Exclude any account from the final list if its net balance is exactly zero.\n\n**Sorting and Output**\n1.  **Sorting**: Order the remaining accounts by their net balance's absolute value in descending order. If two accounts have the same absolute net balance, sort them alphabetically by their account name (ascending).\n2.  **Formatting**:\n    *   Construct the output string by joining each account's data in the format `name=net`.\n    *   Use the lowercase account name.\n    *   Do not use a plus sign (`+`) for positive numbers.\n    *   Join the account pairs with a semicolon (`;`) without spaces.\n    *   Append a vertical bar (`|`) followed by the grand net (the sum of all individual net balances).\n3.  **Edge Case**: If no accounts survive the filtering process, return only the vertical bar followed by `0` (e.g., `|0`).\n\n**Constraints**\n*   Return **only** the final formatted string.\n*   Do not provide explanations, code, or markdown formatting.\n*   Do not include sample inputs or outputs in your response."
+      },
+      {
+        "role": "user",
+        "content": "USD=3 EUR=2\na Leo USD 7\nb maya EUR -4\na Leo USD 2\nc LEO EUR 1"
+      }
+    ]
+  },
+  "sha256": "7d72745a3331c7830c77203d13918cf161a1e40e6a6c3855849e81007fcebfe3",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 600,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-950708acb08a4e229d185ad9",
+    "object": "chat.completion",
+    "created": 1798052483,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "|0"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 600,
+      "completion_tokens": 3,
+      "total_tokens": 603,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 600,
+      "prompt_ms": 181.4,
+      "prompt_per_token_ms": 0.302,
+      "prompt_per_second": 3307.6,
+      "predicted_n": 3,
+      "predicted_ms": 16.3,
+      "predicted_per_token_ms": 5.433,
+      "predicted_per_second": 184.0,
+      "read_ms": 173.6,
+      "read_per_second": 3456.2,
+      "decode_windows": 3,
+      "decode_window_tokens": 3,
+      "draft_n": 3,
+      "draft_n_accepted": 2
+    }
+  },
+  "response_sha256": "b28a0d5742d581a4148ca3d9ea6afbea3821e9658f1372d2b880ee4cd2f0ebf3"
+}

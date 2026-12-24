@@ -1,0 +1,67 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are given an input consisting of one or more uppercase English letter codes separated by spaces. Your task is to process these codes as follows:\n\n1. Parse the input to extract each individual uppercase letter code.\n2. Remove any duplicate codes so that only distinct codes remain.\n3. Sort the distinct codes in alphabetical (lexicographic) order.\n4. Join the sorted codes into a single string using a vertical bar (|) as the separator, with no spaces around the separator.\n\nReturn only the final joined string as your output. Do not include any explanation, labels, or additional text."
+      },
+      {
+        "role": "user",
+        "content": "TEAL RED RED BLUE"
+      }
+    ]
+  },
+  "response": {
+    "id": "chatcmpl-5ba4cbe3ec954fda9ea5f5b2",
+    "object": "chat.completion",
+    "created": 1798048735,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "BLUE|RED|TEAL"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 157,
+      "completion_tokens": 7,
+      "total_tokens": 164,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 157,
+      "prompt_ms": 97.0,
+      "prompt_per_token_ms": 0.618,
+      "prompt_per_second": 1618.6,
+      "predicted_n": 7,
+      "predicted_ms": 22.4,
+      "predicted_per_token_ms": 3.2,
+      "predicted_per_second": 312.5,
+      "read_ms": 96.7,
+      "read_per_second": 1623.6,
+      "decode_windows": 4,
+      "decode_window_tokens": 7,
+      "draft_n": 14,
+      "draft_n_accepted": 5
+    }
+  },
+  "sha256": "f7006531be99877eb5b75fdbd5ea6c2404081692c046f1454565a6db16aa15b2",
+  "response_sha256": "f79be716bd65ce69dfe4a8ddf9c2f71cd07293adc5129ab9b3d4ef00e95d45f8"
+}

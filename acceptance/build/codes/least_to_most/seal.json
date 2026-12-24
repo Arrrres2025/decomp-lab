@@ -1,0 +1,21 @@
+{
+  "method": "least_to_most",
+  "version": "1.0.0",
+  "task": "codes",
+  "repetition": 1,
+  "public_sha256": "de2628116590ee644cc1cd215a0da51ddd53ee031591d9ed10a8e29421e19813",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "You are given a string containing one or more uppercase English letter codes separated by spaces. Your task is to process this input and return a single formatted result string.\n\nFollow these steps:\n\n1. Split the input string on whitespace to obtain individual letter codes.\n2. Remove any duplicate codes so that only distinct codes remain.\n3. Sort the distinct codes in alphabetical (A–Z) order.\n4. Join the sorted codes into a single string using a vertical bar (|) as the separator, with no spaces between or around the bars.\n\nReturn only the final formatted string. Do not include any explanation, labels, or additional text.",
+  "seal": "db2bef0e9a7a8806010f65311049ce2a3efc3f68c121155d86b2ba94599bfa5c",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "prompt",
+  "lock_sha256": "20de4482560c83b91c314d8c172c7ac97090d01683e6d478484769b1354749d8",
+  "trace_sha256": "29176c22e55f07a33974c47ddda08dbe1ce6bdaadcf198a7b1795bb466e95e9b"
+}

@@ -1,0 +1,60 @@
+{
+  "method": "parsel",
+  "version": "0.2.0",
+  "task": "codes",
+  "repetition": 1,
+  "public_sha256": "de2628116590ee644cc1cd215a0da51ddd53ee031591d9ed10a8e29421e19813",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "{\"entry\":\"main\",\"nodes\":[{\"dependencies\":[],\"name\":\"extract_distinct_sorted_codes\",\"prompt\":\"You are given an input containing space-separated uppercase English letter codes. Your task is to process these codes and return a JSON array.\\n\\nFollow these steps:\\n\\n1. Take the input text and split it on whitespace to obtain individual tokens.\\n2. Discard any empty tokens that may result from leading, trailing, or multiple consecutive spaces.\\n3. Remove duplicate codes so that only distinct codes remain.\\n4. Sort the remaining distinct codes in ascending alphabetical (lexicographic) order.\\n5. Return the result as a JSON array of strings.\\n\\nYour entire response must be a valid JSON array containing the sorted, distinct codes as strings. Do not include any explanation, commentary, or additional text outside the JSON array.\"},{\"dependencies\":[\"extract_distinct_sorted_codes\"],\"name\":\"main\",\"prompt\":\"You are given a result from a dependency called [extract_distinct_sorted_codes], which is a JSON array of distinct uppercase letter codes sorted in ascending alphabetical order.\\n\\nYour task is to take that JSON array and produce a single line of output where each code from the array is joined together using a vertical bar character (|) as the separator, with no spaces before or after the bars.\\n\\nOutput only the final joined string. Do not include any explanation, labels, brackets, quotes, or any other characters beyond the codes and the vertical bar separators.\"}],\"version\":1}",
+  "seal": "a5ffe736b8e393c1aea56843f0b3d24fc8b601ddfa2e9c1a5bac4e86608029aa",
+  "modules": [
+    {
+      "name": "extract_distinct_sorted_codes",
+      "dependencies": [],
+      "references": [],
+      "implementation": "You are given an input containing space-separated uppercase English letter codes. Your task is to process these codes and return a JSON array.\n\nFollow these steps:\n\n1. Take the input text and split it on whitespace to obtain individual tokens.\n2. Discard any empty tokens that may result from leading, trailing, or multiple consecutive spaces.\n3. Remove duplicate codes so that only distinct codes remain.\n4. Sort the remaining distinct codes in ascending alphabetical (lexicographic) order.\n5. Return the result as a JSON array of strings.\n\nYour entire response must be a valid JSON array containing the sorted, distinct codes as strings. Do not include any explanation, commentary, or additional text outside the JSON array.",
+      "sha256": "fc5445ab8cf8c56ee9d787f62c6c65bea84c9ffb68789d843feab75dae6580d7",
+      "call_index": 1,
+      "format_mode": "raw",
+      "strict_format": true
+    },
+    {
+      "name": "main",
+      "dependencies": [
+        "extract_distinct_sorted_codes"
+      ],
+      "references": [
+        "extract_distinct_sorted_codes"
+      ],
+      "implementation": "You are given a result from a dependency called [extract_distinct_sorted_codes], which is a JSON array of distinct uppercase letter codes sorted in ascending alphabetical order.\n\nYour task is to take that JSON array and produce a single line of output where each code from the array is joined together using a vertical bar character (|) as the separator, with no spaces before or after the bars.\n\nOutput only the final joined string. Do not include any explanation, labels, brackets, quotes, or any other characters beyond the codes and the vertical bar separators.",
+      "sha256": "b8f676df0dfda9a33292d75014e0dee4c8fdf471a33e67ec36dbca8eb185ae5e",
+      "call_index": 2,
+      "format_mode": "raw",
+      "strict_format": true
+    }
+  ],
+  "bindings": {
+    "entry": "main",
+    "order": [
+      "extract_distinct_sorted_codes",
+      "main"
+    ],
+    "edges": {
+      "main": [
+        "extract_distinct_sorted_codes"
+      ],
+      "extract_distinct_sorted_codes": []
+    },
+    "expanded": true,
+    "unused": []
+  },
+  "has_notes": true,
+  "strict_format": false,
+  "format_mode": "single_fence",
+  "artifact_kind": "prompt_graph",
+  "lock_sha256": "20de4482560c83b91c314d8c172c7ac97090d01683e6d478484769b1354749d8",
+  "trace_sha256": "ed7e89b83b4209d62f399d0697bf8fac89c519e93fa7ae0100cee9d0ecc3ae5d"
+}

@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Method]\nImplement only this module. The supplied interfaces describe the functions\navailable to this module. Use them for their declared behavior.\nDo not define those functions again or introduce new external calls.\n\n[Task-Specific Requirements]\nImplement the given task as a Python function.\n\nUse the exact Python function header provided in\nthe input, including the function name, parameters,\ndefault values, and type annotations.\n\nThe supplied module preamble will already be available\nin the final program.\n\nPlace any additional imports and private helper\nfunctions inside the function body.\n\n[Module Interface]\nA dependency is an external function. Call it by name and leave its\nimplementation to the separate generator. Only utilities private to\nthis module belong inside its body. A leaf can be implemented directly.\n\nCall dependencies directly by their declared names.\n\nKeep the interfaces and dependencies fixed.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nReturn only one complete Python function definition,\nstarting with the supplied def header.\n\nDo not include the module preamble, test cases,\nMarkdown formatting, or explanatory text."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"module_name\": \"parse_shipment\",\n  \"task_description\": \"Takes a shipment string. Splits by pipe character. If field count is not 4, returns None. Strips whitespace from each field. Parses weight using parse_weight; if invalid, returns None. Returns a tuple (customer_lowercase, origin, destination, weight_kg) or None if invalid. Does not mutate the input.\",\n  \"module_preamble\": \"\",\n  \"function_header\": \"def parse_shipment(shipment_str):\",\n  \"interfaces\": {\n    \"parse_weight\": {\n      \"description\": \"Takes a weight string (already stripped of whitespace). Validates it is a positive ASCII integer followed by 'g' or 'kg' (case-insensitive). Returns the weight in kilograms as a positive integer, or None if invalid. 'g' means divide by 1000 (but since weights are integers in grams, convert: e.g. '500g' -> 0.5 kg? Actually re-reading: weight in kilograms rounded up. So '500g' = 0.5 kg, '2kg' = 2 kg. Return the kg value as a float or int. Actually the task says 'weight in kilograms rounded up' for the cost formula. Let me return the kg value as a number (int or float). For 'Ng' return N/1000.0, for 'Nkg' return N. Return None if invalid.\",\n      \"header\": \"def parse_weight(weight_str):\"\n    }\n  }\n}"
+      }
+    ]
+  },
+  "sha256": "001431ea9289a4115f2632d7db3be0008a6823462e33a98669ab2a7df28d9268",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 782,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-f1cfa6d386de4442afced36a",
+    "object": "chat.completion",
+    "created": 1798052471,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe function needs to:\n1. Split the input string by pipe character.\n2. Check that there are exactly 4 fields; if not, return None.\n3. Strip whitespace from each field.\n4. Parse the weight field using `parse_weight`; if it returns None, return None.\n5. Return a tuple of (customer_lowercase, origin, destination, weight_kg).\n\n[Solution]\ndef parse_shipment(shipment_str):\n    parts = shipment_str.split('|')\n    if len(parts) != 4:\n        return None\n    customer, origin, destination, weight_str = (p.strip() for p in parts)\n    weight_kg = parse_weight(weight_str)\n    if weight_kg is None:\n        return None\n    return (customer.lower(), origin, destination, weight_kg)"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 782,
+      "completion_tokens": 183,
+      "total_tokens": 965,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 782,
+      "prompt_ms": 117.9,
+      "prompt_per_token_ms": 0.151,
+      "prompt_per_second": 6632.7,
+      "predicted_n": 183,
+      "predicted_ms": 190.6,
+      "predicted_per_token_ms": 1.042,
+      "predicted_per_second": 960.1,
+      "read_ms": 115.9,
+      "read_per_second": 6747.2,
+      "decode_windows": 35,
+      "decode_window_tokens": 183,
+      "draft_n": 181,
+      "draft_n_accepted": 148
+    }
+  },
+  "response_sha256": "a485e06408e1932cd4c8bc4b00afaabb28671079f379d41093db4c6a04e3a264"
+}

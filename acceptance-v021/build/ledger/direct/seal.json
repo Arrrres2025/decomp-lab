@@ -1,0 +1,21 @@
+{
+  "method": "direct",
+  "version": "1.0.0",
+  "task": "ledger",
+  "repetition": 1,
+  "public_sha256": "d74c411291e9f74654d3122218a383b8193d0190a093ca55da399d22878ea3b9",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "You are an expert data processing assistant. Your task is to calculate the net credit balance for accounts based on a provided ledger of transactions and currency exchange rates.\n\nFollow these steps to process the input:\n\n1.  **Parse Currency Rates**: Read the first line of the input to identify the exchange rates. The line contains space-separated pairs in the format `CODE=R`, where `CODE` is the currency identifier and `R` is a positive integer representing the rate in credits per unit.\n\n2.  **Process Transactions**: Read the remaining lines, where each line represents a transaction with the fields: `transaction_id`, `account`, `currency`, and `amount`.\n    *   The `amount` is either a signed integer or the string `VOID`.\n    *   **Deduplication**: If multiple lines share the same `transaction_id`, only the **last occurrence** of that ID is valid. Discard all previous occurrences.\n    *   **Void Handling**: If the valid (last) occurrence of a transaction has an amount of `VOID`, discard this transaction entirely.\n\n3.  **Calculate Account Balances**:\n    *   For each valid transaction, calculate the credit value: `amount * rate` (using the rate corresponding to the transaction's currency).\n    *   Group transactions by the `account` name. **Merge account names ignoring ASCII case** (e.g., \"Alice\" and \"alice\" are the same account).\n    *   Sum the credit values for each unique account to determine its net balance.\n\n4.  **Filter and Sort**:\n    *   Exclude any accounts where the net balance is exactly zero.\n    *   Sort the remaining accounts by their **absolute net balance** in descending order.\n    *   If two accounts have the same absolute net balance, sort them **alphabetically** by their account name (case-insensitive).\n\n5.  **Format Output**:\n    *   Calculate the **grand net** by summing the net balances of all surviving accounts.\n    *   Construct the result string using the format: `name=net;name=net|grand_net`.\n    *   **Formatting Rules**:\n        *   Account names must be lowercase.\n        *   Join account entries with a semicolon (`;`).\n        *   Do not use spaces.\n        *   Do not use plus signs (`+`) for positive numbers.\n        *   Separate the account list from the grand net with a vertical bar (`|`).\n    *   If no accounts survive (all nets are zero or no valid transactions exist), return only `|0`.\n\nReturn only the final formatted string.",
+  "seal": "14a703a212af843bcc367aec2f085afe32007c1dc5f4cba972fcba5383889bcd",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "prompt",
+  "lock_sha256": "48e9a0eaebaebf7caf6ca89a50da8cdda1333d3ee70b712a24171706bc7e246b",
+  "trace_sha256": "01b97cb604e342511ed5f440585393d2a31abbfd1d5cac61ba4447fa1f34d9f6"
+}

@@ -1,0 +1,126 @@
+{
+  "method": "parsel",
+  "version": "0.2.1",
+  "task": "routes",
+  "repetition": 1,
+  "public_sha256": "6ee655866192e49b186b86efb2a113d3b64653a5273222ff2118004b0eda2df1",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "def build_graph(roads):\n    graph = {}\n    for start, end, minutes in roads:\n        if start not in graph:\n            graph[start] = {}\n        if end not in graph:\n            graph[end] = {}\n        \n        # Undirected: add both directions\n        if end not in graph[start] or minutes < graph[start][end]:\n            graph[start][end] = minutes\n            \n        if start not in graph[end] or minutes < graph[end][start]:\n            graph[end][start] = minutes\n            \n    return graph\n\ndef parse_weight(weight_str):\n    import re\n    match = re.fullmatch(r'(\\d+)(kg|g)', weight_str, re.IGNORECASE)\n    if not match:\n        return None\n    value = int(match.group(1))\n    unit = match.group(2).lower()\n    if unit == 'g':\n        return value / 1000.0\n    else:\n        return value\n\ndef parse_shipment(shipment_str):\n    fields = shipment_str.split('|')\n    if len(fields) != 4:\n        return None\n    customer, origin, destination, weight_str = (f.strip() for f in fields)\n    weight_kg = parse_weight(weight_str)\n    if weight_kg is None:\n        return None\n    return (customer.lower(), origin, destination, weight_kg)\n\ndef dijkstra(adj, source):\n    import heapq\n    import math\n\n    dist = {node: math.inf for node in adj}\n    dist[source] = 0\n    visited = set()\n    heap = [(0, source)]\n\n    while heap:\n        d, u = heapq.heappop(heap)\n        if u in visited:\n            continue\n        visited.add(u)\n        for neighbor, weight in adj[u].items():\n            new_dist = d + weight\n            if new_dist < dist.get(neighbor, math.inf):\n                dist[neighbor] = new_dist\n                heapq.heappush(heap, (new_dist, neighbor))\n\n    return {node: d for node, d in dist.items() if d < math.inf}\n\ndef compute_invoices(roads, shipments):\n    import math\n\n    graph = build_graph(roads)\n    \n    # Group valid shipments by customer\n    customer_shipments = {}\n    for shipment_str in shipments:\n        parsed = parse_shipment(shipment_str)\n        if parsed is not None:\n            customer, origin, destination, weight_kg = parsed\n            if customer not in customer_shipments:\n                customer_shipments[customer] = []\n            customer_shipments[customer].append((origin, destination, weight_kg))\n    \n    results = []\n    \n    for customer in customer_shipments:\n        total_charge = 0\n        unreachable_count = 0\n        reachable_deliveries = 0\n        \n        for origin, destination, weight_kg in customer_shipments[customer]:\n            distances = dijkstra(graph, origin)\n            \n            if destination not in distances:\n                unreachable_count += 1\n            else:\n                reachable_deliveries += 1\n                shortest_time = distances[destination]\n                charge = math.ceil(shortest_time * weight_kg) + 3\n                total_charge += charge\n        \n        # Apply 10% discount if >= 3 reachable deliveries\n        if reachable_deliveries >= 3:\n            final_charge = math.floor(total_charge * 0.9)\n        else:\n            final_charge = total_charge\n        \n        results.append((customer, final_charge, unreachable_count))\n    \n    # Sort alphabetically by customer\n    results.sort(key=lambda x: x[0])\n    \n    return results\n\ndef invoices(roads, shipments):\n    return compute_invoices(roads, shipments)",
+  "seal": "62fa2e11821d9269cc92cb5a632fdfcdce4264dcbeefee8fe9b0667cf30575f9",
+  "modules": [
+    {
+      "name": "build_graph",
+      "dependencies": [],
+      "references": [],
+      "implementation": "def build_graph(roads):\n    graph = {}\n    for start, end, minutes in roads:\n        if start not in graph:\n            graph[start] = {}\n        if end not in graph:\n            graph[end] = {}\n        \n        # Undirected: add both directions\n        if end not in graph[start] or minutes < graph[start][end]:\n            graph[start][end] = minutes\n            \n        if start not in graph[end] or minutes < graph[end][start]:\n            graph[end][start] = minutes\n            \n    return graph",
+      "sha256": "d3713a1bd208404c435caaa11642632081c2569f177fda4027cf8898b402319b",
+      "call_index": 1,
+      "format_mode": "raw",
+      "strict_format": true
+    },
+    {
+      "name": "parse_weight",
+      "dependencies": [],
+      "references": [],
+      "implementation": "def parse_weight(weight_str):\n    import re\n    match = re.fullmatch(r'(\\d+)(kg|g)', weight_str, re.IGNORECASE)\n    if not match:\n        return None\n    value = int(match.group(1))\n    unit = match.group(2).lower()\n    if unit == 'g':\n        return value / 1000.0\n    else:\n        return value",
+      "sha256": "b13d4d9fc68435e8ce3a4be897578401d71b23fbc1ca5ec84a84b8e9dcfa995b",
+      "call_index": 2,
+      "format_mode": "raw",
+      "strict_format": true
+    },
+    {
+      "name": "parse_shipment",
+      "dependencies": [
+        "parse_weight"
+      ],
+      "references": [
+        "parse_weight"
+      ],
+      "implementation": "def parse_shipment(shipment_str):\n    fields = shipment_str.split('|')\n    if len(fields) != 4:\n        return None\n    customer, origin, destination, weight_str = (f.strip() for f in fields)\n    weight_kg = parse_weight(weight_str)\n    if weight_kg is None:\n        return None\n    return (customer.lower(), origin, destination, weight_kg)",
+      "sha256": "997a26a5f79118fcaa1af23511d5ad06b785bc47ce36a0cde9ccf9b26573d008",
+      "call_index": 3,
+      "format_mode": "raw",
+      "strict_format": true
+    },
+    {
+      "name": "dijkstra",
+      "dependencies": [],
+      "references": [],
+      "implementation": "def dijkstra(adj, source):\n    import heapq\n    import math\n\n    dist = {node: math.inf for node in adj}\n    dist[source] = 0\n    visited = set()\n    heap = [(0, source)]\n\n    while heap:\n        d, u = heapq.heappop(heap)\n        if u in visited:\n            continue\n        visited.add(u)\n        for neighbor, weight in adj[u].items():\n            new_dist = d + weight\n            if new_dist < dist.get(neighbor, math.inf):\n                dist[neighbor] = new_dist\n                heapq.heappush(heap, (new_dist, neighbor))\n\n    return {node: d for node, d in dist.items() if d < math.inf}",
+      "sha256": "02d13fed997f882b8db37c30ceb3b697f31e5848b6efcc849f4c2b6e4215132b",
+      "call_index": 4,
+      "format_mode": "raw",
+      "strict_format": true
+    },
+    {
+      "name": "compute_invoices",
+      "dependencies": [
+        "build_graph",
+        "parse_shipment",
+        "dijkstra"
+      ],
+      "references": [
+        "build_graph",
+        "dijkstra",
+        "parse_shipment"
+      ],
+      "implementation": "def compute_invoices(roads, shipments):\n    import math\n\n    graph = build_graph(roads)\n    \n    # Group valid shipments by customer\n    customer_shipments = {}\n    for shipment_str in shipments:\n        parsed = parse_shipment(shipment_str)\n        if parsed is not None:\n            customer, origin, destination, weight_kg = parsed\n            if customer not in customer_shipments:\n                customer_shipments[customer] = []\n            customer_shipments[customer].append((origin, destination, weight_kg))\n    \n    results = []\n    \n    for customer in customer_shipments:\n        total_charge = 0\n        unreachable_count = 0\n        reachable_deliveries = 0\n        \n        for origin, destination, weight_kg in customer_shipments[customer]:\n            distances = dijkstra(graph, origin)\n            \n            if destination not in distances:\n                unreachable_count += 1\n            else:\n                reachable_deliveries += 1\n                shortest_time = distances[destination]\n                charge = math.ceil(shortest_time * weight_kg) + 3\n                total_charge += charge\n        \n        # Apply 10% discount if >= 3 reachable deliveries\n        if reachable_deliveries >= 3:\n            final_charge = math.floor(total_charge * 0.9)\n        else:\n            final_charge = total_charge\n        \n        results.append((customer, final_charge, unreachable_count))\n    \n    # Sort alphabetically by customer\n    results.sort(key=lambda x: x[0])\n    \n    return results",
+      "sha256": "3be5c085e7246bed80533844971f99696b585ca50c55e14e54d329a379dee79e",
+      "call_index": 5,
+      "format_mode": "raw",
+      "strict_format": true
+    },
+    {
+      "name": "invoices",
+      "dependencies": [
+        "compute_invoices"
+      ],
+      "references": [
+        "compute_invoices"
+      ],
+      "implementation": "def invoices(roads, shipments):\n    return compute_invoices(roads, shipments)",
+      "sha256": "0ffd0eeeba01217fb7e80b0da082706597abae2a4bdce64b929e35ef1941ca87",
+      "call_index": 6,
+      "format_mode": "raw",
+      "strict_format": true
+    }
+  ],
+  "bindings": {
+    "entry": "invoices",
+    "order": [
+      "build_graph",
+      "parse_weight",
+      "parse_shipment",
+      "dijkstra",
+      "compute_invoices",
+      "invoices"
+    ],
+    "edges": {
+      "invoices": [
+        "compute_invoices"
+      ],
+      "build_graph": [],
+      "parse_weight": [],
+      "parse_shipment": [
+        "parse_weight"
+      ],
+      "dijkstra": [],
+      "compute_invoices": [
+        "build_graph",
+        "parse_shipment",
+        "dijkstra"
+      ]
+    },
+    "expanded": true,
+    "unused": []
+  },
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "python",
+  "lock_sha256": "48e9a0eaebaebf7caf6ca89a50da8cdda1333d3ee70b712a24171706bc7e246b",
+  "trace_sha256": "a9cb993c7ffceeab45b2d61eb2ddc6483dcd94c88dbc0f4f243fc36eb9e356e6"
+}

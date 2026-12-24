@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou design modular solutions to a given task.\n\n[Objective]\nFollowing the task-specific requirements below, produce a Multi-Level\nReasoning (MLR) graph to guide the design of the complete solution.\n\n[Task-Specific Requirements]\nThe final solution will be a Python function with the exact function\nheader provided in the input. The supplied module preamble will be\navailable to the function.\n\nDetailed operations may be expressed in pseudocode.\n\n[Method]\nOrganize the design as a hierarchy. High-level nodes describe the main\ntasks. Intermediate-level nodes refine them into substeps. Detailed-level\nnodes describe individual operations.\n\nFor each node, describe its purpose, the design choice and how to carry\nit out. A simple node can have a brief description and no children if it\ncan be handled directly without complex control flow or boundary handling.\n\n[Output Requirements]\nReturn the design as an indented text tree. Use the following node labels\nand expand the branches as needed.\n\nH1 [High-Level]: {overall task}\n  H1.1 [High-Level]: {main task}\n    I1.1 [Intermediate-Level]: {substep}\n      D1.1 [Detailed-Level]: {individual operation}"
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Calculate the per-customer invoice for a delivery network. Roads are triples (start, end, minutes) with string names and positive integer weights. They are undirected and may be parallel. A shipment is a pipe-separated string of four fields: customer, origin, destination, and weight. Ignore a shipment if its field count is wrong or its weight is not a positive ASCII integer followed by g or kg. Strip outer whitespace on fields, merge customer names case-insensitively in lowercase, but preserve case in road names. A valid shipment costs the shortest travel time multiplied by the weight in kilograms rounded up, plus 3. The same origin and destination always have distance zero. Count unreachable shipments separately for each customer with no charge. Discount the total charge by 10 percent, rounded down to integer credits after discount, for customers with three or more reachable deliveries. Do not mutate the inputs.\",\n  \"function_header\": \"def invoices(roads, shipments):\",\n  \"expected_output\": \"Return a list of tuples (lowercase_customer, final_charge, unreachable_count) in alphabetical customer order. Include all customers with valid shipments.\",\n  \"module_preamble\": \"\"\n}"
+      }
+    ]
+  },
+  "sha256": "01c6f1ec0180ae6a2b42529d05a3d182cf148288e19a62bce409745a12661fb8",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 539,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-5f293efc911348519347d8c7",
+    "object": "chat.completion",
+    "created": 1798088377,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "H1 [High-Level]: Calculate per-customer invoice for a delivery network\n  H1.1 [High-Level]: Parse and validate roads into an adjacency list\n    I1.1 [Intermediate-Level]: Initialize adjacency structure from roads list\n      D1.1 [Detailed-Level]: Create a defaultdict of defaultdicts (or dict of dicts) mapping node_name -> {neighbor: min_weight}. Do not mutate the input `roads` list.\n    I1.2 [Intermediate-Level]: Populate adjacency list with undirected edges\n      D1.2 [Detailed-Level]: Iterate over each road triple (start, end, minutes). For each, add/update both directions: adj[start][end] = min(existing, minutes) and adj[end][start] = min(existing, minutes). Preserve case in road names.\n  H1.2 [High-Level]: Parse and validate shipments into structured records\n    I2.1 [Intermediate-Level]: Split and validate shipment field count\n      D2.1 [Detailed-Level]: For each shipment string, split on '|'. If resulting field count != 4, skip this shipment.\n    I2.2 [Intermediate-Level]: Strip whitespace and validate weight format\n      D2.2 [Detailed-Level]: Strip outer whitespace from all four fields. Validate weight field matches regex: positive integer followed by 'g' or 'kg' (case-sensitive). If invalid, skip.\n    I2.3 [Intermediate-Level]: Normalize customer name and extract weight in kg\n      D2.3 [Detailed-Level]: Convert customer to lowercase for merging. Parse weight: if ends with 'g', divide by 1000; if ends with 'kg', use as-is. Store as (lowercase_customer, origin, destination, weight_kg).\n  H1.3 [High-Level]: Compute shortest travel times between all node pairs\n    I3.1 [Intermediate-Level]: Run Floyd-Warshall algorithm on adjacency list\n      D3.1 [Detailed-Level]: Collect all unique node names from adjacency list. Initialize dist matrix with 0 for same node, infinity for different nodes, and edge weights where they exist. Run triple-nested loop Floyd-Warshall to compute all-pairs shortest paths. Do not mutate the adjacency list.\n  H1.4 [High-Level]: Calculate per-customer charges and unreachable counts\n    I4.1 [Intermediate-Level]: Group valid shipments by lowercase customer\n      D4.1 [Detailed-Level]: Create a dict mapping lowercase_customer -> list of (origin, destination, weight_kg). Iterate over parsed shipments and append to appropriate customer list.\n    I4.2 [Intermediate-Level]: Compute charge for each shipment and count unreachable\n      D4.2 [Detailed-Level]: For each customer and their shipments: for each shipment, look up dist[origin][destination]. If infinity, increment unreachable_count. Otherwise, compute charge = ceil(dist * weight_kg) + 3. Accumulate total_charge and reachable_count.\n    I4.3 [Intermediate-Level]: Apply discount for customers with 3+ reachable deliveries\n      D4.3 [Detailed-Level]: If reachable_count >= 3, apply 10% discount: final_charge = floor(total_charge * 0.9). Otherwise, final_charge = total_charge.\n  H1.5 [High-Level]: Build and return sorted result list\n    I5.1 [Intermediate-Level]: Sort customers alphabetically and build tuples\n      D5.1 [Detailed-Level]: Sort customer keys alphabetically. For each, create tuple (lowercase_customer, final_charge, unreachable_count). Return list of tuples."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 539,
+      "completion_tokens": 756,
+      "total_tokens": 1295,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 539,
+      "prompt_ms": 90.4,
+      "prompt_per_token_ms": 0.168,
+      "prompt_per_second": 5962.4,
+      "predicted_n": 756,
+      "predicted_ms": 1171.3,
+      "predicted_per_token_ms": 1.549,
+      "predicted_per_second": 645.4,
+      "read_ms": 89.2,
+      "read_per_second": 6042.6,
+      "decode_windows": 230,
+      "decode_window_tokens": 756,
+      "draft_n": 807,
+      "draft_n_accepted": 526
+    }
+  },
+  "response_sha256": "afd7539d29215618a30e479a259beeac4bac92f0ddcff094514738a2a183106a"
+}

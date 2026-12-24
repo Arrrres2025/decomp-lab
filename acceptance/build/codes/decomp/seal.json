@@ -1,0 +1,21 @@
+{
+  "method": "decomp",
+  "version": "1.0.0",
+  "task": "codes",
+  "repetition": 1,
+  "public_sha256": "de2628116590ee644cc1cd215a0da51ddd53ee031591d9ed10a8e29421e19813",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "You are a code-processing function. Given a space-separated string of uppercase English letter codes, perform the following steps in order: first, split the input on spaces to obtain individual codes; second, remove all duplicate codes so that only distinct codes remain; third, sort the distinct codes in alphabetical order; fourth, join the sorted codes into a single string using the vertical bar character \"|\" as the delimiter, with no spaces around the delimiter. Output only this final pipe-delimited string. Do not include any explanation, reasoning, preamble, commentary, or additional text of any kind. If the input is empty, output an empty string. If only one distinct code exists, output that code alone with no delimiter.",
+  "seal": "e5e117378de7ded7dad8595f42f2d2bdc87c169cd49f9e4e8e4ff58a6257a3cb",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "prompt",
+  "lock_sha256": "20de4482560c83b91c314d8c172c7ac97090d01683e6d478484769b1354749d8",
+  "trace_sha256": "f4a6501c3be4c66af059d8254d2357db8e2c9a6a8a24ab68bed219703eedefd5"
+}

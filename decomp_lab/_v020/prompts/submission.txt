@@ -1,0 +1,8 @@
+[Response Format]
+Use these two headings in order, starting each on a new line.
+[Working Notes]
+Write any working notes here. This section may be empty unless the method
+requires a plan. If a plan is required, write it here before carrying it out.
+[Solution]
+Write the complete deliverable here, then stop. Do not add an end marker.
+The output requirements below apply only to the content of this last section.

@@ -1,0 +1,21 @@
+{
+  "method": "decomp",
+  "version": "1.0.0",
+  "task": "ledger",
+  "repetition": 1,
+  "public_sha256": "d74c411291e9f74654d3122218a383b8193d0190a093ca55da399d22878ea3b9",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "You are given a ledger as plain text. The first line contains space-separated currency rates in the format CODE=R, where CODE is a currency code and R is a positive integer representing credits per unit. Each subsequent line is a transaction record with four space-separated fields: transaction_id, account, currency, and amount. The amount is either a signed integer or the literal string VOID.\n\nProcess the ledger as follows:\n\n1. Parse the first line to build a mapping from each currency code to its rate (credits per unit).\n\n2. Parse all remaining lines as transaction records. If the same transaction_id appears more than once, only the last occurrence is kept; all earlier occurrences are discarded.\n\n3. For each surviving transaction (last occurrence of each transaction_id), if the amount is VOID, discard that transaction entirely. Otherwise, convert the amount to credits by multiplying the signed integer amount by the rate for that transaction's currency.\n\n4. Accumulate the credit amounts per account. Account names are matched case-insensitively: convert each account name to lowercase before using it as a key. Sum all credits for each lowercase account name.\n\n5. Remove any account whose net credit total is exactly zero.\n\n6. Sort the remaining accounts by decreasing absolute net value. If two accounts have the same absolute net value, break the tie by sorting their lowercase names in ascending alphabetical order.\n\n7. Compute the grand net as the sum of all surviving (non-zero) account nets.\n\n8. Produce the output as follows: for each surviving account in sorted order, write the lowercase account name followed by an equals sign and the net value (an integer with no leading plus sign). Join these pairs with semicolons and no spaces. After the last pair, append a vertical bar character followed by the grand net integer (no leading plus sign). If no accounts survive, output only the vertical bar followed by zero.\n\nReturn only the final formatted string. Do not include any explanation, labels, or extra text.",
+  "seal": "c179110675b49fe8a2191db75ecce108643cacc3bcd1ceb826f3e55406005fd6",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "prompt",
+  "lock_sha256": "48e9a0eaebaebf7caf6ca89a50da8cdda1333d3ee70b712a24171706bc7e246b",
+  "trace_sha256": "8e4dfff5e9c64a6d6e786ecb3ec49a9a0f21b22f8d3f5763ff08d59c8801f777"
+}

@@ -1,0 +1,115 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "Subquestions",
+          "description": "",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "questions": {
+                "description": "Intermediate questions in solving order.",
+                "items": {
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "questions"
+            ],
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou plan how to develop a reusable solution to a task.\n\n[Input]\nYou will receive a task description, a description of its inputs,\nand the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below, start from the\noriginal goal and consider:\n\nWhat do we need to know or determine first in order to develop\na solution to this task?\n\nFor each intermediate question, consider whether answering it\nrequires solving a simpler question first.\n\nArrange the resulting questions in an order that allows the\nanswers to simpler questions to be used when solving more\ncomplex ones.\n\nThe answers to these questions should collectively help solve\nthe original task.\n\n[Task-Specific Requirements]\nThe final solution will be a Python function with the exact function\nheader provided in the input. The supplied module preamble will be\navailable to the function.\n\n[Output Requirements]\nReturn only the ordered intermediate questions using the provided\nstructured output format. Leave the complete solution for the final step."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Return the range of a nonempty list of integers. The range is the maximum minus the minimum. Do not change the list.\",\n  \"function_header\": \"def span(values):\",\n  \"expected_output\": \"Return the range as an integer.\",\n  \"module_preamble\": \"\"\n}"
+      }
+    ]
+  },
+  "sha256": "9cb3f0ba4f7928fe7f7b2526dc9dc54898eab58c9c129c506a5c1567edaf0edb",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 489,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 17
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-161ab91cdd0a45c6aa984ea8",
+    "object": "chat.completion",
+    "created": 1798052307,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_71571ed05b0247968530d23f",
+              "type": "function",
+              "function": {
+                "name": "Subquestions",
+                "arguments": "{\"questions\": [\"How to find the maximum value in a list of integers?\", \"How to find the minimum value in a list of integers?\", \"How to calculate the range using the maximum and minimum values?\"]}"
+              }
+            }
+          ]
+        },
+        "finish_reason": "tool_calls"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 498,
+      "completion_tokens": 57,
+      "total_tokens": 555,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 498,
+      "prompt_ms": 86.8,
+      "prompt_per_token_ms": 0.174,
+      "prompt_per_second": 5737.3,
+      "predicted_n": 57,
+      "predicted_ms": 94.3,
+      "predicted_per_token_ms": 1.654,
+      "predicted_per_second": 604.5,
+      "read_ms": 86.6,
+      "read_per_second": 5750.6,
+      "decode_windows": 17,
+      "decode_window_tokens": 57,
+      "draft_n": 74,
+      "draft_n_accepted": 42
+    }
+  },
+  "response_sha256": "dc1d16a4ecb28bd26f30e37760da63c31ddcdb5c84dce077182be18dc407518e"
+}

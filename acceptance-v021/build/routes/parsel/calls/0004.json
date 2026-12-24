@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Method]\nImplement only this module. The supplied interfaces describe the functions\navailable to this module. Use them for their declared behavior.\nDo not define those functions again or introduce new external calls.\n\n[Task-Specific Requirements]\nImplement the given task as a Python function.\n\nUse the exact Python function header provided in\nthe input, including the function name, parameters,\ndefault values, and type annotations.\n\nThe supplied module preamble will already be available\nin the final program.\n\n[Module Interface]\nPlace any additional imports inside the function body.\nCall external dependencies by name. Leave their implementations\nto the separate generator. Do not reimplement a declared or\ndelegated operation inline or as a nested function.\nA leaf can be implemented directly.\n\nCall dependencies directly by their declared names.\n\nKeep the interfaces and dependencies fixed.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nReturn only one complete Python function definition,\nstarting with the supplied def header.\n\nDo not include the module preamble, test cases,\nMarkdown formatting, or explanatory text."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"module_name\": \"dijkstra\",\n  \"task_description\": \"Takes an adjacency dictionary (node -> {neighbor: weight}), a source node name, and returns a dictionary mapping reachable node names to their shortest distance from source. Uses a priority queue. Does not mutate the adjacency dict.\",\n  \"module_preamble\": \"\",\n  \"function_header\": \"def dijkstra(adj, source):\"\n}"
+      }
+    ]
+  },
+  "sha256": "6d1d32bb798317c1080fc2eb58b06d85ebd8c0b91a132c1fb49dccfa9297c328",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 531,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-d23d83471d0748c897317992",
+    "object": "chat.completion",
+    "created": 1798088398,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\n- Need to implement Dijkstra's shortest path algorithm.\n- Use heapq for the priority queue.\n- Initialize distances: source = 0, all others = infinity.\n- Use a min-heap to always process the node with the smallest tentative distance.\n- Track visited nodes to avoid reprocessing.\n- Do not mutate the adjacency dict.\n- Return dictionary of reachable nodes (distance < infinity) to their shortest distance.\n\n[Solution]\ndef dijkstra(adj, source):\n    import heapq\n    import math\n\n    dist = {node: math.inf for node in adj}\n    dist[source] = 0\n    visited = set()\n    heap = [(0, source)]\n\n    while heap:\n        d, u = heapq.heappop(heap)\n        if u in visited:\n            continue\n        visited.add(u)\n        for neighbor, weight in adj[u].items():\n            new_dist = d + weight\n            if new_dist < dist.get(neighbor, math.inf):\n                dist[neighbor] = new_dist\n                heapq.heappush(heap, (new_dist, neighbor))\n\n    return {node: d for node, d in dist.items() if d < math.inf}"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 531,
+      "completion_tokens": 264,
+      "total_tokens": 795,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 531,
+      "prompt_ms": 92.1,
+      "prompt_per_token_ms": 0.173,
+      "prompt_per_second": 5765.5,
+      "predicted_n": 264,
+      "predicted_ms": 322.5,
+      "predicted_per_token_ms": 1.222,
+      "predicted_per_second": 818.6,
+      "read_ms": 90.3,
+      "read_per_second": 5880.4,
+      "decode_windows": 62,
+      "decode_window_tokens": 264,
+      "draft_n": 269,
+      "draft_n_accepted": 202
+    }
+  },
+  "response_sha256": "d97055a0a0c74857f0c39ace3c66288412ccce52f31e67ac8b5908c98220d959"
+}

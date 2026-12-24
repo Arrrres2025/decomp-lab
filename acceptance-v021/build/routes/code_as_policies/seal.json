@@ -1,0 +1,42 @@
+{
+  "method": "code_as_policies",
+  "version": "0.2.1",
+  "task": "routes",
+  "repetition": 1,
+  "public_sha256": "6ee655866192e49b186b86efb2a113d3b64653a5273222ff2118004b0eda2df1",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "def invoices(roads, shipments):\n    import re\n    import heapq\n    import math\n    from collections import defaultdict\n\n    # Build adjacency list from roads (undirected, keep min weight for parallel edges)\n    graph = defaultdict(lambda: defaultdict(int))\n    for road in roads:\n        start, end, minutes = road\n        if minutes < graph[start][end]:\n            graph[start][end] = minutes\n            graph[end][start] = minutes\n\n    def dijkstra(source, target):\n        if source == target:\n            return 0\n        if source not in graph or target not in graph:\n            return None\n        dist = {source: 0}\n        visited = set()\n        heap = [(0, source)]\n        while heap:\n            d, u = heapq.heappop(heap)\n            if u in visited:\n                continue\n            visited.add(u)\n            if u == target:\n                return d\n            for v, w in graph[u].items():\n                nd = d + w\n                if v not in dist or nd < dist[v]:\n                    dist[v] = nd\n                    heapq.heappush(heap, (nd, v))\n        return None\n\n    # Parse and validate shipments\n    weight_pattern = re.compile(r'^(\\d+)\\s*(g|kg)$')\n    customer_shipments = defaultdict(list)\n\n    for shipment in shipments:\n        fields = shipment.split('|')\n        if len(fields) != 4:\n            continue\n        customer = fields[0].strip().lower()\n        origin = fields[1].strip()\n        destination = fields[2].strip()\n        weight_str = fields[3].strip()\n\n        match = weight_pattern.match(weight_str)\n        if not match:\n            continue\n        weight_val = int(match.group(1))\n        if weight_val <= 0:\n            continue\n        unit = match.group(2)\n        weight_kg = weight_val / 1000.0 if unit == 'g' else float(weight_val)\n\n        customer_shipments[customer].append((origin, destination, weight_kg))\n\n    # Process each customer\n    results = []\n    for customer in sorted(customer_shipments.keys()):\n        shipment_list = customer_shipments[customer]\n        total_charge = 0\n        unreachable_count = 0\n        reachable_count = 0\n\n        for origin, destination, weight_kg in shipment_list:\n            travel_time = dijkstra(origin, destination)\n            if travel_time is None:\n                unreachable_count += 1\n            else:\n                reachable_count += 1\n                charge = math.ceil(travel_time * weight_kg) + 3\n                total_charge += charge\n\n        if reachable_count >= 3:\n            total_charge = math.floor(total_charge * 0.9)\n\n        results.append((customer, total_charge, unreachable_count))\n\n    return results",
+  "seal": "66e8780ae0776de19b310a0f10266ac48f26e3e834d11c1f8794ecb30c3366a6",
+  "modules": [
+    {
+      "name": "invoices",
+      "dependencies": [],
+      "references": [],
+      "implementation": "def invoices(roads, shipments):\n    import re\n    import heapq\n    import math\n    from collections import defaultdict\n\n    # Build adjacency list from roads (undirected, keep min weight for parallel edges)\n    graph = defaultdict(lambda: defaultdict(int))\n    for road in roads:\n        start, end, minutes = road\n        if minutes < graph[start][end]:\n            graph[start][end] = minutes\n            graph[end][start] = minutes\n\n    def dijkstra(source, target):\n        if source == target:\n            return 0\n        if source not in graph or target not in graph:\n            return None\n        dist = {source: 0}\n        visited = set()\n        heap = [(0, source)]\n        while heap:\n            d, u = heapq.heappop(heap)\n            if u in visited:\n                continue\n            visited.add(u)\n            if u == target:\n                return d\n            for v, w in graph[u].items():\n                nd = d + w\n                if v not in dist or nd < dist[v]:\n                    dist[v] = nd\n                    heapq.heappush(heap, (nd, v))\n        return None\n\n    # Parse and validate shipments\n    weight_pattern = re.compile(r'^(\\d+)\\s*(g|kg)$')\n    customer_shipments = defaultdict(list)\n\n    for shipment in shipments:\n        fields = shipment.split('|')\n        if len(fields) != 4:\n            continue\n        customer = fields[0].strip().lower()\n        origin = fields[1].strip()\n        destination = fields[2].strip()\n        weight_str = fields[3].strip()\n\n        match = weight_pattern.match(weight_str)\n        if not match:\n            continue\n        weight_val = int(match.group(1))\n        if weight_val <= 0:\n            continue\n        unit = match.group(2)\n        weight_kg = weight_val / 1000.0 if unit == 'g' else float(weight_val)\n\n        customer_shipments[customer].append((origin, destination, weight_kg))\n\n    # Process each customer\n    results = []\n    for customer in sorted(customer_shipments.keys()):\n        shipment_list = customer_shipments[customer]\n        total_charge = 0\n        unreachable_count = 0\n        reachable_count = 0\n\n        for origin, destination, weight_kg in shipment_list:\n            travel_time = dijkstra(origin, destination)\n            if travel_time is None:\n                unreachable_count += 1\n            else:\n                reachable_count += 1\n                charge = math.ceil(travel_time * weight_kg) + 3\n                total_charge += charge\n\n        if reachable_count >= 3:\n            total_charge = math.floor(total_charge * 0.9)\n\n        results.append((customer, total_charge, unreachable_count))\n\n    return results",
+      "sha256": "66e8780ae0776de19b310a0f10266ac48f26e3e834d11c1f8794ecb30c3366a6",
+      "call_index": 0,
+      "format_mode": "single_fence",
+      "strict_format": false
+    }
+  ],
+  "bindings": {
+    "entry": "invoices",
+    "order": [
+      "invoices"
+    ],
+    "edges": {
+      "invoices": []
+    },
+    "expanded": false,
+    "unused": []
+  },
+  "has_notes": true,
+  "strict_format": false,
+  "format_mode": "single_fence",
+  "artifact_kind": "python",
+  "lock_sha256": "48e9a0eaebaebf7caf6ca89a50da8cdda1333d3ee70b712a24171706bc7e246b",
+  "trace_sha256": "2e9a6f7ca87e4e3c1e7dd7988bd9498aeb37e95c6750154a68e7157c69bdebe6"
+}

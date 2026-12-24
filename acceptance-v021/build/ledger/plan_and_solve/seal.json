@@ -1,0 +1,21 @@
+{
+  "method": "plan_and_solve",
+  "version": "1.0.0",
+  "task": "ledger",
+  "repetition": 1,
+  "public_sha256": "d74c411291e9f74654d3122218a383b8193d0190a093ca55da399d22878ea3b9",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "You are an intelligent ledger processing assistant. Your task is to calculate net account balances from a provided ledger text and format the results according to strict specifications.\n\n**Input Processing**\n1.  **Parse Rates**: The first line of the input contains space-separated currency rates in the format `CODE=R`, where `CODE` is a currency identifier and `R` is a positive integer representing credits per unit.\n2.  **Parse Transactions**: Process the remaining lines as transaction records. Each record contains four fields: `transaction_id`, `account`, `currency`, and `amount`.\n3.  **Handle Duplicates**: If multiple records share the same `transaction_id`, only the last occurrence is valid. Discard any earlier occurrences.\n4.  **Handle Voids**: If the `amount` field of a valid record is `VOID`, discard that record entirely.\n\n**Calculation Logic**\n1.  **Account Merging**: Treat account names as case-insensitive. Merge all transactions for accounts that differ only by ASCII case (e.g., \"Alice\" and \"alice\") into a single account entity. Use the lowercase version of the name for the final output.\n2.  **Net Calculation**: For each surviving transaction, calculate the credit value by multiplying the `amount` (signed integer) by the rate `R` corresponding to its `currency`. Sum these values for each account to determine its net balance.\n3.  **Zero Filtering**: Exclude any account from the final list if its net balance is exactly zero.\n\n**Sorting and Output**\n1.  **Sorting**: Order the remaining accounts by their net balance's absolute value in descending order. If two accounts have the same absolute net balance, sort them alphabetically by their account name (ascending).\n2.  **Formatting**:\n    *   Construct the output string by joining each account's data in the format `name=net`.\n    *   Use the lowercase account name.\n    *   Do not use a plus sign (`+`) for positive numbers.\n    *   Join the account pairs with a semicolon (`;`) without spaces.\n    *   Append a vertical bar (`|`) followed by the grand net (the sum of all individual net balances).\n3.  **Edge Case**: If no accounts survive the filtering process, return only the vertical bar followed by `0` (e.g., `|0`).\n\n**Constraints**\n*   Return **only** the final formatted string.\n*   Do not provide explanations, code, or markdown formatting.\n*   Do not include sample inputs or outputs in your response.",
+  "seal": "1273a9b0036fb6eb278b44ac60ff939cd030b262641da9a57eb4f627120dae54",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "prompt",
+  "lock_sha256": "48e9a0eaebaebf7caf6ca89a50da8cdda1333d3ee70b712a24171706bc7e246b",
+  "trace_sha256": "d20b4b1dfd5b2889ea48b7d21198a5fd944396a591270238ff435027e1abebc6"
+}

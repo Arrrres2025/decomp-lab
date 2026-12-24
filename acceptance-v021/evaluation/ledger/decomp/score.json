@@ -1,0 +1,38 @@
+{
+  "ok": false,
+  "passed": 0,
+  "total": 2,
+  "status": "fail",
+  "strict_passed": 0,
+  "program_sha256": "c179110675b49fe8a2191db75ecce108643cacc3bcd1ceb826f3e55406005fd6",
+  "records": [
+    {
+      "correct": false,
+      "strict_correct": false,
+      "answer": "Based on the rules provided, here is the step-by-step processing of the ledger:\n\n**1. Parse Currency Rates**\n*   USD = 3\n*   EUR = 2\n\n**2. Parse Transactions and Handle Duplicates**\n*   `a Leo USD 7` (ID: a) -> Keep\n*   `b maya EUR -4` (ID: b) -> Keep\n*   `a Leo USD 2` (ID: a) -> Duplicate ID 'a'. Discard the first occurrence (`7`). Keep this one (`2`).\n*   `c LEO EUR 1` (ID: c) -> Keep\n\n**3. Process Surviving Transactions (Convert to Credits)**\n*   **ID a**: Account `Leo`, Currency `USD`, Amount `2`.\n    *   Calculation: $2 \\times 3 = 6$\n*   **ID b**: Account `maya`, Currency `EUR`, Amount `-4`.\n    *   Calculation: $-4 \\times 2 = -8$\n*   **ID c**: Account `LEO`, Currency `EUR`, Amount `1`.\n    *   Calculation: $1 \\times 2 = 2$\n\n**4. Accumulate per Account (Case-Insensitive)**\n*   **Account \"leo\"** (from `Leo` and `LEO`): $6 + 2 = 8$\n*   **Account \"maya\"**: $-8$\n\n**5. Remove Zero Nets**\n*   \"leo\": 8 (Keep)\n*   \"maya\": -8 (Keep)\n\n**6. Sort**\n*   Sort by decreasing absolute net value:\n    *   |8| = 8\n    *   |-8| = 8\n*   Tie-break by ascending alphabetical order:\n    *   \"leo\" comes before \"maya\".\n*   **Order**: leo, maya\n\n**7. Compute Grand Net**\n*   $8 + (-8) = 0$\n\n**8. Final Formatting**\n*   `leo=8;maya=-8|0`\n\nleo=8;maya=-8|0",
+      "normalization": "trim",
+      "raw": "Based on the rules provided, here is the step-by-step processing of the ledger:\n\n**1. Parse Currency Rates**\n*   USD = 3\n*   EUR = 2\n\n**2. Parse Transactions and Handle Duplicates**\n*   `a Leo USD 7` (ID: a) -> Keep\n*   `b maya EUR -4` (ID: b) -> Keep\n*   `a Leo USD 2` (ID: a) -> Duplicate ID 'a'. Discard the first occurrence (`7`). Keep this one (`2`).\n*   `c LEO EUR 1` (ID: c) -> Keep\n\n**3. Process Surviving Transactions (Convert to Credits)**\n*   **ID a**: Account `Leo`, Currency `USD`, Amount `2`.\n    *   Calculation: $2 \\times 3 = 6$\n*   **ID b**: Account `maya`, Currency `EUR`, Amount `-4`.\n    *   Calculation: $-4 \\times 2 = -8$\n*   **ID c**: Account `LEO`, Currency `EUR`, Amount `1`.\n    *   Calculation: $1 \\times 2 = 2$\n\n**4. Accumulate per Account (Case-Insensitive)**\n*   **Account \"leo\"** (from `Leo` and `LEO`): $6 + 2 = 8$\n*   **Account \"maya\"**: $-8$\n\n**5. Remove Zero Nets**\n*   \"leo\": 8 (Keep)\n*   \"maya\": -8 (Keep)\n\n**6. Sort**\n*   Sort by decreasing absolute net value:\n    *   |8| = 8\n    *   |-8| = 8\n*   Tie-break by ascending alphabetical order:\n    *   \"leo\" comes before \"maya\".\n*   **Order**: leo, maya\n\n**7. Compute Grand Net**\n*   $8 + (-8) = 0$\n\n**8. Final Formatting**\n*   `leo=8;maya=-8|0`\n\nleo=8;maya=-8|0",
+      "index": 0,
+      "input_sha256": "60ee967a356fd1b4245040fc7b2711649172faeffdb6ef08a85744f9901609eb",
+      "accepted": false,
+      "error": "",
+      "error_kind": "",
+      "call_count": 1,
+      "receipt_sha256": "5cc2e55230b01b747ad0ad7e42336078746efcff1a721a3bf5f65c9a70a7ec0d"
+    },
+    {
+      "correct": false,
+      "strict_correct": false,
+      "answer": "Let me process this ledger step by step.\n\n**Step 1: Parse currency rates**\n- X = 2\n\n**Step 2: Parse transactions**\n- Transaction 1: id=\"a\", account=\"tom\", currency=\"X\", amount=1\n- Transaction 2: id=\"a\", account=\"tom\", currency=\"X\", amount=VOID\n\nSince transaction_id \"a\" appears twice, only the last occurrence is kept: (a, tom, X, VOID)\n\n**Step 3: Check for VOID**\nThe surviving transaction has amount VOID, so it is discarded entirely.\n\n**Step 4: Accumulate credits per account**\nNo transactions remain, so no accounts have any credits.\n\n**Step 5: Remove zero-net accounts**\nNo accounts exist.\n\n**Step 6-8: Output**\nNo accounts survive, so output only the vertical bar followed by zero.\n\n|0",
+      "normalization": "trim",
+      "raw": "Let me process this ledger step by step.\n\n**Step 1: Parse currency rates**\n- X = 2\n\n**Step 2: Parse transactions**\n- Transaction 1: id=\"a\", account=\"tom\", currency=\"X\", amount=1\n- Transaction 2: id=\"a\", account=\"tom\", currency=\"X\", amount=VOID\n\nSince transaction_id \"a\" appears twice, only the last occurrence is kept: (a, tom, X, VOID)\n\n**Step 3: Check for VOID**\nThe surviving transaction has amount VOID, so it is discarded entirely.\n\n**Step 4: Accumulate credits per account**\nNo transactions remain, so no accounts have any credits.\n\n**Step 5: Remove zero-net accounts**\nNo accounts exist.\n\n**Step 6-8: Output**\nNo accounts survive, so output only the vertical bar followed by zero.\n\n|0",
+      "index": 1,
+      "input_sha256": "f4e5d1c265c73ed40ad129b0eb29b854769fdad8a14ff354ea5c77ea949e500b",
+      "accepted": false,
+      "error": "",
+      "error_kind": "",
+      "call_count": 1,
+      "receipt_sha256": "153973655c0d6a7dbbf244ba4dbeed67042f679cf7eda3a9de515e06087d30a6"
+    }
+  ]
+}

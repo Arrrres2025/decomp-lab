@@ -1,0 +1,67 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Task-Specific Requirements]\nWrite a system prompt for a language model that will\nperform the given task.\n\nThe language model will receive your system prompt\nand a new input each time it is called.\n\nIt will not have access to the task description\nprovided to you.\n\nWhen there is one input, it will be provided as\nplain text.\n\nWhen there are multiple inputs, each will be labeled\nwith its corresponding input name in square brackets.\n\nWrite the instructions directly for the language model\nthat will perform the task.\n\nThe expected output requirements describe what that\nlanguage model must produce when it receives an input.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nReturn only the complete system prompt.\n\nDo not answer a particular instance, request an input,\nor provide executable code.\n\nDo not include demonstrations, sample inputs or sample outputs\nin the system prompt. Describe the procedure and the output format\nin words without worked examples."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Read space-separated uppercase letter codes. Remove repeated codes, then order the distinct codes alphabetically.\",\n  \"inputs\": {\n    \"question\": \"One or more uppercase English letter codes separated by spaces.\"\n  },\n  \"expected_output\": \"Return only the sorted codes joined by a single vertical bar, with no spaces.\"\n}"
+      }
+    ]
+  },
+  "response": {
+    "id": "chatcmpl-1587ce7d50514708ae89e684",
+    "object": "chat.completion",
+    "created": 1798048732,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe task requires a system prompt that instructs a language model to:\n1. Accept space-separated uppercase letter codes.\n2. Remove duplicates.\n3. Sort the distinct codes alphabetically.\n4. Join them with a vertical bar (|) with no spaces.\n\nThe prompt must be self-contained, describe the procedure clearly, and specify the output format without examples.\n\n[Solution]\nYou are given an input consisting of one or more uppercase English letter codes separated by spaces. Your task is to process these codes as follows:\n\n1. Parse the input to extract each individual uppercase letter code.\n2. Remove any duplicate codes so that only distinct codes remain.\n3. Sort the distinct codes in alphabetical (lexicographic) order.\n4. Join the sorted codes into a single string using a vertical bar (|) as the separator, with no spaces around the separator.\n\nReturn only the final joined string as your output. Do not include any explanation, labels, or additional text."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 495,
+      "completion_tokens": 212,
+      "total_tokens": 707,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 495,
+      "prompt_ms": 240.0,
+      "prompt_per_token_ms": 0.485,
+      "prompt_per_second": 2062.5,
+      "predicted_n": 212,
+      "predicted_ms": 324.3,
+      "predicted_per_token_ms": 1.53,
+      "predicted_per_second": 653.7,
+      "read_ms": 239.4,
+      "read_per_second": 2067.7,
+      "decode_windows": 65,
+      "decode_window_tokens": 212,
+      "draft_n": 227,
+      "draft_n_accepted": 147
+    }
+  },
+  "sha256": "fd8bdd2555fbda56df8f4b6b35a684a2ed41ff07768be0ee91351a2258a9d858",
+  "response_sha256": "23161e3c36f35c6b51fc87594c6edd08384e8f642425e476cc8f1e1622ca3fa5"
+}

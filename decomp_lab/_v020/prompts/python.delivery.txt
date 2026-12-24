@@ -1,0 +1,6 @@
+[Output Requirements]
+Return only one complete Python function definition,
+starting with the supplied def header.
+
+Do not include the module preamble, test cases,
+Markdown formatting, or explanatory text.

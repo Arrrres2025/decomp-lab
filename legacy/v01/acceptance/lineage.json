@@ -1,0 +1,211 @@
+{
+  "previous_build_lock": "ce9ee5db6d4a3d42d983b82481444a3bbac090496f6030ba279e0aaf78047d8c",
+  "reused": [
+    {
+      "record": "build/codes/mot/calls/0000.json",
+      "request": "f8c9169f76f2c7fe384d694b238e0392d46ad4c3c0f3fbbe7ee39af0cd4336bc",
+      "response": "899a11eab156ad43d885af0f0692eaf5322bd6cabe7c3b436e61bb01b8a1438f"
+    },
+    {
+      "record": "build/codes/least_to_most/calls/0000.json",
+      "request": "b3c1b9d1b56cee123b17e5d26542c57f281348d52549b41c6e78b384b5f0d3a7",
+      "response": "5333e679bc53bdd6dc7c3e3124582591187d9ad01bc27f5f6164b0e205d419de"
+    },
+    {
+      "record": "build/codes/least_to_most/calls/0001.json",
+      "request": "10669fe80e5aba3fdb1f975bb2e837637857f3b32a38c249dca5d574e3f5640b",
+      "response": "d3fe6322a2b6839cc3a82a42e7fac481d76a318894f3a5469682b245d2477d42"
+    },
+    {
+      "record": "build/codes/least_to_most/calls/0002.json",
+      "request": "0d8a7cf7fd1aea42dcd387a34a82025a8bffb5d07252a9ea892fba7001f7db53",
+      "response": "6f9ca2e601dbfd5453c3637fc7cada735a648444466314c6c03d173e9ae72546"
+    },
+    {
+      "record": "build/codes/least_to_most/calls/0003.json",
+      "request": "f932f3d6e426e88c990426cde33543f13becb5b46e3e53b523bb1a79888d089c",
+      "response": "cac3d248764bfab5885a29bca4a76b64e9b8b27ebb5477c335a95eb2be299aac"
+    },
+    {
+      "record": "build/codes/least_to_most/calls/0004.json",
+      "request": "228eea4daeca32bf32bc956aea8371f9749316feeceb2f929a5e93ad648c7ff3",
+      "response": "0b03d4c15b9fd80aee0c7cf0229b9b12ad6c5e1067cd688880b90bcdadc92cad"
+    },
+    {
+      "record": "build/codes/decomp/calls/0000.json",
+      "request": "3199a36ba67580651a1192760795bf7f172db440d1e0119cd6b1d7f0f62e3215",
+      "response": "987cd5b74e2b4e867cfae48a781f0f54bb18feff06b96ae41e21fa179a11da32"
+    },
+    {
+      "record": "build/codes/decomp/calls/0001.json",
+      "request": "18c18d4735b3176527ea2126db5d5fc1cfd183b941e64bcbb52211c28d761851",
+      "response": "a77e410a5200c39796ce37fb26efb5dc9ad71cec199ac5543c20555d03bb5bbb"
+    },
+    {
+      "record": "build/codes/decomp/calls/0002.json",
+      "request": "c09d29690b3d3de1a9f7d9ac0824289e358919ea058bc432215f181bbfd6aad0",
+      "response": "ebb9d95c227c9d240459dbe9c5daecb4f488ee8e53febfc616d0cc004f266f3c"
+    },
+    {
+      "record": "build/codes/decomp/calls/0003.json",
+      "request": "1351afa1f005505b3f08ac502953196c6ad57df5eebec77cda78fc50dc02198d",
+      "response": "8f1d8c4b97372411d50fe7484f404bb4bb206284b20cc782a1f712f36be4aa1e"
+    },
+    {
+      "record": "build/codes/decomp/calls/0004.json",
+      "request": "9971969e158faf60811ca928c1b355d3567dd744c4c284bfb044fd64a7a6a419",
+      "response": "0445acdcd1c3ca44717b43dd7424a0e182645446c8c9d7ed745039a2fb33a80b"
+    },
+    {
+      "record": "build/span/direct/calls/0000.json",
+      "request": "a5ef8100f61e6685017ba3f7bab40e2f95bb2184458f29116bc87a9008a966c8",
+      "response": "0b1a23abee764f36f9269e48c2051c84d9853f3a58bb341a0e4ead4d3ddfcd8a"
+    },
+    {
+      "record": "build/span/plan_and_solve/calls/0000.json",
+      "request": "e1ea85b25b70c07e1b447eb67be29e8633b16ff7c5b39cc535a5c2907b25f94b",
+      "response": "647557a44dc599585d7cb730d87888e436758dc64a131d2367fd1a8d2e74ac14"
+    },
+    {
+      "record": "build/span/mot/calls/0000.json",
+      "request": "714da9685a5c05aea99ae035caac9423edc495981cbc827d72995b430dd99ba1",
+      "response": "bb61c2f5b89ba3f536990b041aa254f3563e689406432ed360b3b7e1b91871af"
+    },
+    {
+      "record": "build/span/mot/calls/0001.json",
+      "request": "fc925647596d92feda72d48ad2aeb130cb3544923a6b7ca36fcc2af1bc3e81da",
+      "response": "cd53f35f9fcbcd55a1ed16e2807c16030ad99f77e6a97324726aed359462fc9a"
+    },
+    {
+      "record": "build/span/least_to_most/calls/0000.json",
+      "request": "9cb3f0ba4f7928fe7f7b2526dc9dc54898eab58c9c129c506a5c1567edaf0edb",
+      "response": "9f61ff95663c5751d5098865dfcd4872c9d352b7a2b3fdd58fb2bd319a43b03c"
+    },
+    {
+      "record": "build/span/least_to_most/calls/0001.json",
+      "request": "ecff88e095afb871a67a2dce04a887ace45b0b99fe68b591852bf0225b8d3e16",
+      "response": "f55e18e644ed0ba5904b75c17e953cb2a37ee615c2a6ce537cdeeba0bb1e3c5b"
+    },
+    {
+      "record": "build/span/least_to_most/calls/0002.json",
+      "request": "a63fdfe20a91ec5dac5f22715e74fa994eee6639ff74575cafcb757a765e7c9c",
+      "response": "0ed82cb1e331034b6bce9ed9d2333299ee4d758b8b8a616773158405cdbbb30a"
+    },
+    {
+      "record": "build/span/least_to_most/calls/0003.json",
+      "request": "64b617d679d2a05781ed5b33222fa9ec99aa910b875a770aa7d6389bcbd540a0",
+      "response": "9594d8f6e779fe53a96f37832be957257af45ea842a581dd964d678fec19ef1a"
+    },
+    {
+      "record": "build/span/least_to_most/calls/0004.json",
+      "request": "6bdbea3767abc76ed4dd2b44721cbd8b0c0dc4782dd3083b1e50f543cf40cf7f",
+      "response": "5ab96cc966ef3b894e64b47093ebdfaf146b038c3568815d34fc00ee9ed35ea2"
+    },
+    {
+      "record": "build/span/decomp/calls/0000.json",
+      "request": "034bb0465be0799543e1dead516024ab8b3f0c95c825002512b37e3ce1210fa4",
+      "response": "faccdd987e448641dcee27718459e1b66d3c94dc2c700bbc5e791971f280572b"
+    },
+    {
+      "record": "build/span/decomp/calls/0001.json",
+      "request": "9230775c02ab870b1ab37fe6632e7af04dec1e1248b7dd4ee6178300ce49cb61",
+      "response": "30fb4901512a441968156b819541f354dde459660909f35d66a0a8da06c71435"
+    },
+    {
+      "record": "build/span/decomp/calls/0002.json",
+      "request": "37a5db206950ce09a123e6fdb4c86f03aa6a7c6c09bf34e319e2688b50f14cb0",
+      "response": "a387321f5658f0809735991b0c5e9fda0f4a3b99baae883bf1a1e3676582446b"
+    },
+    {
+      "record": "build/span/decomp/calls/0003.json",
+      "request": "58b9e514ffa181378609f7548c7f96e5f5fff4ebdd0e89cc32b1373e03bb90d2",
+      "response": "54a3004cfe776590c2f71baac94ba1f0a34363fca040f2d947e03d10731b683f"
+    },
+    {
+      "record": "build/streak/direct/calls/0000.json",
+      "request": "53187e34566ea4f9f5538e14f3cac8314daf57f605c36444669887c8aad0abe9",
+      "response": "c6e70c1d6df227c79dd3d8bc7a66d668c412b878f90daee03bb205e846749b81"
+    },
+    {
+      "record": "build/streak/plan_and_solve/calls/0000.json",
+      "request": "97656e61e6274c683110c25b604533e2f42a68e2f59a4a87eaa72d2771d922c4",
+      "response": "f9ff26cce00682f085c3532d78da0c25b7076e273b0952917aed5d1b08fe605b"
+    },
+    {
+      "record": "build/streak/mot/calls/0000.json",
+      "request": "582920a9878bf98ce3a6b318af9fd25d7359cdeeecf06681bfa66a7671870f3d",
+      "response": "31ca26bbbd75e6b72975105c40e6882d9e8ecb8321b73e8e32616e7709a97ee4"
+    },
+    {
+      "record": "build/streak/mot/calls/0001.json",
+      "request": "43affcabcb0cfa8398df311e4cc4139120e700fbf091735301e51769d068f543",
+      "response": "1e0b30e7bc7bdc6a6b794c0cb54d472e04cd464fe797df3d3f6c673e0c0eca21"
+    },
+    {
+      "record": "build/streak/least_to_most/calls/0000.json",
+      "request": "2c38a97aaf9f82a67049a0e93c11a3ccdc6cfb487b7756de63a6b922df7b1b58",
+      "response": "7071d1dd638dca3cac340ad85522d263d4b5873ab91e33759d0c7a63f945f76b"
+    },
+    {
+      "record": "build/streak/least_to_most/calls/0001.json",
+      "request": "1738f4daaf031dfccaaef15f37e8e59132e354202426efc8de2947d8a9d198a9",
+      "response": "5dd0f08a04a23a164fe19bfa28f1ab98aa0f1dc9dd9f02191e9cde6699610930"
+    },
+    {
+      "record": "build/streak/least_to_most/calls/0002.json",
+      "request": "40635b02cd903a07efb6a08644cb19c60b9c3a63e30995e3e1ecfa09eea7eb81",
+      "response": "683f25a44a5482f9d7c7b7939ffd67b09cc2c1cdbd12bb0912d06daa44265cd9"
+    },
+    {
+      "record": "build/streak/least_to_most/calls/0003.json",
+      "request": "ea27048f469863c218939b71dab321d8a4ca1a75f6fb6c71d3d5a4e6b35f234a",
+      "response": "6cdfddf79da21eca28300818c2060f9b093f05925d495cfceddc486997cc271e"
+    },
+    {
+      "record": "build/streak/least_to_most/calls/0004.json",
+      "request": "1bde5a124ef2285d8752c98c9ae7f6f00e6e1cdb53924936a4797e38a6e555b0",
+      "response": "c4683faff51170807ecbe3e2f8def9dc7d7828ab655dcc918457f80537750367"
+    },
+    {
+      "record": "build/streak/least_to_most/calls/0005.json",
+      "request": "a62f9b057ee749311defd493e52a629a58f34e486ef26a8c9537b3a3c05313d6",
+      "response": "e725e53a4d9800d8f9e7a04d79d682ee26bf0b7081f5287c19e0ccb1f09b19f5"
+    },
+    {
+      "record": "build/streak/least_to_most/calls/0006.json",
+      "request": "357b90ad9a0b0cf4d3f0ea0b27a02e15b20a4f215369766d95ffde3de8939603",
+      "response": "abc4c021333a01f6a2a700f4aa53e867c27c46368d4c914bc9c9e8e0fbe202e8"
+    },
+    {
+      "record": "build/streak/least_to_most/calls/0007.json",
+      "request": "0f63fa3f7a838fae711073bb16d6c7ca127a0c82c8b0f4dbbc2c68e1ffc06a94",
+      "response": "fcc99341d21a6732f439dc1ab00f1f6504a49c464204b9d5a01278dcf9797a65"
+    },
+    {
+      "record": "build/streak/least_to_most/calls/0008.json",
+      "request": "5254e4c53606e85c2cf226e0f87fae4e54b18fd43dd049759d8be1954f7941a4",
+      "response": "de90ad48bb4802b2a523798a7625d5e629e689f109f721e9a5a961a3672bb6e9"
+    },
+    {
+      "record": "build/streak/decomp/calls/0000.json",
+      "request": "b6428202b82f4ec3870dbb27d03ec1c371485179347cd621bbc882b4b199c16b",
+      "response": "09044db5b9c6b3e7ee897818fa8efb9e61ac2bd868dc9f6e173fe9664e548b44"
+    },
+    {
+      "record": "build/streak/decomp/calls/0001.json",
+      "request": "e99114f20a29b60193e64a438412d1d80f1952098dbfdc582aae24e2cb065224",
+      "response": "a6652c71961a775421efed16d8270ea6290bab85cd3cd2553c84b47783925fdb"
+    },
+    {
+      "record": "build/streak/decomp/calls/0002.json",
+      "request": "6900c21dcbd58c29813131e4af5de96e5165b970faa207a687105431835bf5c1",
+      "response": "312f8d98a41b7ec2032455f21c6c7cd6713da031ecbb7151d26b636321d0a245"
+    },
+    {
+      "record": "build/streak/decomp/calls/0003.json",
+      "request": "2a605c3ec0a031ee120a1f9a6f67f79598d0e1cc7b92ebf51f26ae158965befe",
+      "response": "13da9587671714c75ca5ba36b45b6422595b659f484665352f2a25a52b3e1d25"
+    }
+  ],
+  "change": "Common text delivery instruction excludes generated demonstrations. All five text deliveries and all execution calls are new."
+}

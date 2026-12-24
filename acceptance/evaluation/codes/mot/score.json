@@ -1,0 +1,52 @@
+{
+  "ok": true,
+  "passed": 3,
+  "total": 3,
+  "status": "pass",
+  "strict_passed": 3,
+  "program_sha256": "4ab9184a4e1c983c364e02398cb4ae4875766d814f80f10a60c6aff77d29a652",
+  "records": [
+    {
+      "correct": true,
+      "strict_correct": true,
+      "answer": "BLUE|RED|TEAL",
+      "normalization": "trim",
+      "raw": "BLUE|RED|TEAL",
+      "index": 0,
+      "input_sha256": "8400f4acf60b5c1544f6649960c27a4808d9ebb2836ad3036755cbfcafd20992",
+      "accepted": true,
+      "error": "",
+      "error_kind": "",
+      "call_count": 1,
+      "receipt_sha256": "7d357d6494378f08cedce5bf640dd3e8558278e0abc09e7a6d089e6bd88b548b"
+    },
+    {
+      "correct": true,
+      "strict_correct": true,
+      "answer": "A|AA|ZZ",
+      "normalization": "trim",
+      "raw": "A|AA|ZZ",
+      "index": 1,
+      "input_sha256": "b2f0d08670528a6c6fe802cca71ef34d381aa221a8bed0d734120860275678d9",
+      "accepted": true,
+      "error": "",
+      "error_kind": "",
+      "call_count": 1,
+      "receipt_sha256": "cb0094ac3ff7f739cd776d7411311ff2d0e01f600e707019fe5e734c0a6e8875"
+    },
+    {
+      "correct": true,
+      "strict_correct": true,
+      "answer": "K",
+      "normalization": "trim",
+      "raw": "K",
+      "index": 2,
+      "input_sha256": "204e01c03d5ffd7acb24ad881ccd24e93b85bce2e67bf3a0ce161bbfcc14291a",
+      "accepted": true,
+      "error": "",
+      "error_kind": "",
+      "call_count": 1,
+      "receipt_sha256": "a2da70b910f98fecf8349271e1b4df3d97b47ed5caa517d1fdbebfdb355eda5a"
+    }
+  ]
+}

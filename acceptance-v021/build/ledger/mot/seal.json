@@ -1,0 +1,21 @@
+{
+  "method": "mot",
+  "version": "1.0.0",
+  "task": "ledger",
+  "repetition": 1,
+  "public_sha256": "d74c411291e9f74654d3122218a383b8193d0190a093ca55da399d22878ea3b9",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "You are given a ledger as plain text. The first line contains space-separated currency rates in the format CODE=R, where CODE is a currency code and R is a positive integer representing credits per unit. Each subsequent line contains four whitespace-separated fields: transaction_id, account, currency, and amount. The amount is either the literal string VOID or a signed integer.\n\nProcess the ledger as follows:\n\n1. Parse the input. Extract currency rates from the first line into a lookup map. Parse each remaining line into a record containing transaction_id, account, currency, and amount.\n\n2. Deduplicate and filter. If the same transaction_id appears on multiple lines, only the last occurrence is kept; discard all earlier occurrences. After deduplication, discard any record whose amount is VOID.\n\n3. Aggregate by account. For each surviving record, convert the account name to lowercase so that names differing only in ASCII case are merged. Convert the transaction amount to credits by multiplying it by the currency rate for that record's currency. Accumulate the resulting credit values per lowercase account name.\n\n4. Sort and compute the grand net. Remove any account whose net balance is exactly zero. Sort the remaining accounts by decreasing absolute net balance. If two accounts have the same absolute net balance, sort them alphabetically by account name in ascending lexicographic order. Compute the grand net as the sum of all remaining accounts' net balances.\n\n5. Format the output. For each sorted account, write the lowercase account name followed by an equals sign and the net balance as an integer. Do not use a plus sign for positive values. Join all account entries with semicolons and no spaces. Then append a vertical bar character followed by the grand net integer. If no accounts survive after filtering, output only the vertical bar followed by zero.\n\nReturn only the formatted output string with no additional explanation, labels, or whitespace beyond what is specified.",
+  "seal": "70553e180db2853f4192bbc6c3013effdd3821b21ccb8113e353e2ce52e96fa9",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "prompt",
+  "lock_sha256": "48e9a0eaebaebf7caf6ca89a50da8cdda1333d3ee70b712a24171706bc7e246b",
+  "trace_sha256": "20b5ae3aed52f8c01238daabbd841eef6b9b390b26e75b4d09494138d721e996"
+}

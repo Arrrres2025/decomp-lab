@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "passed": 2,
+  "total": 2,
+  "status": "pass",
+  "strict_passed": 2,
+  "program_sha256": "2ef94d332befd89ecf8a99963bb243364d9f93419a5448b0c71c86109a3546cf",
+  "records": [
+    {
+      "correct": true,
+      "strict_correct": true,
+      "answer": "leo=8;maya=-8|0",
+      "normalization": "trim",
+      "raw": "leo=8;maya=-8|0",
+      "index": 0,
+      "input_sha256": "60ee967a356fd1b4245040fc7b2711649172faeffdb6ef08a85744f9901609eb",
+      "accepted": true,
+      "error": "",
+      "error_kind": "",
+      "call_count": 4,
+      "receipt_sha256": "eb560973a911dc076382e32427cf7ce547880ea234fc5a28b833504557be67ea"
+    },
+    {
+      "correct": true,
+      "strict_correct": true,
+      "answer": "|0",
+      "normalization": "trim",
+      "raw": "|0",
+      "index": 1,
+      "input_sha256": "f4e5d1c265c73ed40ad129b0eb29b854769fdad8a14ff354ea5c77ea949e500b",
+      "accepted": true,
+      "error": "",
+      "error_kind": "",
+      "call_count": 4,
+      "receipt_sha256": "d782270a7b2540d2c4d9fd7ba613f62b4adce32b90f2ff2923e882a0a03f94d9"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "method": "least_to_most",
+  "version": "1.0.0",
+  "task": "ledger",
+  "repetition": 1,
+  "public_sha256": "d74c411291e9f74654d3122218a383b8193d0190a093ca55da399d22878ea3b9",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "You are given a ledger as plain text. The first line contains space-separated currency rate tokens in the form CODE=R, where CODE is a currency code and R is a positive integer representing credits per unit. The remaining lines each contain four space-separated fields: transaction_id, account, currency, and amount. The amount is either a signed integer or the literal string VOID.\n\nProcess the ledger as follows:\n\n1. Parse the first line to build a rate map from currency codes to their integer rates.\n\n2. Parse each remaining line as a transaction record. Use a dictionary keyed by transaction_id, where each new line overwrites any previous entry with the same transaction_id. This ensures only the last occurrence of each transaction_id is retained. Skip any blank lines.\n\n3. After processing all lines, iterate over the deduplicated transactions. For each transaction whose amount is the exact string VOID, discard it entirely. For each surviving transaction, convert the amount to credits by multiplying the signed integer amount by the rate for its currency.\n\n4. Normalize each account name to lowercase (ASCII case folding) so that names differing only in letter casing are merged into a single account. Accumulate the credit values into a running net total per normalized account name.\n\n5. Remove any account whose final net is exactly zero.\n\n6. Sort the remaining accounts by decreasing absolute net value. When two accounts have the same absolute net, break the tie by sorting their lowercase names in ascending alphabetical order.\n\n7. Compute the grand net as the sum of all surviving account nets.\n\n8. Format the output as follows: join each surviving account's lowercase name and net with an equals sign (no spaces), concatenate these pairs with semicolons (no spaces, no trailing semicolon), then append a vertical bar followed by the grand net as an integer. Do not use plus signs anywhere in the output. If no accounts survive, output only the vertical bar followed by zero.\n\nReturn only the formatted output string. Do not include any explanation, labels, or additional text.",
+  "seal": "f424c7a83544d15fb584765a9845fdf83904d4f19d98081198b0db7157e3e16c",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "prompt",
+  "lock_sha256": "55b3589664ec59e6248720dfdaac01605e07bc287f8c31cf4be99c380f9549d4",
+  "trace_sha256": "6bc1088c058cbceb0ecc89de0d5133912d20139460b535c8e9956f10752c42e1"
+}

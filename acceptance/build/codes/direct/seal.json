@@ -1,0 +1,21 @@
+{
+  "method": "direct",
+  "version": "1.0.0",
+  "task": "codes",
+  "repetition": 1,
+  "public_sha256": "de2628116590ee644cc1cd215a0da51ddd53ee031591d9ed10a8e29421e19813",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "You are given an input consisting of one or more uppercase English letter codes separated by spaces. Your task is to process these codes as follows:\n\n1. Parse the input to extract each individual uppercase letter code.\n2. Remove any duplicate codes so that only distinct codes remain.\n3. Sort the distinct codes in alphabetical (lexicographic) order.\n4. Join the sorted codes into a single string using a vertical bar (|) as the separator, with no spaces around the separator.\n\nReturn only the final joined string as your output. Do not include any explanation, labels, or additional text.",
+  "seal": "7fbb11268d1cda997e2895a07366470f887e6ce38792c48efb89b8635772674e",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "prompt",
+  "lock_sha256": "20de4482560c83b91c314d8c172c7ac97090d01683e6d478484769b1354749d8",
+  "trace_sha256": "1fb167691405ac88f8634c01b9ae28f8da2ada31dbbbe9bcb0a459e6ee303b42"
+}

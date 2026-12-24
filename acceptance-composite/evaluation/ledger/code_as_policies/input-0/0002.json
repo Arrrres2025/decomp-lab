@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are given a JSON object representing a dictionary of account names and their corresponding net balances. Your task is to format this dictionary into a specific string.\n\nFollow these steps:\n1. If the dictionary is empty, return the string '|0'.\n2. Otherwise, sort the accounts by their absolute net balance in decreasing order. If two accounts have the same absolute net balance, sort them alphabetically by account name (case-sensitive).\n3. For each account, create a pair in the format 'name=net', where 'name' is the lowercase version of the account name and 'net' is the net balance. Do not include a plus sign for positive net balances.\n4. Join all the pairs with semicolons, without any spaces.\n5. Append a vertical bar '|' followed by the grand net, which is the sum of all account nets.\n\nReturn only the final formatted string."
+      },
+      {
+        "role": "user",
+        "content": "USD=3 EUR=2\na Leo USD 7\nb maya EUR -4\na Leo USD 2\nc LEO EUR 1"
+      }
+    ]
+  },
+  "sha256": "ff6d879fbe4c7bda4ecef5234d67ce338f07b84e1e81753475b7610d93832fed",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 244,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-dbf16a03af5e4b9d986e2fb7",
+    "object": "chat.completion",
+    "created": 1798052499,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "USD=5;EUR=-1;leo=2;maya=-4|2"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 244,
+      "completion_tokens": 18,
+      "total_tokens": 262,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 244,
+      "prompt_ms": 73.7,
+      "prompt_per_token_ms": 0.302,
+      "prompt_per_second": 3310.7,
+      "predicted_n": 18,
+      "predicted_ms": 89.3,
+      "predicted_per_token_ms": 4.961,
+      "predicted_per_second": 201.6,
+      "read_ms": 72.4,
+      "read_per_second": 3370.2,
+      "decode_windows": 12,
+      "decode_window_tokens": 18,
+      "draft_n": 27,
+      "draft_n_accepted": 8
+    }
+  },
+  "response_sha256": "8de4c1f8f3c45788a321cfe3bd7487ed00753a8ec55371d305558ebba57ef507"
+}

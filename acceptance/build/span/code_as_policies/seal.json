@@ -1,0 +1,42 @@
+{
+  "method": "code_as_policies",
+  "version": "0.2.0",
+  "task": "span",
+  "repetition": 1,
+  "public_sha256": "f63fa404d8a353839056116d908113f95c5713ebf557cb5724f0027344f2474e",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "def span(values):\n    return max(values) - min(values)",
+  "seal": "2912a6146ee112f239686ae6edf9d7a59030b417b5af94fd616fcad1916d0bb1",
+  "modules": [
+    {
+      "name": "span",
+      "dependencies": [],
+      "references": [],
+      "implementation": "def span(values):\n    return max(values) - min(values)",
+      "sha256": "2912a6146ee112f239686ae6edf9d7a59030b417b5af94fd616fcad1916d0bb1",
+      "call_index": 0,
+      "format_mode": "raw",
+      "strict_format": true
+    }
+  ],
+  "bindings": {
+    "entry": "span",
+    "order": [
+      "span"
+    ],
+    "edges": {
+      "span": []
+    },
+    "expanded": false,
+    "unused": []
+  },
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "python",
+  "lock_sha256": "20de4482560c83b91c314d8c172c7ac97090d01683e6d478484769b1354749d8",
+  "trace_sha256": "e9cc01e5874b05309196284c81f7f55999fdb408b1ae9c1c0f86fef244f4f463"
+}

@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Task-Specific Requirements]\nImplement the given task as a Python function.\n\nUse the exact Python function header provided in\nthe input, including the function name, parameters,\ndefault values, and type annotations.\n\nThe supplied module preamble will already be available\nin the final program.\n\nPlace any additional imports and private helper\nfunctions inside the function body.\n\n[Method]\nFirst understand the task and devise a plan for developing the requested solution.\nThen carry out that plan step by step to produce the complete solution.\n\nWrite the plan in your working notes before the submission.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nReturn only one complete Python function definition,\nstarting with the supplied def header.\n\nDo not include the module preamble, test cases,\nMarkdown formatting, or explanatory text."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Return the range of a nonempty list of integers. The range is the maximum minus the minimum. Do not change the list.\",\n  \"function_header\": \"def span(values):\",\n  \"expected_output\": \"Return the range as an integer.\",\n  \"module_preamble\": \"\"\n}"
+      }
+    ]
+  },
+  "sha256": "e1ea85b25b70c07e1b447eb67be29e8633b16ff7c5b39cc535a5c2907b25f94b",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 456,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-6779b5419a5b40ff8475a5a9",
+    "object": "chat.completion",
+    "created": 1798052306,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\n1.  **Understand the Goal**: The objective is to calculate the range of a list of integers, defined as the difference between the maximum and minimum values in the list. The original list must not be modified.\n2.  **Function Signature**: The function must be named `span` and take a single argument `values`.\n3.  **Constraints**:\n    *   Input is a nonempty list of integers.\n    *   Do not change the input list (no in-place sorting or modification).\n    *   Return an integer.\n4.  **Implementation Plan**:\n    *   Use Python's built-in `max()` and `min()` functions to find the maximum and minimum values in the `values` list.\n    *   Subtract the minimum from the maximum.\n    *   Return the result.\n5.  **Refinement**: The built-in `max()` and `min()` functions do not modify the list and are efficient. This perfectly satisfies all requirements.\n\n[Solution]\ndef span(values):\n    return max(values) - min(values)"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 456,
+      "completion_tokens": 231,
+      "total_tokens": 687,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 456,
+      "prompt_ms": 111.2,
+      "prompt_per_token_ms": 0.244,
+      "prompt_per_second": 4100.7,
+      "predicted_n": 231,
+      "predicted_ms": 310.1,
+      "predicted_per_token_ms": 1.342,
+      "predicted_per_second": 744.9,
+      "read_ms": 109.8,
+      "read_per_second": 4153.0,
+      "decode_windows": 61,
+      "decode_window_tokens": 231,
+      "draft_n": 255,
+      "draft_n_accepted": 172
+    }
+  },
+  "response_sha256": "88d4d177ced425a629a40b338b3bc60924f1c31b9fde32c4d5644144fb1cd10f"
+}

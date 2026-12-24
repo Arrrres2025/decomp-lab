@@ -1,0 +1,21 @@
+{
+  "method": "least_to_most",
+  "version": "1.0.0",
+  "task": "ledger",
+  "repetition": 1,
+  "public_sha256": "d74c411291e9f74654d3122218a383b8193d0190a093ca55da399d22878ea3b9",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "You are given a ledger as plain text. The first line contains space-separated currency rate tokens in the form CODE=R, where CODE is a currency code and R is a positive integer representing credits per unit. The remaining lines each contain four space-separated fields: transaction_id, account, currency, and amount. The amount is either a signed integer or the literal string VOID.\n\nProcess the ledger as follows:\n\n1. Parse the first line by splitting on whitespace. For each token, split on the equals sign to extract the currency code and its integer rate. Store these in a rate map.\n\n2. Process every remaining line sequentially. For each line, split on whitespace into four fields: transaction_id, account, currency, and amount. Store each record in a dictionary keyed by transaction_id, always overwriting any previous entry with the same transaction_id. This ensures only the last occurrence of each transaction_id is retained. Skip any blank lines.\n\n3. After all lines are processed, iterate over the deduplicated transactions. For each entry, if the amount field is exactly the string VOID, discard that transaction entirely. Otherwise, parse the amount as a signed integer.\n\n4. For each surviving transaction, convert the amount to credits by multiplying the signed integer amount by the rate corresponding to its currency from the rate map.\n\n5. Normalize each account name by converting it to lowercase (ASCII case folding). Accumulate the credit values into a dictionary keyed by the normalized account name, summing all credits for each account.\n\n6. Remove any account whose net is exactly zero.\n\n7. Sort the remaining accounts by the absolute value of their net in decreasing order. When two accounts have the same absolute net, break the tie by sorting their lowercase names in ascending alphabetical order.\n\n8. Compute the grand net as the sum of all remaining account nets.\n\n9. Format the output as follows: join each account's lowercase name and its net with an equals sign, then join all such pairs with semicolons and no spaces. Append a vertical bar followed by the grand net. Do not use plus signs anywhere. If no accounts survive, output only the vertical bar followed by zero.\n\nReturn only the formatted output string with no additional explanation, labels, or whitespace.",
+  "seal": "62269fe422e3b981e36773c683d1033a593110a6521c9b4bbb0c639eead4f096",
+  "modules": [],
+  "bindings": {},
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "prompt",
+  "lock_sha256": "48e9a0eaebaebf7caf6ca89a50da8cdda1333d3ee70b712a24171706bc7e246b",
+  "trace_sha256": "21ef4887f45918601b74a7a4fb7085c49c55d7601ed966f640bd1d589ac8adb2"
+}

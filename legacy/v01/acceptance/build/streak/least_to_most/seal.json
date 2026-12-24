@@ -1,0 +1,14 @@
+{
+  "method": "least_to_most",
+  "version": "1.0.0",
+  "task": "streak",
+  "public_sha256": "f909c5f820b9ea17ba9f15408d38019cf8014f63bf179bffa4c389fe782424ed",
+  "policy_sha256": "8e690595183f4b2ffce81965b00e86e80d910a919a67b44625f256af6eff3064",
+  "status": "built",
+  "error": "",
+  "artifact": "def longest_streak(readings, threshold):\n    current_streak = 0\n    max_streak = 0\n    for reading in readings:\n        if reading is None:\n            current_streak = 0\n        elif reading >= threshold:\n            current_streak += 1\n            if current_streak > max_streak:\n                max_streak = current_streak\n        else:\n            current_streak = 0\n    return max_streak",
+  "seal": "7403b4114e36764185fd5f2814065184dab02e92d5886a93236aecfc576d3b04",
+  "has_notes": true,
+  "lock_sha256": "fead72db656973288e2ec4d4f69643c9a78eacdf3835e0e4bbdbbffd4f558200",
+  "trace_sha256": "e2c4fda51767e9f9ac431bace51047f2519a0c60adf3bc83198598eb95b52ecb"
+}

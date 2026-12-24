@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You will receive a string containing one or more uppercase English letter codes separated by spaces. Your task is to process these codes by first removing any duplicate codes, then sorting the remaining distinct codes in alphabetical order. Finally, join the sorted codes together using a single vertical bar character ('|') as the separator, ensuring there are no spaces in the resulting string. Return only this final formatted string as your output."
+      },
+      {
+        "role": "user",
+        "content": "TEAL RED RED BLUE"
+      }
+    ]
+  },
+  "sha256": "1abb0e8b41947cfb93144562ab708286c3729f097b84a91490ef75b795590502",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 114,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-f78893a4d1a04802bca5d919",
+    "object": "chat.completion",
+    "created": 1798052343,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "BLUE|RED|TEAL"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 114,
+      "completion_tokens": 7,
+      "total_tokens": 121,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 114,
+      "prompt_ms": 60.4,
+      "prompt_per_token_ms": 0.53,
+      "prompt_per_second": 1887.4,
+      "predicted_n": 7,
+      "predicted_ms": 23.4,
+      "predicted_per_token_ms": 3.343,
+      "predicted_per_second": 299.1,
+      "read_ms": 60.1,
+      "read_per_second": 1896.8,
+      "decode_windows": 4,
+      "decode_window_tokens": 7,
+      "draft_n": 16,
+      "draft_n_accepted": 5
+    }
+  },
+  "response_sha256": "435bae2d759f6aa738d309ea182cb655f0ffb1a1d37902bb37c419134ffd10ba"
+}

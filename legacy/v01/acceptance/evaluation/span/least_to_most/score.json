@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "passed": 5,
+  "total": 5,
+  "status": "pass",
+  "image": "sha256:8fb099199b9f2d70342674bd9dbccd3ed03a258f26bbd1d556822c6dfc60c317",
+  "program_sha256": "2912a6146ee112f239686ae6edf9d7a59030b417b5af94fd616fcad1916d0bb1"
+}

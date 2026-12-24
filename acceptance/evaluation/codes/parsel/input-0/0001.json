@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are given a result from a dependency called [extract_distinct_sorted_codes], which is a JSON array of distinct uppercase letter codes sorted in ascending alphabetical order.\n\nYour task is to take that JSON array and produce a single line of output where each code from the array is joined together using a vertical bar character (|) as the separator, with no spaces before or after the bars.\n\nOutput only the final joined string. Do not include any explanation, labels, brackets, quotes, or any other characters beyond the codes and the vertical bar separators."
+      },
+      {
+        "role": "user",
+        "content": "[original_input]\nTEAL RED RED BLUE\n\n[extract_distinct_sorted_codes]\n[\"BLUE\", \"RED\", \"TEAL\"]"
+      }
+    ]
+  },
+  "sha256": "cd4b0f791d424b047d8935936c3f648cdb22f9cb2e59b9e94fe1bbec8f22a5f5",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 168,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-fb2911334d0449d891dc1ff9",
+    "object": "chat.completion",
+    "created": 1798052342,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "BLUE|RED|TEAL"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 168,
+      "completion_tokens": 7,
+      "total_tokens": 175,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 168,
+      "prompt_ms": 69.1,
+      "prompt_per_token_ms": 0.411,
+      "prompt_per_second": 2431.3,
+      "predicted_n": 7,
+      "predicted_ms": 113.3,
+      "predicted_per_token_ms": 16.186,
+      "predicted_per_second": 61.8,
+      "read_ms": 68.8,
+      "read_per_second": 2441.9,
+      "decode_windows": 2,
+      "decode_window_tokens": 7,
+      "draft_n": 7,
+      "draft_n_accepted": 7
+    }
+  },
+  "response_sha256": "e2a45406e90c83bfcb9c9d82aee48d063621633fe74fd062a2ec04c8327d54db"
+}

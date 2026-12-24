@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nDesign the fixed graph of named functions for the public task.\nDecompose the entry function into reusable helper functions. Specify\neach helper's input, result, and behavior so it can be implemented from\nits description and its direct dependencies' interfaces alone.\n\nComplete all declarations now. Reuse an existing function by name when\nneeded in several places. The graph must be acyclic and every helper\nmust be reachable from the entry. Do not write any implementations.\n\n[Module Interface]\nAt run time a module with no dependencies receives the original input as\nplain text. A module with dependencies receives the original text under\n[original_input] followed by each direct dependency's result under its\nname in square brackets. The final answer is the entry module's output.\n\nThe entry is named main. Each function is a prompt producing a\ntext result from the original input and the named results of its direct\ndependencies. Each helper description must specify its own return format.\nUse only description and requires in each declaration.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nIn the submission section write one JSON object with exactly two fields:\n- requires is the array of names the entry directly calls.\n- modules is an object keyed by unique helper names (plain Python\nidentifiers that do not shadow built-ins). Each value is a declaration with description (string)\nand requires (array of direct dependency names, empty for a leaf),\nplus header for Python tasks.\nDo not declare the entry itself. Use an empty modules object and an\nempty requires array only when the problem is indivisible."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"The first line lists space-separated currency rates CODE=R where R is a positive integer number of credits per unit. Remaining lines have fields transaction_id account currency amount. An amount is a signed integer or VOID. Only the last occurrence of a transaction_id matters. Discard it entirely if marked VOID. Merge account names ignoring ASCII case. Net each surviving account's transactions in credits, ignoring accounts whose net is zero. Order the remaining accounts by decreasing absolute net, breaking ties alphabetically. Compute the grand net.\",\n  \"inputs\": {\n    \"ledger\": \"A rate line followed by zero or more valid records, one per line.\"\n  },\n  \"expected_output\": \"Return only lowercase name=net pairs joined by semicolons with no spaces, then a vertical bar and the grand net. Use no plus signs. With no surviving accounts return the bar followed by zero.\"\n}"
+      }
+    ]
+  },
+  "sha256": "7ca5fcd223c8d4e53dc46da577687425e6daf2cc1a9468d65157c7b7799648cf",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 640,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-c2fde186d7984f3783542641",
+    "object": "chat.completion",
+    "created": 1798052424,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe task requires parsing a ledger, deduplicating transactions by ID (last wins), filtering VOIDs, merging accounts case-insensitively, computing nets, sorting, and formatting. I decompose into four sequential helpers: parse_rates, parse_transactions, compute_nets, and format_output. Each depends only on the previous one's output, forming a linear acyclic chain.\n\n[Solution]\n```json\n{\n  \"requires\": [\"parse_rates\"],\n  \"modules\": {\n    \"parse_rates\": {\n      \"description\": \"Extract currency exchange rates from the first line of the input. The first line contains space-separated tokens in the format CODE=R where CODE is a currency code string and R is a positive integer representing credits per unit. Return a JSON object mapping each currency code (as-is, preserving case) to its integer rate. If the first line is empty or contains no valid tokens, return an empty JSON object.\",\n      \"requires\": []\n    },\n    \"parse_transactions\": {\n      \"description\": \"Parse all transaction lines (lines after the first) from the input. Each line has four space-separated fields: transaction_id, account, currency, amount. The amount is either the literal string VOID or a signed integer. Only the last occurrence of each transaction_id matters (later lines overwrite earlier ones with the same ID). After deduplication, discard any transaction whose amount is VOID. Return a JSON array of objects, each with keys transaction_id (string), account (string), currency (string), and amount (integer). Lines that do not have exactly four fields should be skipped.\",\n      \"requires\": [\"parse_rates\"]\n    },\n    \"compute_nets\": {\n      \"description\": \"Given the deduplicated, non-VOID transactions from parse_transactions and the currency rates from parse_rates, compute each account's net balance in credits. Merge account names by converting to lowercase before grouping. For each transaction, convert the amount from the transaction's currency to credits by multiplying by the corresponding rate (looked up from parse_rates). Sum all converted amounts per lowercase account name. Discard any account whose net is exactly zero. Sort the remaining accounts by decreasing absolute net value; break ties by alphabetical (lexicographic) order of the lowercase account name. Return a JSON object with two keys: accounts (an array of objects each with keys name (string, lowercase) and net (integer)) and grand_net (integer, the sum of all surviving account nets).\",\n      \"requires\": [\"parse_rates\", \"parse_transactions\"]\n    },\n    \"format_output\": {\n      \"description\": \"Given the computed nets from compute_nets, produce the final output string. For each account in the order provided by compute_nets, format as lowercase_name=net where net is the integer value with no plus sign prefix. Join all such pairs with semicolons (no spaces). Append a vertical bar character followed by the grand_net integer (also with no plus sign). If there are no surviving accounts, output only the vertical bar followed by 0. Return the result as a plain string.\",\n      \"requires\": [\"compute_nets\"]\n    }\n  }\n}\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 640,
+      "completion_tokens": 668,
+      "total_tokens": 1308,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 640,
+      "prompt_ms": 94.0,
+      "prompt_per_token_ms": 0.147,
+      "prompt_per_second": 6808.5,
+      "predicted_n": 668,
+      "predicted_ms": 1056.4,
+      "predicted_per_token_ms": 1.581,
+      "predicted_per_second": 632.3,
+      "read_ms": 92.1,
+      "read_per_second": 6949.0,
+      "decode_windows": 213,
+      "decode_window_tokens": 668,
+      "draft_n": 701,
+      "draft_n_accepted": 457
+    }
+  },
+  "response_sha256": "f5c94a5e089646c012dfbbaabef1564ce44db964909b612ada628b8996ae4fe0"
+}

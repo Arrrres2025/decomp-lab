@@ -1,0 +1,42 @@
+{
+  "method": "code_as_policies",
+  "version": "0.2.0",
+  "task": "streak",
+  "repetition": 1,
+  "public_sha256": "f909c5f820b9ea17ba9f15408d38019cf8014f63bf179bffa4c389fe782424ed",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "built",
+  "error": "",
+  "error_kind": "",
+  "artifact": "def longest_streak(readings, threshold):\n    max_streak = 0\n    current_streak = 0\n    for reading in readings:\n        if reading is not None and reading >= threshold:\n            current_streak += 1\n            if current_streak > max_streak:\n                max_streak = current_streak\n        else:\n            current_streak = 0\n    return max_streak",
+  "seal": "5c5de1626eba86cc1e26dbce5d48c150a9953b3593e038b4f9b9aa56db292c0f",
+  "modules": [
+    {
+      "name": "longest_streak",
+      "dependencies": [],
+      "references": [],
+      "implementation": "def longest_streak(readings, threshold):\n    max_streak = 0\n    current_streak = 0\n    for reading in readings:\n        if reading is not None and reading >= threshold:\n            current_streak += 1\n            if current_streak > max_streak:\n                max_streak = current_streak\n        else:\n            current_streak = 0\n    return max_streak",
+      "sha256": "5c5de1626eba86cc1e26dbce5d48c150a9953b3593e038b4f9b9aa56db292c0f",
+      "call_index": 0,
+      "format_mode": "raw",
+      "strict_format": true
+    }
+  ],
+  "bindings": {
+    "entry": "longest_streak",
+    "order": [
+      "longest_streak"
+    ],
+    "edges": {
+      "longest_streak": []
+    },
+    "expanded": false,
+    "unused": []
+  },
+  "has_notes": true,
+  "strict_format": true,
+  "format_mode": "raw",
+  "artifact_kind": "python",
+  "lock_sha256": "20de4482560c83b91c314d8c172c7ac97090d01683e6d478484769b1354749d8",
+  "trace_sha256": "8832ee6afba24300b85bb4af3d672f1944cbde251ad1b8213feec6d69aa42dc2"
+}

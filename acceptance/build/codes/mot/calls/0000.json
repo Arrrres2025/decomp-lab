@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou design modular solutions to a given task.\n\n[Objective]\nFollowing the task-specific requirements below, produce a Multi-Level\nReasoning (MLR) graph to guide the design of the complete solution.\n\n[Task-Specific Requirements]\nThe final solution will be a system prompt for a single language\nmodel call. The model will receive that prompt and a new text input\neach time it is called and must produce the specified output.\n\nDescribe detailed operations as instructions a language model can\nfollow when it receives a new input.\n\n[Method]\nOrganize the design as a hierarchy. High-level nodes describe the main\ntasks. Intermediate-level nodes refine them into substeps. Detailed-level\nnodes describe individual operations.\n\nFor each node, describe its purpose, the design choice and how to carry\nit out. A simple node can have a brief description and no children if it\ncan be handled directly without complex control flow or boundary handling.\n\n[Output Requirements]\nReturn the design as an indented text tree. Use the following node labels\nand expand the branches as needed.\n\nH1 [High-Level]: {overall task}\n  H1.1 [High-Level]: {main task}\n    I1.1 [Intermediate-Level]: {substep}\n      D1.1 [Detailed-Level]: {individual operation}"
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Read space-separated uppercase letter codes. Remove repeated codes, then order the distinct codes alphabetically.\",\n  \"inputs\": {\n    \"question\": \"One or more uppercase English letter codes separated by spaces.\"\n  },\n  \"expected_output\": \"Return only the sorted codes joined by a single vertical bar, with no spaces.\"\n}"
+      }
+    ]
+  },
+  "sha256": "f8c9169f76f2c7fe384d694b238e0392d46ad4c3c0f3fbbe7ee39af0cd4336bc",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 386,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-0381d38d89394d9d82300b7c",
+    "object": "chat.completion",
+    "created": 1798052285,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "H1 [High-Level]: Process a space-separated string of uppercase letter codes by removing duplicates, sorting alphabetically, and formatting the result with vertical bar separators.\n  H1.1 [High-Level]: Parse and normalize the input string\n    I1.1 [Intermediate-Level]: Tokenize the input string\n      D1.1 [Detailed-Level]: Split the input string by whitespace characters (spaces) to create a list of individual code strings.\n    I1.2 [Intermediate-Level]: Filter invalid tokens\n      D1.2 [Detailed-Level]: Iterate through the list of tokens and discard any that are empty strings or do not consist solely of uppercase English letters (A-Z).\n  H1.2 [High-Level]: Deduplicate and sort the codes\n    I2.1 [Intermediate-Level]: Remove duplicate codes\n      D2.1 [Detailed-Level]: Convert the list of valid codes into a set to automatically eliminate any repeated entries.\n    I2.2 [Intermediate-Level]: Sort the distinct codes\n      D2.2 [Detailed-Level]: Sort the set of unique codes in ascending alphabetical order (A to Z).\n  H1.3 [High-Level]: Format the final output\n    I3.1 [Intermediate-Level]: Join the sorted codes\n      D3.1 [Detailed-Level]: Concatenate the sorted list of codes into a single string, inserting a vertical bar (|) between each code.\n    I3.2 [Intermediate-Level]: Return the result\n      D3.2 [Detailed-Level]: Output the final formatted string without any surrounding spaces or additional text."
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 386,
+      "completion_tokens": 333,
+      "total_tokens": 719,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 386,
+      "prompt_ms": 101.1,
+      "prompt_per_token_ms": 0.262,
+      "prompt_per_second": 3818.0,
+      "predicted_n": 333,
+      "predicted_ms": 436.9,
+      "predicted_per_token_ms": 1.312,
+      "predicted_per_second": 762.2,
+      "read_ms": 100.8,
+      "read_per_second": 3829.4,
+      "decode_windows": 84,
+      "decode_window_tokens": 333,
+      "draft_n": 349,
+      "draft_n_accepted": 250
+    }
+  },
+  "response_sha256": "177943c6c331072a03de03614150905751327c24073b900a6c7dc3a90e6adecc"
+}

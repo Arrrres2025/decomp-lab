@@ -1,0 +1,21 @@
+{
+  "method": "parsel",
+  "version": "0.2.1",
+  "task": "ledger",
+  "repetition": 1,
+  "public_sha256": "d74c411291e9f74654d3122218a383b8193d0190a093ca55da399d22878ea3b9",
+  "policy_sha256": "76204e2f624bb68738fb49da4565948b83d5b9c44b6bc38769bb1484c749a939",
+  "status": "failed",
+  "error": "InvalidOutput: Unreachable module in plan",
+  "error_kind": "invalid_output",
+  "artifact": "",
+  "seal": "",
+  "modules": [],
+  "bindings": {},
+  "has_notes": false,
+  "strict_format": null,
+  "format_mode": "",
+  "artifact_kind": "prompt_graph",
+  "lock_sha256": "48e9a0eaebaebf7caf6ca89a50da8cdda1333d3ee70b712a24171706bc7e246b",
+  "trace_sha256": "41d51fc4924209bc42bc36d4908ce8905184ccdc4ee8e01dfd85b1df8ded1c7e"
+}

@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a data parsing assistant. Your task is to parse a ledger text and return a JSON object.\n\nThe input text has the following structure:\n- The first line contains space-separated currency rates in the format CODE=R, where CODE is a currency code (alphabetic characters) and R is a positive integer rate.\n- Each subsequent line contains a transaction record with four space-separated fields: transaction_id, account, currency, and amount. The amount is either a signed integer (which may be positive or negative) or the exact string 'VOID'.\n\nParse the input and produce a JSON object with exactly two keys:\n1. 'rates': a dictionary mapping each currency code (as a string) to its corresponding integer rate.\n2. 'transactions': a list of dictionaries, where each dictionary contains:\n   - 'transaction_id': the transaction identifier as a string\n   - 'account': the account identifier as a string\n   - 'currency': the currency code as a string\n   - 'amount': either an integer (the parsed signed integer value) or the string 'VOID' if the amount field is 'VOID'\n\nReturn only the JSON object with no additional text, explanation, or formatting outside the JSON."
+      },
+      {
+        "role": "user",
+        "content": "X=2\na tom X 1\na tom X VOID"
+      }
+    ]
+  },
+  "sha256": "bbcdaf378b31e421dce061f9b6389fa8d4d2461155301a684e2439a14da6f54c",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 293,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-4e709bd1efa44037994e7b28",
+    "object": "chat.completion",
+    "created": 1798052505,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```json\n{\n  \"rates\": {\n    \"X\": 2\n  },\n  \"transactions\": [\n    {\n      \"transaction_id\": \"a\",\n      \"account\": \"tom\",\n      \"currency\": \"X\",\n      \"amount\": 1\n    },\n    {\n      \"transaction_id\": \"a\",\n      \"account\": \"tom\",\n      \"currency\": \"X\",\n      \"amount\": \"VOID\"\n    }\n  ]\n}\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 293,
+      "completion_tokens": 111,
+      "total_tokens": 404,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 293,
+      "prompt_ms": 78.6,
+      "prompt_per_token_ms": 0.268,
+      "prompt_per_second": 3727.7,
+      "predicted_n": 111,
+      "predicted_ms": 97.9,
+      "predicted_per_token_ms": 0.882,
+      "predicted_per_second": 1133.8,
+      "read_ms": 78.3,
+      "read_per_second": 3742.0,
+      "decode_windows": 16,
+      "decode_window_tokens": 111,
+      "draft_n": 105,
+      "draft_n_accepted": 97
+    }
+  },
+  "response_sha256": "910b707e4c52e7aefbfa10d84b0887708de655e66ac54b51735efc50a453f24f"
+}

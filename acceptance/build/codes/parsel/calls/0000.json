@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nDesign the fixed graph of named functions for the public task.\nDecompose the entry function into reusable helper functions. Specify\neach helper's input, result, and behavior so it can be implemented from\nits description and its direct dependencies' interfaces alone.\n\nComplete all declarations now. Reuse an existing function by name when\nneeded in several places. The graph must be acyclic and every helper\nmust be reachable from the entry. Do not write any implementations.\n\n[Module Interface]\nAt run time a module with no dependencies receives the original input as\nplain text. A module with dependencies receives the original text under\n[original_input] followed by each direct dependency's result under its\nname in square brackets. The final answer is the entry module's output.\n\nThe entry is named main. Each function is a prompt producing a\ntext result from the original input and the named results of its direct\ndependencies. Each helper description must specify its own return format.\nUse only description and requires in each declaration.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nIn the submission section write one JSON object with exactly two fields:\n- requires is the array of names the entry directly calls.\n- modules is an object keyed by unique helper names (plain Python\nidentifiers that do not shadow built-ins). Each value is a declaration with description (string)\nand requires (array of direct dependency names, empty for a leaf),\nplus header for Python tasks.\nDo not declare the entry itself. Use an empty modules object and an\nempty requires array only when the problem is indivisible."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"task_description\": \"Read space-separated uppercase letter codes. Remove repeated codes, then order the distinct codes alphabetically.\",\n  \"inputs\": {\n    \"question\": \"One or more uppercase English letter codes separated by spaces.\"\n  },\n  \"expected_output\": \"Return only the sorted codes joined by a single vertical bar, with no spaces.\"\n}"
+      }
+    ]
+  },
+  "sha256": "0da18fca2694b608a652875372e42ceab69a819ce3a449d1c9209e0d8fc8654f",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 529,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-2d0fe1ba86ae40a7b2e50601",
+    "object": "chat.completion",
+    "created": 1798052301,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\nThe task is straightforward: parse space-separated uppercase letters, deduplicate, sort alphabetically, and join with `|`. This can be decomposed into two helpers: one to extract distinct sorted codes from the raw text, and the entry to format the final pipe-delimited string.\n\n[Solution]\n```json\n{\n  \"requires\": [\"extract_distinct_sorted_codes\"],\n  \"modules\": {\n    \"extract_distinct_sorted_codes\": {\n      \"description\": \"Given the original input text containing space-separated uppercase English letter codes, split on whitespace, discard any empty tokens, remove duplicates, and sort the remaining distinct codes in ascending alphabetical (lexicographic) order. Return the result as a JSON array of strings.\",\n      \"requires\": []\n    }\n  }\n}\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 529,
+      "completion_tokens": 172,
+      "total_tokens": 701,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 529,
+      "prompt_ms": 97.1,
+      "prompt_per_token_ms": 0.184,
+      "prompt_per_second": 5448.0,
+      "predicted_n": 172,
+      "predicted_ms": 274.7,
+      "predicted_per_token_ms": 1.597,
+      "predicted_per_second": 626.1,
+      "read_ms": 96.9,
+      "read_per_second": 5459.2,
+      "decode_windows": 56,
+      "decode_window_tokens": 172,
+      "draft_n": 179,
+      "draft_n_accepted": 118
+    }
+  },
+  "response_sha256": "ba130637283dcd739f6825e4571b5335ccd6ca97efe6cb4e07f5cdc7956b07ed"
+}

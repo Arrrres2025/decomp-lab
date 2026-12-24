@@ -1,0 +1,38 @@
+{
+  "ok": false,
+  "passed": 0,
+  "total": 2,
+  "status": "fail",
+  "strict_passed": 0,
+  "program_sha256": "f424c7a83544d15fb584765a9845fdf83904d4f19d98081198b0db7157e3e16c",
+  "records": [
+    {
+      "correct": false,
+      "strict_correct": false,
+      "answer": "Let me work through this step by step.\n\n**Rate map:** USD=3, EUR=2\n\n**Transactions (last occurrence per transaction_id wins):**\n- `a`: account=Leo, currency=USD, amount=2\n- `b`: account=maya, currency=EUR, amount=-4\n- `c`: account=LEO, currency=EUR, amount=1\n\n**Convert to credits:**\n- `a`: 2 × 3 = 6\n- `b`: -4 × 2 = -8\n- `c`: 1 × 2 = 2\n\n**Normalize account names to lowercase and accumulate:**\n- `leo`: 6 + 2 = 8\n- `maya`: -8\n\n**Remove zero-net accounts:** None to remove.\n\n**Sort by decreasing absolute net (tie-break: ascending name):**\n- `leo`: |8| = 8\n- `maya`: |-8| = 8\n\nTie on absolute value → ascending alphabetical: `leo` before `maya`.\n\n**Grand net:** 8 + (-8) = 0\n\n**Formatted output:**\n\nleo=8;maya=-8|0",
+      "normalization": "trim",
+      "raw": "Let me work through this step by step.\n\n**Rate map:** USD=3, EUR=2\n\n**Transactions (last occurrence per transaction_id wins):**\n- `a`: account=Leo, currency=USD, amount=2\n- `b`: account=maya, currency=EUR, amount=-4\n- `c`: account=LEO, currency=EUR, amount=1\n\n**Convert to credits:**\n- `a`: 2 × 3 = 6\n- `b`: -4 × 2 = -8\n- `c`: 1 × 2 = 2\n\n**Normalize account names to lowercase and accumulate:**\n- `leo`: 6 + 2 = 8\n- `maya`: -8\n\n**Remove zero-net accounts:** None to remove.\n\n**Sort by decreasing absolute net (tie-break: ascending name):**\n- `leo`: |8| = 8\n- `maya`: |-8| = 8\n\nTie on absolute value → ascending alphabetical: `leo` before `maya`.\n\n**Grand net:** 8 + (-8) = 0\n\n**Formatted output:**\n\nleo=8;maya=-8|0",
+      "index": 0,
+      "input_sha256": "60ee967a356fd1b4245040fc7b2711649172faeffdb6ef08a85744f9901609eb",
+      "accepted": false,
+      "error": "",
+      "error_kind": "",
+      "call_count": 1,
+      "receipt_sha256": "c53706a57f1ee5f434d6db9afb8f286d1c0e2115a260f97ea3d5be8cbd368eb8"
+    },
+    {
+      "correct": false,
+      "strict_correct": false,
+      "answer": "We are given a ledger with currency rates and transactions.\n\n---\n\n**Step 1: Parse the first line for currency rates**\n\nFirst line: `X=2`\n\nThis means:\n- Currency `X` has a rate of 2 credits per unit.\n\nSo rate map: `{ \"X\": 2 }`\n\n---\n\n**Step 2: Parse transaction lines**\n\nThe remaining lines are:\n\n1. `a tom X 1`\n2. `a tom X VOID`\n\nWe process these in order, using a dictionary keyed by `transaction_id`. But note: the first field is `transaction_id`, then `account`, `currency`, `amount`.\n\nWait — let's re-express the format:\n\nEach line: `transaction_id account currency amount`\n\nBut in the input:\n\n```\na tom X 1\na tom X VOID\n```\n\nThis suggests:\n\n- First transaction: `transaction_id = \"a\"`, `account = \"tom\"`, `currency = \"X\"`, `amount = 1`\n- Second transaction: `transaction_id = \"a\"`, `account = \"tom\"`, `currency = \"X\"`, `amount = \"VOID\"`\n\nBut both have the same `transaction_id` (\"a\"). According to step 2:\n\n> Use a dictionary keyed by transaction_id, where each new line overwrites any previous entry with the same transaction_id.\n\nSo we process:\n\n- Line 1: `{\"a\": {\"account\": \"tom\", \"currency\": \"X\", \"amount\": 1}}`\n- Line 2: `{\"a\": {\"account\": \"tom\", \"currency\": \"X\", \"amount\": \"VOID\"}}` → overwrites previous\n\nSo after processing, we have only one transaction: `transaction_id \"a\"` with amount `\"VOID\"`.\n\n---\n\n**Step 3: Process transactions**\n\nWe iterate over the deduplicated transactions (only one: \"a\").\n\nIts amount is `\"VOID\"` → discard it entirely.\n\nSo no transactions survive.\n\n---\n\n**Step 4: Accumulate credits per account**\n\nNo transactions → no accounts to accumulate.\n\n---\n\n**Step 5: Remove accounts with net zero**\n\nNo accounts → nothing to remove.\n\n---\n\n**Step 6: Sort remaining accounts**\n\nNone.\n\n---\n\n**Step 7: Compute grand net**\n\nSum of no accounts → 0.\n\n---\n\n**Step 8: Format output**\n\n> If no accounts survive, output only the vertical bar followed by zero.\n\nSo output: `|0`\n\n---\n\n✅ Final Answer: `|0`",
+      "normalization": "trim",
+      "raw": "We are given a ledger with currency rates and transactions.\n\n---\n\n**Step 1: Parse the first line for currency rates**\n\nFirst line: `X=2`\n\nThis means:\n- Currency `X` has a rate of 2 credits per unit.\n\nSo rate map: `{ \"X\": 2 }`\n\n---\n\n**Step 2: Parse transaction lines**\n\nThe remaining lines are:\n\n1. `a tom X 1`\n2. `a tom X VOID`\n\nWe process these in order, using a dictionary keyed by `transaction_id`. But note: the first field is `transaction_id`, then `account`, `currency`, `amount`.\n\nWait — let's re-express the format:\n\nEach line: `transaction_id account currency amount`\n\nBut in the input:\n\n```\na tom X 1\na tom X VOID\n```\n\nThis suggests:\n\n- First transaction: `transaction_id = \"a\"`, `account = \"tom\"`, `currency = \"X\"`, `amount = 1`\n- Second transaction: `transaction_id = \"a\"`, `account = \"tom\"`, `currency = \"X\"`, `amount = \"VOID\"`\n\nBut both have the same `transaction_id` (\"a\"). According to step 2:\n\n> Use a dictionary keyed by transaction_id, where each new line overwrites any previous entry with the same transaction_id.\n\nSo we process:\n\n- Line 1: `{\"a\": {\"account\": \"tom\", \"currency\": \"X\", \"amount\": 1}}`\n- Line 2: `{\"a\": {\"account\": \"tom\", \"currency\": \"X\", \"amount\": \"VOID\"}}` → overwrites previous\n\nSo after processing, we have only one transaction: `transaction_id \"a\"` with amount `\"VOID\"`.\n\n---\n\n**Step 3: Process transactions**\n\nWe iterate over the deduplicated transactions (only one: \"a\").\n\nIts amount is `\"VOID\"` → discard it entirely.\n\nSo no transactions survive.\n\n---\n\n**Step 4: Accumulate credits per account**\n\nNo transactions → no accounts to accumulate.\n\n---\n\n**Step 5: Remove accounts with net zero**\n\nNo accounts → nothing to remove.\n\n---\n\n**Step 6: Sort remaining accounts**\n\nNone.\n\n---\n\n**Step 7: Compute grand net**\n\nSum of no accounts → 0.\n\n---\n\n**Step 8: Format output**\n\n> If no accounts survive, output only the vertical bar followed by zero.\n\nSo output: `|0`\n\n---\n\n✅ Final Answer: `|0`",
+      "index": 1,
+      "input_sha256": "f4e5d1c265c73ed40ad129b0eb29b854769fdad8a14ff354ea5c77ea949e500b",
+      "accepted": false,
+      "error": "",
+      "error_kind": "",
+      "call_count": 1,
+      "receipt_sha256": "4845fc00bc4175d61b613b0ea7eaea7cd5389e8672bab597c6ca1cdea32c2c57"
+    }
+  ]
+}

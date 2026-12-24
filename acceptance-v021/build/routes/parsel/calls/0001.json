@@ -1,0 +1,76 @@
+{
+  "request": {
+    "model": "qwen4",
+    "reasoning_effort": "none",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "n": 1,
+    "stream": false,
+    "max_tokens": 4096,
+    "messages": [
+      {
+        "role": "system",
+        "content": "[Role]\nYou are responsible for developing a reusable solution\nto a given task.\n\n[Input]\nYou will receive:\n- A description of the task.\n- A description of its inputs.\n- A description of the expected outputs.\n\n[Objective]\nFollowing the task-specific requirements below,\ndevelop a reusable solution that satisfies the\ngiven task description and can be applied to\ndifferent valid inputs.\n\nThe solution will be used later when actual inputs\nare provided.\n\n[Method]\nImplement only this module. The supplied interfaces describe the functions\navailable to this module. Use them for their declared behavior.\nDo not define those functions again or introduce new external calls.\n\n[Task-Specific Requirements]\nImplement the given task as a Python function.\n\nUse the exact Python function header provided in\nthe input, including the function name, parameters,\ndefault values, and type annotations.\n\nThe supplied module preamble will already be available\nin the final program.\n\n[Module Interface]\nPlace any additional imports inside the function body.\nCall external dependencies by name. Leave their implementations\nto the separate generator. Do not reimplement a declared or\ndelegated operation inline or as a nested function.\nA leaf can be implemented directly.\n\nCall dependencies directly by their declared names.\n\nKeep the interfaces and dependencies fixed.\n\n[Response Format]\nUse these two headings in order, starting each on a new line.\n[Working Notes]\nWrite any working notes here. This section may be empty unless the method\nrequires a plan. If a plan is required, write it here before carrying it out.\n[Solution]\nWrite the complete deliverable here, then stop. Do not add an end marker.\nThe output requirements below apply only to the content of this last section.\n\n[Output Requirements]\nReturn only one complete Python function definition,\nstarting with the supplied def header.\n\nDo not include the module preamble, test cases,\nMarkdown formatting, or explanatory text."
+      },
+      {
+        "role": "user",
+        "content": "{\n  \"module_name\": \"build_graph\",\n  \"task_description\": \"Takes a list of road triples (start, end, minutes) and returns an adjacency dictionary mapping each node name to a dict of neighbor->weight. Roads are undirected; parallel edges are handled by keeping the minimum weight. Does not mutate the input list.\",\n  \"module_preamble\": \"\",\n  \"function_header\": \"def build_graph(roads):\"\n}"
+      }
+    ]
+  },
+  "sha256": "4a8ae286077382bb84b683f3b5704d61a7e61df3c3514cc98168170f00d036f8",
+  "budget": {
+    "counter": "template",
+    "prompt_tokens": 537,
+    "context_window": 32768,
+    "requested": 4096,
+    "effective": 4096,
+    "margin": 8
+  },
+  "sent": true,
+  "response": {
+    "id": "chatcmpl-c962cce0087a427bbfeb93a3",
+    "object": "chat.completion",
+    "created": 1798088396,
+    "model": "qwen4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "[Working Notes]\n- Iterate over each triple (start, end, minutes) in the input list.\n- For each triple, add an entry in the adjacency dictionary for both directions (undirected).\n- If a neighbor already exists, keep the minimum weight.\n- Ensure the input list is not mutated.\n- Return the adjacency dictionary.\n\n[Solution]\ndef build_graph(roads):\n    graph = {}\n    for start, end, minutes in roads:\n        if start not in graph:\n            graph[start] = {}\n        if end not in graph:\n            graph[end] = {}\n        \n        # Undirected: add both directions\n        if end not in graph[start] or minutes < graph[start][end]:\n            graph[start][end] = minutes\n            \n        if start not in graph[end] or minutes < graph[end][start]:\n            graph[end][start] = minutes\n            \n    return graph"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 537,
+      "completion_tokens": 196,
+      "total_tokens": 733,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 537,
+      "prompt_ms": 98.4,
+      "prompt_per_token_ms": 0.183,
+      "prompt_per_second": 5457.3,
+      "predicted_n": 196,
+      "predicted_ms": 258.7,
+      "predicted_per_token_ms": 1.32,
+      "predicted_per_second": 757.6,
+      "read_ms": 96.7,
+      "read_per_second": 5553.3,
+      "decode_windows": 50,
+      "decode_window_tokens": 196,
+      "draft_n": 213,
+      "draft_n_accepted": 146
+    }
+  },
+  "response_sha256": "8aff0b741ae02c844be737af8a3374fd6621f78bf8c9dfec3447dd008a919222"
+}
